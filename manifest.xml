@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <PoBVersion>
-	<Version number="0.23.1-jp.1" />
+	<Version number="0.23.1-jp.2" />
 	<Source part="default" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/" />
 	<Source part="runtime" platform="win32" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/runtime/" />
 	<Source part="program" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/src/" />
@@ -1101,7 +1101,7 @@
 	<File name="Modules/ItemSlotHelper.lua" part="program" sha1="6fd276b595e9f78aa6a5a5744aacd1fd0c91e8eb" />
 	<File name="Modules/ItemTools.lua" part="program" sha1="eb496ec4a02c690be567688b66950a7225884d39" />
 	<File name="Modules/Localization.lua" part="program" sha1="3389493450bb54c3c3c848fa0f92ca20733fa3b0" />
-	<File name="Modules/Main.lua" part="program" sha1="96ec5cdb1e6751ece69954058ce4db2317eaa447" />
+	<File name="Modules/Main.lua" part="program" sha1="332d5466f20ea2aec0025d135fe2e8daa78f799e" />
 	<File name="Modules/ModParser.lua" part="program" sha1="6e082be63a1c46818dd96d593b4db532c8daafde" />
 	<File name="Modules/ModTools.lua" part="program" sha1="792ec7e1870495f9c13e157a974fa750a20569b0" />
 	<File name="Modules/StatDescriber.lua" part="program" sha1="c68300bef8be5114e57edf7c3933c4f37b2d1319" />
