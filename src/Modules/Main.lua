@@ -1031,12 +1031,12 @@ function main:OpenOptionsPopup(savedState)
 	for _, lang in ipairs(localization.available) do
 		t_insert(languageOptions, { label = lang.display, code = lang.code })
 	end
-	controls.language = new("DropDownControl", { "TOPLEFT", controls.sectionAnchor, "TOPLEFT" }, { currentX + defaultLabelPlacementX, currentY, 150, 18 }, languageOptions, function(index, value)
+	controls.language = new("DropDownControl"):DropDownControl({ "TOPLEFT", controls.sectionAnchor, "TOPLEFT" }, { currentX + defaultLabelPlacementX, currentY, 150, 18 }, languageOptions, function(index, value)
 		self.language = value.code
 		localization:SetLanguage(value.code)
 	end)
-	controls.languageLabel = new("LabelControl", { "RIGHT", controls.language, "LEFT" }, { defaultLabelSpacingPx, 0, 0, 16 }, "^7Language:")
-	controls.language.tooltipText = "UI 表示言語。変更は再起動またはビルドを開き直した時に反映されます。\nアイテム名はユニーク名とベースタイプのみ日本語で表示します（レア/マジックの固有名は英語のまま）。\nスキル名・mod は意図的に英語のまま維持されます。"
+	controls.languageLabel = new("LabelControl"):LabelControl({ "RIGHT", controls.language, "LEFT" }, { defaultLabelSpacingPx, 0, 0, 16 }, "^7Language:")
+	controls.language.tooltipText = "UI 表示言語。変更は再起動またはビルドを開き直した時に反映されます。\nアイテム名はユニーク名とベースタイプを日本語で表示します（レア/マジックの固有名は英語のまま）。"
 	controls.language:SelByValue(self.language, "code")
 
 	nextRow()
