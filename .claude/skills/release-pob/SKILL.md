@@ -28,34 +28,55 @@ description: 日本語化フォークの配布版 (ポータブル版 zip) を�
    - 形式は「公式の番号-jp.連番」。公式の番号が前回と同じなら連番を 1 上げ、upstream を取り込んで公式の番号が
      上がっていれば `-jp.1` から始める。決めた番号をユーザーに確認する。
 
-3. **配布版を作る** (数十秒)
+3. **変更履歴を用意する**
+   - 前回の配布 (`git tag -l "v*-jp.*"` の最新) からのコミットを `git log <前回のタグ>..HEAD --oneline` で見て、
+     利用者向けの変更点を日本語で 1 行ずつまとめ、ユーザーに確認する。開発用の変更 (ツール・スキル・手順書) は載せない。
+   - `changelog.txt` の先頭に、前回の配布から増えた公式の英語の項目 (`VERSION[0.24.0]` など) があれば日本語に訳して
+     コミットする (ユーザーの了承を取ってから)。訳し方は既存の訳した項目に合わせる:
+     - 見出しは「--- 新機能 ---」「--- クラッシュの修正 ---」「--- 計算の修正 ---」「--- 動作の修正 ---」「--- 画面 ---」
+       「--- 精度の向上 ---」など。
+     - アイテム・スキル・パッシブの名前はゲーム内の日本語名 (`src/Data/Lang/ja.lua`、`ja_game.lua`、
+       `src/Data/TradeItemNamesJa.lua`) を使う。見つからない名前は英語のまま残す。
+     - 末尾の貢献者名は「（名前）」の形で残す。
+   - jp 版の項目は次の手順で make_release.py が足すので、手で書かない。
+
+4. **配布版を作る** (数十秒)
 
    ```powershell
-   python tools/release/make_release.py --version <版>
+   python tools/release/make_release.py --version <版> --note "変更点1" --note "変更点2"
    ```
 
-   - HEAD を `git archive` で書き出し、その中で `update_manifest.py` を実行してハッシュとバージョンを更新する
-     (未追跡のファイルは配布物に入らない)。
-   - 更新した `manifest.xml` をコミットし (`配布版 <版> の manifest.xml を更新`)、`dist/PathOfBuilding-PoE2-JP-<版>.zip` を作る。
+   - HEAD を `git archive` で書き出し、`changelog.txt` の先頭に `VERSION[<版>][今日の日付]` と変更点を足してから、
+     `update_manifest.py` でハッシュとバージョンを更新する (未追跡のファイルは配布物に入らない)。
+   - PoB の更新ポップアップは `changelog.txt` を上から読み、利用者が使っている版の項目で止める。
+     jp 版の項目が無いと公式の過去の版がすべて並ぶので、jp 版は必ず項目を足す。
+   - 更新した `manifest.xml` と `changelog.txt` をコミットし (`配布版 <版> の manifest.xml と変更履歴を更新`)、
+     `dist/PathOfBuilding-PoE2-JP-<版>.zip` と、GitHub Releases の説明文 `dist/release-notes-<版>.md` を作る。
    - 試し作りだけなら `--no-commit` (未コミットの変更があっても作るなら `--allow-dirty` も)。
 
-4. **動作確認**
+5. **動作確認**
    - zip をスクラッチパッドなどに展開し、`Path of Building-PoE2.exe` を起動する。
    - 開発者モードの表示が無く「更新を確認」ボタンがあること、日本語で表示されることを確かめる。
+   - 「情報」の変更履歴の先頭に、この版の項目が日本語で出ることを確かめる。
    - 確認後は起動した PoB を終了し、展開したフォルダを消す。
 
-5. **公開** — 外部への公開なので、実行前に必ずユーザーの了承を取る
+6. **公開** — 外部への公開なので、実行前に必ずユーザーの了承を取る
    - 配布用ブランチへ push (既存の利用者は次の起動時に自動更新される):
 
      ```powershell
      git push origin HEAD:release
      ```
 
-   - 新しく使う人向けに zip を GitHub Releases に置く:
+   - 新しく使う人向けに zip を GitHub Releases に置く。タグは git で push してから、そのタグでリリースを作る:
 
      ```powershell
-     gh release create v<版> dist/PathOfBuilding-PoE2-JP-<版>.zip --target release --title v<版>
+     git tag v<版>
+     git push origin v<版>
+     gh release create v<版> dist/PathOfBuilding-PoE2-JP-<版>.zip --repo ongaq/PathOfBuilding-PoE2-jp --verify-tag --title v<版> --notes-file dist/release-notes-<版>.md
      ```
+
+     - `--repo` は必ず付ける。付けないと gh はフォーク元 (PathOfBuildingCommunity/PathOfBuilding-PoE2) を対象にする。
+     - `--target release` でタグを gh に作らせると、「workflow 権限が必要」で失敗することがある。
 
    - `raw.githubusercontent.com` はキャッシュのため、push 後数分は古い内容を返すことがある。
 
@@ -65,8 +86,11 @@ description: 日本語化フォークの配布版 (ポータブル版 zip) を�
    - `manifest.xml` は取得元の URL が衝突する。URL はこちら (`ongaq/PathOfBuilding-PoE2-jp`) を残す。
      ファイル一覧とハッシュは make_release.py が作り直すので、どちらでもよい。
    - `runtime/SimpleGraphic.dll` は ours (日本語対応のフォーク版)。
+   - `changelog.txt` は先頭で衝突する。公式の新しい項目 (theirs) を一番上に置き、その下にこちらの jp 版の項目と
+     訳した項目を残す。新しい順 (公式 0.24.0 → 0.23.1-jp.2 → 0.23.1-jp.1 → 0.23.1 …) になればよい。
+     jp 版の項目を消すと、利用者の更新ポップアップが止まる場所を失い、過去の版がすべて並んでしまう。
 2. 新しいリーグや大型パッチの後は、ゲームデータとフォントを作り直す (`tools/japanese-font-prototype/GAME_DATA.md`)。
-3. 起動して確認してから、上の手順で配布する。
+3. 起動して確認してから、上の手順で配布する (公式の新しい項目の訳は手順 3 で行う)。
 
 ## 注意
 
