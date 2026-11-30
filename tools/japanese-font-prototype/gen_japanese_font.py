@@ -8,6 +8,7 @@ PoB の SimpleGraphic ランタイムが使用する .tgf + .tga フォーマッ
   .tgf: テキスト形式、複数 HEIGHT セクション (HEIGHT 10/12/14/16/18/20/22/24/26/28/32/36/40/48/56/64)
         各セクション内に `GLYPH x y w sl sr; // index (char)` 行
   .tga: 32bpp RGBA、image_type 10 (RLE) または 2 (uncompressed)、白色グリフ
+        本スクリプトは容量削減のため RLE (行単位のパケット) で出力する
 
 注意:
   現状の SimpleGraphic.dll は glyphs[128] の固定配列で 7-bit ASCII 範囲のみ対応。
@@ -42,13 +43,29 @@ def collect_chars_from_lang_files(lang_dir: Path) -> set[str]:
     if not lang_dir.exists():
         return chars
     for lua_file in lang_dir.glob("*.lua"):
-        text = lua_file.read_text(encoding="utf-8")
-        for ch in text:
-            cp = ord(ch)
-            # ASCII以外、かつ制御文字以外
-            if cp > 0x7F and cp != 0xFEFF:
-                chars.add(ch)
+        chars |= collect_chars_from_file(lua_file)
     return chars
+
+
+def collect_chars_from_src(src_dir: Path) -> set[str]:
+    """src/ 以下の全 .lua から非 ASCII 文字を抽出する。
+
+    翻訳テーブル (Data/Lang) 以外にも、アイテム名対応表 (Data/TradeItemNamesJa.lua) や
+    Localization.lua 内の文字列リテラルなど画面に出る日本語があるため、src 全体を走査する。
+    コメント由来の文字も入るが、グリフが増えるだけで害はない。
+    """
+    chars: set[str] = set()
+    if not src_dir.exists():
+        return chars
+    for lua_file in src_dir.rglob("*.lua"):
+        chars |= collect_chars_from_file(lua_file)
+    return chars
+
+
+def collect_chars_from_file(lua_file: Path) -> set[str]:
+    """1 ファイルから非 ASCII 文字 (BOM 除く) を抽出する。"""
+    text = lua_file.read_text(encoding="utf-8")
+    return {ch for ch in text if ord(ch) > 0x7F and ord(ch) != 0xFEFF}
 
 
 def measure_glyph(font: ImageFont.FreeTypeFont, ch: str) -> tuple[int, int, int, int]:
@@ -128,6 +145,65 @@ def write_tga_uncompressed(image: Image.Image, path: Path) -> None:
     path.write_bytes(header + pixels)
 
 
+def write_tga_rle(image: Image.Image, path: Path) -> None:
+    """Type 10 (RLE) 32bpp RGBA TGA を書き出す。
+
+    アトラスの大半は透明画素なので非圧縮より大幅に小さくなる。
+    SimpleGraphic の TGA ローダ (engine/core/core_image.cpp) は 1 パケットが
+    行をまたぐと "overlong row" で読み込みを失敗させるため、パケットは行ごとに区切る。
+    """
+    import numpy as np
+
+    width, height = image.size
+    # BGRA の 4 バイトを 1 つの uint32 として扱い、同色の連続 (run) を検出する
+    bgra = np.frombuffer(image.tobytes("raw", "BGRA"), dtype=np.uint8).reshape(height, width, 4)
+    px = bgra.view("<u4").reshape(height, width)
+    out = bytearray(
+        [
+            0, 0, 10,  # ID length / ColorMap type / ImageType: RLE truecolor
+            0, 0, 0, 0, 0,
+            0, 0, 0, 0,
+            width & 0xFF, (width >> 8) & 0xFF,
+            height & 0xFF, (height >> 8) & 0xFF,
+            32,
+            0x28,  # alpha=8bit, top-left origin
+        ]
+    )
+    for y in range(height):
+        row = px[y]
+        row_bytes = bgra[y].tobytes()
+        # 値が変わる位置で run に分割
+        starts = np.flatnonzero(np.concatenate(([True], row[1:] != row[:-1])))
+        lengths = np.diff(np.append(starts, width))
+        raw_start = -1  # 書き出し待ちの「長さ 1 の run」の開始位置
+        for s, n in zip(starts.tolist(), lengths.tolist()):
+            if n == 1:
+                if raw_start < 0:
+                    raw_start = s
+                continue
+            if raw_start >= 0:
+                _emit_raw(out, row_bytes, raw_start, s)
+                raw_start = -1
+            pixel = row_bytes[s * 4:s * 4 + 4]
+            while n > 0:
+                k = min(n, 128)
+                out.append(0x80 | (k - 1))
+                out += pixel
+                n -= k
+        if raw_start >= 0:
+            _emit_raw(out, row_bytes, raw_start, width)
+    path.write_bytes(bytes(out))
+
+
+def _emit_raw(out: bytearray, row_bytes: bytes, start: int, end: int) -> None:
+    """[start, end) の画素を非圧縮パケット (最大 128 画素) で書き出す。"""
+    while start < end:
+        k = min(end - start, 128)
+        out.append(k - 1)
+        out += row_bytes[start * 4:(start + k) * 4]
+        start += k
+
+
 def write_tgf(
     sections: list[tuple[int, list[dict]]], path: Path, *, by_codepoint: bool
 ) -> None:
@@ -188,6 +264,8 @@ def main() -> None:
     # 翻訳ファイルから使用文字を抽出
     lang_dir = (Path(__file__).parent / args.lang_dir).resolve()
     lang_chars = collect_chars_from_lang_files(lang_dir)
+    # Data/Lang 以外 (アイテム名対応表など) で使われる文字も含める
+    lang_chars |= collect_chars_from_src(lang_dir.parent.parent)
 
     # 重複排除しつつ ASCII ベース → 翻訳由来文字 の順で連結
     seen: set[str] = set()
@@ -235,7 +313,7 @@ def main() -> None:
         atlas, placements = pack_glyphs(charset, font, height, atlas_size, y_offset=y_offset)
 
         tga_path = out_dir / f"{args.name}.{height}.tga"
-        write_tga_uncompressed(atlas, tga_path)
+        write_tga_rle(atlas, tga_path)
         sections.append((height, placements))
         print(
             f"  HEIGHT {height:2d}: {len(placements):4d}グリフ → "
