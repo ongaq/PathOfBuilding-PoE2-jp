@@ -1614,8 +1614,10 @@ function buildMode:OpenSaveAsPopup()
 		end
 	end
 	controls.label = new("LabelControl"):LabelControl(nil, { 0, 20, 0, 16 }, "^7Enter new build name:")
+	-- フォーク: IMEで日本語を入力できるようになったため、ファイル名になる欄では非ASCII（\128-\255）も弾く。
+	-- io.open/os.renameはANSI APIでUTF-8のファイル名を正しく扱えない。
 	controls.edit = new("EditControl"):EditControl(nil, { 0, 40, 450, 20 },
-	(self.buildName or self.dbFileName):gsub("[\\/:%*%?\"<>|%c]", "-"), nil, "\\/:%*%?\"<>|%c", 100, function(buf)
+	(self.buildName or self.dbFileName):gsub("[\\/:%*%?\"<>|%c]", "-"), nil, "\\/:%*%?\"<>|%c\128-\255", 100, function(buf)
 		updateBuildName()
 	end)
 	controls.folderLabel = new("LabelControl"):LabelControl({ "TOPLEFT", nil, "TOPLEFT" }, { 10, 70, 0, 16 }, "^7Folder:")

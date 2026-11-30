@@ -95,7 +95,8 @@ end
 function BuildListClass:RenameBuild(build, copyOnName)
 	local controls = { }
 	controls.label = new("LabelControl"):LabelControl(nil, { 0, 20, 0, 16 }, "^7Enter the new name for this " .. (build.folderName and "folder:" or "build:"))
-	controls.edit = new("EditControl"):EditControl(nil, { 0, 40, 350, 20 }, build.folderName or build.buildName, nil, "\\/:%*%?\"<>|%c", 100, function(buf)
+	-- フォーク: ファイル名・フォルダ名になる欄なので非ASCII（IMEの日本語入力）を弾く（Build.luaの保存欄と同じ理由）
+	controls.edit = new("EditControl"):EditControl(nil, { 0, 40, 350, 20 }, build.folderName or build.buildName, nil, "\\/:%*%?\"<>|%c\128-\255", 100, function(buf)
 		controls.save.enabled = false
 		if build.folderName then
 			if buf:match("%S") then

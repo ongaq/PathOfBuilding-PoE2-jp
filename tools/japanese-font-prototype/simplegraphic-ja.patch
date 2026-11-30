@@ -1,0 +1,223 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index b6533f7..aaac1be 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -237,7 +237,7 @@ target_link_libraries(SimpleGraphic
+     LuaJIT::LuaJIT
+     Microsoft.GSL::GSL
+     re2::re2
+-    sol2
++    sol2::sol2
+     Threads::Threads
+     WebP::webpdecoder
+     ZLIB::ZLIB
+@@ -253,7 +253,7 @@ if (WIN32)
+     if (NOT VCPKG_TARGET_TRIPLET MATCHES "-release")
+         find_file(LuaJIT_DLL_DEBUG NAMES "lua51.dll"
+             PATHS "${DEPS_DIR}" PATH_SUFFIXES "debug/bin" REQUIRED NO_DEFAULT_PATH)
+-        find_file(ZLIB_DLL_DEBUG NAMES "zlibd1.dll"
++        find_file(ZLIB_DLL_DEBUG NAMES "zlibd1.dll" "zd.dll"
+             PATHS "${DEPS_DIR}" PATH_SUFFIXES "debug/bin" REQUIRED NO_DEFAULT_PATH)
+ 
+         install(FILES
+@@ -266,7 +266,7 @@ if (WIN32)
+ 
+     find_file(LuaJIT_DLL_RELEASE NAMES "lua51.dll"
+         PATHS "${DEPS_DIR}" PATH_SUFFIXES "bin" REQUIRED NO_DEFAULT_PATH)
+-    find_file(ZLIB_DLL_RELEASE NAMES "zlib1.dll"
++    find_file(ZLIB_DLL_RELEASE NAMES "zlib1.dll" "z.dll"
+         PATHS "${DEPS_DIR}" PATH_SUFFIXES "bin" REQUIRED NO_DEFAULT_PATH)
+ 
+     install(FILES
+diff --git a/engine/render/r_font.cpp b/engine/render/r_font.cpp
+index 90375b3..ac7c5ad 100644
+--- a/engine/render/r_font.cpp
++++ b/engine/render/r_font.cpp
+@@ -11,6 +11,7 @@
+ #include <fstream>
+ #include <string>
+ #include <cmath>
++#include <unordered_map>
+ 
+ // =======
+ // Classes
+@@ -32,14 +33,22 @@ struct f_fontHeight_s {
+ 	r_tex_c* tex;
+ 	int		height;
+ 	int		numGlyph;
+-	f_glyph_s glyphs[128];
++	// [JA] Codepoint-keyed glyph table (was a fixed glyphs[128] array indexed by byte).
++	std::unordered_map<char32_t, f_glyph_s> glyphs;
+ 	f_glyph_s defGlyph{0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0};
+ 
+-	f_glyph_s const& Glyph(char ch) const {
+-		if ((unsigned char)ch >= numGlyph) {
++	f_glyph_s const& Glyph(char32_t cp) const {
++		auto I = glyphs.find(cp);
++		if (I == glyphs.end()) {
+ 			return defGlyph;
+ 		}
+-		return glyphs[(unsigned char)ch];
++		return I->second;
++	}
++
++	// [JA] Codepoints outside ASCII without a glyph are drawn as tofu placeholders.
++	// Missing ASCII codepoints keep the legacy behaviour (zero-size default glyph).
++	bool IsTofu(char32_t cp) const {
++		return cp >= 128 && glyphs.find(cp) == glyphs.end();
+ 	}
+ };
+ 
+@@ -70,6 +79,7 @@ r_font_c::r_font_c(r_renderer_c* renderer, const char* fontName)
+ 	std::string sub;
+ 	while (std::getline(tgf, sub)) {
+ 		int h, x, y, w, sl, sr;
++		unsigned cp;
+ 		if (sscanf(sub.c_str(), "HEIGHT %u;", &h) == 1) {
+ 			// New height
+ 			fh = new f_fontHeight_s;
+@@ -82,10 +92,13 @@ r_font_c::r_font_c(r_renderer_c* renderer, const char* fontName)
+ 			}
+ 			fh->numGlyph = 0;
+ 		}
+-		else if (fh && sscanf(sub.c_str(), "GLYPH %u %u %u %d %d;", &x, &y, &w, &sl, &sr) == 5) {
++		else if (fh && (sscanf(sub.c_str(), "GLYPH %u %u %u %u %d %d;", &cp, &x, &y, &w, &sl, &sr) == 6
++			|| (cp = fh->numGlyph, sscanf(sub.c_str(), "GLYPH %u %u %u %d %d;", &x, &y, &w, &sl, &sr) == 5))) {
+ 			// Add glyph
+-			if (fh->numGlyph >= 128) continue;
+-			f_glyph_s* glyph = &fh->glyphs[fh->numGlyph++];
++			// [JA] Extended format: "GLYPH codepoint x y width spLeft spRight;"
++			// Legacy format: "GLYPH x y width spLeft spRight;" (codepoint = line index)
++			fh->numGlyph++;
++			f_glyph_s* glyph = &fh->glyphs[(char32_t)cp];
+ 			glyph->tcLeft = (float)x / fh->tex->fileWidth;
+ 			glyph->tcRight = (float)(x + w) / fh->tex->fileWidth;
+ 			glyph->tcTop = (float)y / fh->tex->fileHeight;
+@@ -146,7 +159,7 @@ int r_font_c::StringWidthInternal(f_fontHeight_s* fh, std::u32string_view str, i
+ 	auto tofuFont = FindSmallerFontHeight(height, heightIdx, tofuSizeReduction);
+ 
+ 	auto measureCodepoint = [](f_fontHeight_s* glyphFh, char32_t cp) {
+-		auto& glyph = glyphFh->Glyph((char)(unsigned char)cp);
++		auto& glyph = glyphFh->Glyph(cp);
+ 		return glyph.width + glyph.spLeft + glyph.spRight;
+ 	};
+ 
+@@ -157,7 +170,7 @@ int r_font_c::StringWidthInternal(f_fontHeight_s* fh, std::u32string_view str, i
+ 		if (escLen) {
+ 			idx += escLen;
+ 		}
+-		else if (ch >= (unsigned)fh->numGlyph) {
++		else if (fh->IsTofu(ch)) {
+ 			auto tofu = BuildTofuString(ch);
+ 			for (auto cp : tofu) {
+ 				width += measureCodepoint(tofuFont.fh, cp);
+@@ -208,7 +221,7 @@ size_t r_font_c::StringCursorInternal(f_fontHeight_s* fh, std::u32string_view st
+ 	auto tofuFont = FindSmallerFontHeight(height, heightIdx, tofuSizeReduction);
+ 
+ 	auto measureCodepoint = [](f_fontHeight_s* glyphFh, char32_t cp) {
+-		auto& glyph = glyphFh->Glyph((char)(unsigned char)cp);
++		auto& glyph = glyphFh->Glyph(cp);
+ 		return glyph.width + glyph.spLeft + glyph.spRight;
+ 	};
+ 
+@@ -221,7 +234,7 @@ size_t r_font_c::StringCursorInternal(f_fontHeight_s* fh, std::u32string_view st
+ 		if (escLen) {
+ 			I += escLen;
+ 		}
+-		else if (*I >= (unsigned)fh->numGlyph) {
++		else if (fh->IsTofu(*I)) {
+ 			auto tofu = BuildTofuString(*I);
+ 			for (auto cp : tofu) {
+ 				x += measureCodepoint(tofuFont.fh, cp);
+@@ -376,7 +389,7 @@ void r_font_c::DrawTextLine(scp_t pos, int align, int height, col4_t col, std::u
+ 			curTex = fh->tex;
+ 			renderer->curLayer->Bind(fh->tex);
+ 		}
+-		auto& glyph = fh->Glyph((char)(unsigned char)cp);
++		auto& glyph = fh->Glyph(cp);
+ 		x += glyph.spLeft * scale;
+ 		if (glyph.width) {
+ 			float w = glyph.width * scale;
+@@ -398,7 +411,7 @@ void r_font_c::DrawTextLine(scp_t pos, int align, int height, col4_t col, std::u
+ 	for (auto tail = str; !tail.empty();) {
+ 		// Draw unprintable characters as tofu placeholders
+ 		auto ch = tail[0];
+-		if (ch >= (unsigned)fh->numGlyph) {
++		if (fh->IsTofu(ch)) {
+ 			auto tofu = BuildTofuString(ch);
+ 			for (auto ch : tofu) {
+ 				drawCodepoint(tofuFont.fh, tofuFont.fh->height, 1.0f, tofuFont.yPad, ch);
+diff --git a/engine/render/r_main.cpp b/engine/render/r_main.cpp
+index d5f4ef1..e62c9eb 100644
+--- a/engine/render/r_main.cpp
++++ b/engine/render/r_main.cpp
+@@ -1983,8 +1983,11 @@ void r_renderer_c::DoScreenshot(image_c* i, int type, const char* ext)
+ 
+ 	time_t curTime;
+ 	time(&curTime);
++	// [JA] fmt 12 removed fmt::localtime; use localtime_s instead.
++	std::tm curTm{};
++	localtime_s(&curTm, &curTime);
+ 	auto ssPath = std::filesystem::u8path(fmt::format(CFG_DATAPATH "Screenshots/{:%m%d%y_%H%M%S}.{}",
+-		fmt::localtime(curTime), ext));
++		curTm, ext));
+ 
+ 	// Make folder if it doesn't exist
+ 	std::error_code ec;
+diff --git a/ui_main.cpp b/ui_main.cpp
+index 09e59be..e48801c 100644
+--- a/ui_main.cpp
++++ b/ui_main.cpp
+@@ -554,6 +554,32 @@ void ui_main_c::CallKeyHandler(const char* hname, int key, bool dblclk)
+ 	}
+ 	if (key < 128) {
+ 		lua_pushfstring(L, "%c", key);
++	} else if (!strcmp(hname, "OnChar")) {
++		// [JA] KE_CHAR carries a Unicode codepoint (GLFW char callback, e.g. IME input).
++		// Pass it to Lua as a UTF-8 string instead of the "?" fallback of NameForKey.
++		unsigned cp = (unsigned)key;
++		char buf[4];
++		size_t len;
++		if (cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) {
++			cp = 0xFFFD;
++		}
++		if (cp < 0x800) {
++			buf[0] = (char)(0xC0 | (cp >> 6));
++			buf[1] = (char)(0x80 | (cp & 0x3F));
++			len = 2;
++		} else if (cp < 0x10000) {
++			buf[0] = (char)(0xE0 | (cp >> 12));
++			buf[1] = (char)(0x80 | ((cp >> 6) & 0x3F));
++			buf[2] = (char)(0x80 | (cp & 0x3F));
++			len = 3;
++		} else {
++			buf[0] = (char)(0xF0 | (cp >> 18));
++			buf[1] = (char)(0x80 | ((cp >> 12) & 0x3F));
++			buf[2] = (char)(0x80 | ((cp >> 6) & 0x3F));
++			buf[3] = (char)(0x80 | (cp & 0x3F));
++			len = 4;
++		}
++		lua_pushlstring(L, buf, len);
+ 	} else {
+ 		lua_pushstring(L, NameForKey(key));
+ 	}
+diff --git a/vcpkg b/vcpkg
+index 3d72d8c..f9ffbaa 160000
+--- a/vcpkg
++++ b/vcpkg
+@@ -1 +1 @@
+-Subproject commit 3d72d8c930e1b6a1b2432b262c61af7d3287dcd0
++Subproject commit f9ffbaa46ad8e284b2b74919f7e0ba259564d424
+diff --git a/vcpkg-configuration.json b/vcpkg-configuration.json
+index ac9da55..6671a72 100644
+--- a/vcpkg-configuration.json
++++ b/vcpkg-configuration.json
+@@ -1,7 +1,7 @@
+ {
+   "default-registry": {
+     "kind": "builtin",
+-    "baseline": "3d72d8c930e1b6a1b2432b262c61af7d3287dcd0"
++    "baseline": "f9ffbaa46ad8e284b2b74919f7e0ba259564d424"
+   },
+   "registries": [
+     {

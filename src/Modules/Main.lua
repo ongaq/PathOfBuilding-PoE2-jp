@@ -1867,7 +1867,8 @@ end
 function main:OpenNewFolderPopup(path, onClose)
 	local controls = { }
 	controls.label = new("LabelControl"):LabelControl(nil, { 0, 20, 0, 16 }, "^7Enter folder name:")
-	controls.edit = new("EditControl"):EditControl(nil, { 0, 40, 350, 20 }, nil, nil, "\\/:%*%?\"<>|%c", 100, function(buf)
+	-- フォーク: フォルダ名になる欄なので非ASCII（IMEの日本語入力）を弾く（Build.luaの保存欄と同じ理由）
+	controls.edit = new("EditControl"):EditControl(nil, { 0, 40, 350, 20 }, nil, nil, "\\/:%*%?\"<>|%c\128-\255", 100, function(buf)
 		controls.create.enabled = buf:match("%S")
 	end)
 	controls.create = new("ButtonControl"):ButtonControl(nil, { -45, 70, 80, 20 }, "Create", function()
