@@ -1867,10 +1867,11 @@ end
 function main:OpenNewFolderPopup(path, onClose)
 	local controls = { }
 	controls.label = new("LabelControl"):LabelControl(nil, { 0, 20, 0, 16 }, "^7Enter folder name:")
-	-- フォーク: フォルダ名になる欄なので非ASCII（IMEの日本語入力）を弾く（Build.luaの保存欄と同じ理由）
-	controls.edit = new("EditControl"):EditControl(nil, { 0, 40, 350, 20 }, nil, nil, "\\/:%*%?\"<>|%c\128-\255", 100, function(buf)
+	controls.edit = new("EditControl"):EditControl(nil, { 0, 40, 350, 20 }, nil, nil, "\\/:%*%?\"<>|%c", 100, function(buf)
 		controls.create.enabled = buf:match("%S")
 	end)
+	-- フォーク: 日本語のフォルダ名を貼り付けでも入れられるようにする (同梱の LuaJIT の io/os は UTF-8 のパスを扱える)
+	controls.edit.allowUnicodePaste = true
 	controls.create = new("ButtonControl"):ButtonControl(nil, { -45, 70, 80, 20 }, "Create", function()
 		local newFolderName = controls.edit.buf
 		local res, msg = MakeDir(path..newFolderName)

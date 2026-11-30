@@ -188,6 +188,24 @@ function localization:GetLanguage()
 	return self.currentLang
 end
 
+-- フォーク: ユーザーが付けた名前 (ビルド名・フォルダ名など) を訳さないための印。
+-- 描画時のフックは、印の付いた文字列には訳を当てず、印を取り除いてから描く。
+-- 例: "mercenary" という名前のビルドが辞書の訳で「傭兵」と表示されるのを防ぐ
+local RAW_MARK = "\1"
+function localization:Raw(text)
+	if type(text) ~= "string" or text:find(RAW_MARK, 1, true) then
+		return text
+	end
+	return RAW_MARK .. text
+end
+
+local function stripRawMark(text)
+	if type(text) == "string" and text:find(RAW_MARK, 1, true) then
+		return (text:gsub(RAW_MARK, ""))
+	end
+	return text
+end
+
 -- 日本語の行頭に来てはいけない文字（句読点・閉じ括弧など）。直前の行にぶら下げる
 local NO_LINE_START = {}
 for ch in ("、。，．・：；？！ー…‥」』）］｝〉》】ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ"):gmatch("[%z\1-\127\194-\244][\128-\191]*") do
@@ -358,6 +376,9 @@ local function lookup(text)
 	local tbl = localization.tables[lang]
 	if not tbl or type(text) ~= "string" then
 		return text
+	end
+	if text:find(RAW_MARK, 1, true) then
+		return text -- 訳さない (印は描画時のフックが取り除く)
 	end
 	local hit = tbl[text]
 	if hit then
@@ -530,7 +551,7 @@ function localization:InstallDrawStringHooks()
 	if type(DrawString) == "function" then
 		local _DrawString = DrawString
 		DrawString = function(x, y, align, size, font, text, ...)
-			return _DrawString(x, y, align, size, font, lookup(text), ...)
+			return _DrawString(x, y, align, size, font, stripRawMark(lookup(text)), ...)
 		end
 	end
 
@@ -539,9 +560,11 @@ function localization:InstallDrawStringHooks()
 	if type(DrawStringWidth) == "function" then
 		local _DrawStringWidth = DrawStringWidth
 		-- フォーク: 訳を通さずに幅を測る（フレーバーテキストの折り返しで部分文字列を測るため。memo を増やさない）
-		self.rawDrawStringWidth = _DrawStringWidth
+		self.rawDrawStringWidth = function(size, font, text, ...)
+			return _DrawStringWidth(size, font, stripRawMark(text), ...)
+		end
 		DrawStringWidth = function(size, font, text, ...)
-			return _DrawStringWidth(size, font, lookup(text), ...)
+			return _DrawStringWidth(size, font, stripRawMark(lookup(text)), ...)
 		end
 	end
 
@@ -551,7 +574,7 @@ function localization:InstallDrawStringHooks()
 	if type(DrawStringCursorIndex) == "function" then
 		local _DrawStringCursorIndex = DrawStringCursorIndex
 		DrawStringCursorIndex = function(size, font, text, curX, curY, ...)
-			return _DrawStringCursorIndex(size, font, lookup(text), curX, curY, ...)
+			return _DrawStringCursorIndex(size, font, stripRawMark(lookup(text)), curX, curY, ...)
 		end
 	end
 end

@@ -95,8 +95,7 @@ end
 function BuildListClass:RenameBuild(build, copyOnName)
 	local controls = { }
 	controls.label = new("LabelControl"):LabelControl(nil, { 0, 20, 0, 16 }, "^7Enter the new name for this " .. (build.folderName and "folder:" or "build:"))
-	-- フォーク: ファイル名・フォルダ名になる欄なので非ASCII（IMEの日本語入力）を弾く（Build.luaの保存欄と同じ理由）
-	controls.edit = new("EditControl"):EditControl(nil, { 0, 40, 350, 20 }, build.folderName or build.buildName, nil, "\\/:%*%?\"<>|%c\128-\255", 100, function(buf)
+	controls.edit = new("EditControl"):EditControl(nil, { 0, 40, 350, 20 }, build.folderName or build.buildName, nil, "\\/:%*%?\"<>|%c", 100, function(buf)
 		controls.save.enabled = false
 		if build.folderName then
 			if buf:match("%S") then
@@ -118,6 +117,8 @@ function BuildListClass:RenameBuild(build, copyOnName)
 			end
 		end
 	end)
+	-- フォーク: 日本語の名前を貼り付けでも入れられるようにする (同梱の LuaJIT の io/os は UTF-8 のパスを扱える)
+	controls.edit.allowUnicodePaste = true
 	controls.save = new("ButtonControl"):ButtonControl(nil, { -45, 70, 80, 20 }, "Save", function()
 		local newBuildName = controls.edit.buf
 		if build.folderName then
@@ -206,6 +207,8 @@ function BuildListClass:GetRowValue(column, index, build)
 		else
 			label = subPathPrefix .. (build.buildName or "?")
 		end
+		-- フォーク: ユーザーが付けた名前は訳さない (例: "mercenary" が「傭兵」と表示されるのを防ぐ)
+		label = localization:Raw(label)
 		if self.cutBuild and self.cutBuild.buildName == build.buildName and self.cutBuild.folderName == build.folderName and self.cutBuild.subPath == build.subPath then
 			return "^xC0B0B0"..label
 		else

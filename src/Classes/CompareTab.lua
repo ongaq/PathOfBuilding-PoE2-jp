@@ -1121,10 +1121,11 @@ end
 function CompareTabClass:GetShortBuildName(fullName)
 	if not fullName then return "Your Build" end
 	local dashPos = fullName:find(" %- ")
+	-- フォーク: ユーザーが付けたビルド名は訳さない (localization:Raw)
 	if dashPos then
-		return fullName:sub(dashPos + 3)
+		return localization:Raw(fullName:sub(dashPos + 3))
 	end
-	return fullName
+	return localization:Raw(fullName)
 end
 
 -- Populate a set-selector dropdown from a tab's ordered set list.

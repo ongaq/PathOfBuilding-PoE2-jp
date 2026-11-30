@@ -137,7 +137,8 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
 			(self.anchorTopBarRight:GetPos() - 98 - 58
 			- self.controls.pointDisplay:GetSize() - self.controls.levelScalingButton:GetSize() - self.controls.characterLevel:GetSize()
 			- self.controls.back:GetSize() - self.controls.save:GetSize() - self.controls.saveAs:GetSize())
-		local bnw = DrawStringWidth(16, "VAR", self.buildName)
+		-- フォーク: ユーザーが付けたビルド名は訳さない (localization:Raw)
+		local bnw = DrawStringWidth(16, "VAR", localization:Raw(self.buildName))
 		self.strWidth = m_min(bnw, limit)
 		self.strLimited = bnw > limit
 		return self.strWidth + 98
@@ -151,15 +152,15 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
 		DrawImage(nil, x + 92, y + 1, self.strWidth + 4, 18)
 		SetDrawColor(1, 1, 1)
 		SetViewport(x, y + 2, self.strWidth + 94, 16)
-		DrawString(0, 0, "LEFT", 16, "VAR", T("Current build:").."  "..self.buildName)
+		DrawString(0, 0, "LEFT", 16, "VAR", localization:Raw(T("Current build:").."  "..self.buildName))
 		SetViewport()
 		if control:IsMouseInBounds() then
 			SetDrawLayer(nil, 10)
 			miscTooltip:Clear()
 			if self.dbFileSubPath and self.dbFileSubPath ~= "" then
-				miscTooltip:AddLine(16, self.dbFileSubPath..self.buildName)
+				miscTooltip:AddLine(16, localization:Raw(self.dbFileSubPath..self.buildName))
 			elseif self.strLimited then
-				miscTooltip:AddLine(16, self.buildName)
+				miscTooltip:AddLine(16, localization:Raw(self.buildName))
 			end
 			miscTooltip:Draw(x, y, width, height, main.viewPort)
 			SetDrawLayer(nil, 0)
@@ -1614,12 +1615,12 @@ function buildMode:OpenSaveAsPopup()
 		end
 	end
 	controls.label = new("LabelControl"):LabelControl(nil, { 0, 20, 0, 16 }, "^7Enter new build name:")
-	-- フォーク: IMEで日本語を入力できるようになったため、ファイル名になる欄では非ASCII（\128-\255）も弾く。
-	-- io.open/os.renameはANSI APIでUTF-8のファイル名を正しく扱えない。
 	controls.edit = new("EditControl"):EditControl(nil, { 0, 40, 450, 20 },
-	(self.buildName or self.dbFileName):gsub("[\\/:%*%?\"<>|%c]", "-"), nil, "\\/:%*%?\"<>|%c\128-\255", 100, function(buf)
+	(self.buildName or self.dbFileName):gsub("[\\/:%*%?\"<>|%c]", "-"), nil, "\\/:%*%?\"<>|%c", 100, function(buf)
 		updateBuildName()
 	end)
+	-- フォーク: 日本語のビルド名を貼り付けでも入れられるようにする (同梱の LuaJIT の io/os は UTF-8 のパスを扱える)
+	controls.edit.allowUnicodePaste = true
 	controls.folderLabel = new("LabelControl"):LabelControl({ "TOPLEFT", nil, "TOPLEFT" }, { 10, 70, 0, 16 }, "^7Folder:")
 	controls.newFolder = new("ButtonControl"):ButtonControl({ "TOPLEFT", nil, "TOPLEFT" }, { 100, 67, 94, 20 }, "New Folder...", function()
 		main:OpenNewFolderPopup(main.buildPath..controls.folder.subPath, function(newFolderName)
