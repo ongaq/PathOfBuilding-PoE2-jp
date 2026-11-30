@@ -31,6 +31,8 @@ local localization = {
 	-- パターン (# 入りスタット) は言語ごとに lazy ロード
 	-- patterns[lang] = { { pat = "^...$", fmt = "...", argc = N }, ... }
 	patterns = {},
+	-- 文字列の差し込み (@) を含む PoB 独自文言のパターン: stringPatterns[lang] = { { pat, fmt, argc, kinds }, ... }
+	stringPatterns = {},
 	-- パターン照合結果のメモ化 (テキスト → 訳語 or false 訳語なし)
 	-- memo[lang][text] = string | false
 	memo = {},
@@ -48,11 +50,15 @@ local localization = {
 -- 括弧で囲んだ範囲もひとかたまりの数値として受理する（捕捉した文字列はそのまま訳文に埋め込む）。
 -- `#-#` のように数値が `-` で続くパターンは、Lua のパターン照合が繰り返しを戻して合わせる。
 local PATTERN_NUM = "([%+%-]?%(?[%d,%.%-]*%d%)?)"
-local function compilePattern(en)
+-- allowString: フォーク。PoB 独自文言 (<lang>_ui) では `@` を文字列の差し込み (ダメージ種別など) として扱う
+local function compilePattern(en, allowString)
 	local pat = en:gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", function(c)
 		return "%" .. c
 	end)
 	pat = pat:gsub("#", function() return PATTERN_NUM end)
+	if allowString then
+		pat = pat:gsub("@", function() return "(.-)" end)
+	end
 	return "^" .. pat .. "$"
 end
 
@@ -126,13 +132,24 @@ function localization:LoadLanguage(lang)
 	-- フォーク: トレード API 由来 (<lang>_stats) を優先し、ゲームクライアント由来 (<lang>_stats_game) で補う。
 	-- 1 万件以上あるため、数値を # に正規化した「骨格」で索引し、候補だけを Lua パターンで照合する。
 	local index = {}
+	local stringPatterns = {}
 	local total = 0
-	for _, suffix in ipairs({ "_stats", "_stats_game" }) do
+	-- <lang>_ui: PoB 独自の文言 (計算の内訳など、手で訳したもの)。ゲーム由来の訳より優先する
+	for _, suffix in ipairs({ "_ui", "_stats", "_stats_game" }) do
 		local okp, patTbl = pcall(LoadModule, "Data/Lang/" .. lang .. suffix)
 		if okp and type(patTbl) == "table" then
 			local count = 0
 			for _, e in ipairs(patTbl) do
-				if type(e.en) == "string" and type(e.ja) == "string" then
+				if type(e.en) == "string" and type(e.ja) == "string" and suffix == "_ui" and e.en:find("@") then
+					-- 文字列の差し込みがあるものは骨格で索引できないので、別の一覧で順に照合する
+					local fmt, argc = compileFormat(e.ja)
+					local kinds = {}
+					for c in e.en:gmatch("[#@]") do
+						kinds[#kinds + 1] = c
+					end
+					stringPatterns[#stringPatterns + 1] = { pat = compilePattern(e.en, true), fmt = fmt, argc = argc, kinds = kinds }
+					count = count + 1
+				elseif type(e.en) == "string" and type(e.ja) == "string" then
 					local fmt, argc = compileFormat(e.ja)
 					local key = skeleton(e.en)
 					local list = index[key]
@@ -153,6 +170,7 @@ function localization:LoadLanguage(lang)
 		end
 	end
 	self.patterns[lang] = total > 0 and index or nil
+	self.stringPatterns[lang] = stringPatterns
 	-- フォーク: ゲームクライアント由来のフレーバーテキスト・スキル名 (任意)
 	local okg, gameTbl = pcall(LoadModule, "Data/Lang/" .. lang .. "_game")
 	self.game[lang] = okg and type(gameTbl) == "table" and gameTbl or false
@@ -297,9 +315,15 @@ local function lookupItemName(tbl, text)
 	return nil
 end
 
--- 完全一致 → アイテム名の順に引く
+-- フォーク: パッシブ名 (ゲームの PassiveSkills 由来)。内訳の発生源やツリーのノード名に使う
+local function lookupPassiveName(text)
+	local game = localization.game[localization.currentLang]
+	return game and game.passives and game.passives[text]
+end
+
+-- 完全一致 → アイテム名 → パッシブ名の順に引く
 local function lookupCore(tbl, text)
-	return tbl[text] or lookupItemName(tbl, text)
+	return tbl[text] or lookupItemName(tbl, text) or lookupPassiveName(text)
 end
 
 -- 翻訳ルックアップの本体
@@ -392,6 +416,70 @@ local function lookup(text)
 				return result
 			end
 			break
+		end
+	end
+	-- フォーク: 文字列の差し込み (@) を含む PoB 独自文言。差し込まれた文字列 (ダメージ種別など) も訳す
+	for _, p in ipairs(localization.stringPatterns[lang] or {}) do
+		local caps = { body:match(p.pat) }
+		if caps[1] then
+			for i, kind in ipairs(p.kinds) do
+				if kind == "@" and caps[i] then
+					caps[i] = lookup(caps[i])
+				end
+			end
+			local result = (prefix or "") .. applyFormat(p.fmt, caps) .. (suffix or "")
+			memo[text] = result
+			return result
+		end
+	end
+	-- フォーク: 見出しは "名前:" のように末尾にコロンを付けて描かれることが多いので、外して訳し直す
+	if #body > 1 and body:sub(-1) == ":" then
+		local core = body:sub(1, -2)
+		local tr = lookup(core)
+		if tr ~= core then
+			local result = (prefix or "") .. tr .. ":" .. (suffix or "")
+			memo[text] = result
+			return result
+		end
+	end
+	-- フォーク: 計算の内訳などは "x 1.20 ^8(increased/reduced)" のように途中に色コードや字下げを含む。
+	-- 色コード・タブで区切った各部分を前後の空白を除いて訳し、組み立て直す
+	if body:find("%^x%x%x%x%x%x%x") or body:find("%^%d") or body:find("^%s") or body:find("%s$") then
+		local changed = false
+		local out = {}
+		local pos = 1
+		local len = #body
+		while pos <= len do
+			local s, e = body:find("%^x%x%x%x%x%x%x", pos)
+			local s2, e2 = body:find("%^%d", pos)
+			local s3, e3 = body:find("\t", pos)
+			-- 最も手前の区切りを選ぶ
+			local cs, ce = s, e
+			for _, c in ipairs({ { s2, e2 }, { s3, e3 } }) do
+				if c[1] and (not cs or c[1] < cs) then
+					cs, ce = c[1], c[2]
+				end
+			end
+			local seg = body:sub(pos, (cs or len + 1) - 1)
+			local lead, core, trail = seg:match("^(%s*)(.-)(%s*)$")
+			if core ~= "" and core ~= body then
+				local tr = lookup(core)
+				if tr ~= core then
+					changed = true
+					seg = lead .. tr .. trail
+				end
+			end
+			out[#out + 1] = seg
+			if not cs then
+				break
+			end
+			out[#out + 1] = body:sub(cs, ce)
+			pos = ce + 1
+		end
+		if changed then
+			local result = (prefix or "") .. table.concat(out) .. (suffix or "")
+			memo[text] = result
+			return result
 		end
 	end
 	-- ノーヒット記録: 次回以降同じ text で照合し直さないよう false を残す
