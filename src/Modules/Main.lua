@@ -1932,8 +1932,47 @@ end
 
 do
 	local wrapTable = { }
+
+	-- フォーク: 日本語を含む文字列の折り返し。日本語は空白が無いので 1 文字単位で区切る
+	-- (英単語・色コードは分割しない。句読点などは行頭に来ないよう直前の行に付ける)
+	local function wrapStringCJK(str, height, width)
+		local measure = localization.rawDrawStringWidth or DrawStringWidth
+		local noLineStart = localization.noLineStart or { }
+		local cur, curHasText = "", false
+		local pos, len = 1, #str
+		while pos <= len do
+			-- 次の区切り単位: 色コード / 空白 / 英数字・記号の連続 / マルチバイト 1 文字
+			local token = str:match("^%^x%x%x%x%x%x%x", pos) or str:match("^%^%d", pos)
+			local isCode = token ~= nil
+			local isSpace = false
+			if not token then
+				token = str:match("^%s+", pos)
+				isSpace = token ~= nil
+			end
+			token = token
+				or str:match("^[%w%p]+", pos)
+				or str:match("^[\192-\255][\128-\191]*", pos)
+				or str:sub(pos, pos)
+			if not isCode and not isSpace and curHasText and not noLineStart[token]
+				and measure(height, "VAR", cur .. token) > width then
+				t_insert(wrapTable, (cur:gsub("%s+$", "")))
+				cur, curHasText = "", false
+			end
+			if not (isSpace and not curHasText) then
+				cur = cur .. token
+				curHasText = curHasText or not (isCode or isSpace)
+			end
+			pos = pos + #token
+		end
+		t_insert(wrapTable, cur)
+		return wrapTable
+	end
+
 	function main:WrapString(str, height, width)
 		wipeTable(wrapTable)
+		if str:find("[\128-\255]") then
+			return wrapStringCJK(str, height, width)
+		end
 		local lineStart = 1
 		local lastSpace, lastBreak
 		while true do

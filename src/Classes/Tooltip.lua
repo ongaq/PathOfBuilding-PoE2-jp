@@ -181,7 +181,10 @@ function TooltipClass:AddLine(size, text, font, background, modLine)
 				self.blocks[#self.blocks].height = self.blocks[#self.blocks].height + size + 2
 			end
 			if self.maxWidth then
-				for _, wrappedLine in ipairs(main:WrapString(line, size, self.maxWidth - H_PAD)) do
+				-- フォーク: 折り返してから訳すと断片では訳が見つからないため、先に訳してから折り返す
+				-- (日本語の折り返しは main:WrapString が 1 文字単位で行う)
+				local wrapSource = T and T(line) or line
+				for _, wrappedLine in ipairs(main:WrapString(wrapSource, size, self.maxWidth - H_PAD)) do
 					if activeColour then wrappedLine = activeColour .. wrappedLine end
 					for pos, code in s_gmatch(wrappedLine, "()%^(.)") do
 						if code == "x" and wrappedLine:sub(pos + 2, pos + 7):match("^%x%x%x%x%x%x$") then
@@ -386,6 +389,14 @@ function TooltipClass:CalculateColumns(ttY, ttX, ttH, ttW, viewPort)
 	local drawStack = {}
 	local font
 
+	-- フォーク: ブロックの実際の高さ (self.blocks は折り返し前の行数で数えているため、折り返し後の行で数え直す)
+	local wrappedBlockHeights = {}
+	for _, data in ipairs(self.lines) do
+		if data.text and data.block then
+			wrappedBlockHeights[data.block] = (wrappedBlockHeights[data.block] or 0) + data.size + 2
+		end
+	end
+
 	for i, data in ipairs(self.lines) do
 		-- Handle first line with recipe/oils
 		if main.showFlavourText then
@@ -443,7 +454,12 @@ function TooltipClass:CalculateColumns(ttY, ttX, ttH, ttW, viewPort)
 		-- Normal text handling (skip if first line handled)
 		if data.text and not data._handled then
 			-- Column break logic
-			if currentBlock ~= data.block and self.blocks[data.block].height + y > ttY + math.min(ttH, viewPort.height) then
+			-- フォーク: 1 つのブロックだけで画面の高さを超える場合 (効果文が非常に多いユニークなど) は、
+			-- ブロックの途中でも画面下端で次の列に送る (そうしないと下側が画面外に切れる)
+			local columnBottom = ttY + math.min(ttH, viewPort.height)
+			local blockTooTall = (wrappedBlockHeights[data.block] or 0) > viewPort.height - 4 * BORDER_WIDTH
+			if (currentBlock ~= data.block and self.blocks[data.block].height + y > columnBottom)
+				or (blockTooTall and y + data.size + 2 > columnBottom) then
 				y = ttY + 2 * BORDER_WIDTH
 				x = ttX + ttW * columns
 				columns = columns + 1
