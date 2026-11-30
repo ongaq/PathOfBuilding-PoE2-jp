@@ -9,6 +9,8 @@ PoB の SimpleGraphic ランタイムが使用する .tgf + .tga フォーマッ
         各セクション内に `GLYPH x y w sl sr; // index (char)` 行
   .tga: 32bpp RGBA、image_type 10 (RLE) または 2 (uncompressed)、白色グリフ
         本スクリプトは容量削減のため RLE (行単位のパケット) で出力する
+  --all-fonts では .tga は --name のフォントの分だけを作り、他のフォントの .tgf 先頭に
+  "TEXTURE <name>;" を書いて共有させる（フォーク版 SimpleGraphic.dll が必要）
 
 注意:
   現状の SimpleGraphic.dll は glyphs[128] の固定配列で 7-bit ASCII 範囲のみ対応。
@@ -31,6 +33,23 @@ BASE_CHARSET = (
     + "".join(chr(i) for i in range(0x30A1, 0x30FB))  # カタカナ
     + "、。「」『』・ー※→←↑↓〜"                       # 主要記号
 )
+
+
+def load_joyo_kanji(path: Path) -> set[str]:
+    """常用漢字表 (joyo_kanji.txt、'#' 行はコメント) を読み込む。
+
+    IME で入力された任意の漢字を検索欄などで表示できるようにするため、
+    翻訳・アイテム名に出てこない漢字もフォントに含める。
+    """
+    chars: set[str] = set()
+    if not path.exists():
+        return chars
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            continue
+        chars |= {ch for ch in line.strip() if ord(ch) > 0x7F}
+    chars.add("叱")  # 「𠮟」の代わりに一般に使われる字体
+    return chars
 
 
 def collect_chars_from_lang_files(lang_dir: Path) -> set[str]:
@@ -100,8 +119,7 @@ def pack_glyphs(
             cur_x = 0
             cur_y += row_height
             if cur_y + pixel_height > atlas_size:
-                # アトラスからあふれた分はスキップ（プロトタイプではログのみ）
-                print(f"  [WARN] atlas full at U+{ord(ch):04X}, skipping rest")
+                # あふれた。呼び出し側がアトラスを大きくして詰め直す
                 break
 
         # 白色不透明でグリフを描画 (PoB は SetDrawColor で着色する想定)
@@ -266,6 +284,8 @@ def main() -> None:
     lang_chars = collect_chars_from_lang_files(lang_dir)
     # Data/Lang 以外 (アイテム名対応表など) で使われる文字も含める
     lang_chars |= collect_chars_from_src(lang_dir.parent.parent)
+    # IME 入力用に常用漢字も含める
+    lang_chars |= load_joyo_kanji(Path(__file__).parent / "joyo_kanji.txt")
 
     # 重複排除しつつ ASCII ベース → 翻訳由来文字 の順で連結
     seen: set[str] = set()
@@ -311,6 +331,12 @@ def main() -> None:
         y_offset = (height - ttf_size) // 2  # 行内中央寄せ
         font = ImageFont.truetype(str(ttf_path), ttf_size)
         atlas, placements = pack_glyphs(charset, font, height, atlas_size, y_offset=y_offset)
+        # 収まらなければアトラスを 2 倍にして詰め直す (上の表は最小サイズ)
+        while len(placements) < len(charset):
+            if atlas_size >= 8192:
+                raise SystemExit(f"HEIGHT {height}: 8192x8192 に収まらない ({len(placements)}/{len(charset)})")
+            atlas_size *= 2
+            atlas, placements = pack_glyphs(charset, font, height, atlas_size, y_offset=y_offset)
 
         tga_path = out_dir / f"{args.name}.{height}.tga"
         write_tga_rle(atlas, tga_path)
@@ -323,10 +349,10 @@ def main() -> None:
     tgf_path = out_dir / f"{args.name}.tgf"
     write_tgf(sections, tgf_path, by_codepoint=True)
 
-    # --all-fonts 指定時、生成済みの .tgf/.tga を全フォント名にコピー
+    # --all-fonts 指定時、他のフォント名には .tgf だけを置き、先頭の "TEXTURE <name>;" で
+    # このフォントの .tga を共有させる（フォーク版 SimpleGraphic.dll が同じ画像を 1 回だけ読み込む）。
     # 視覚的差別化（Bold/Italic/SmallCaps）は失われるが、tofu は完全に消える
     if args.all_fonts:
-        import shutil
         all_font_names = [
             "Liberation Sans",
             "Liberation Sans Bold",
@@ -337,18 +363,18 @@ def main() -> None:
             "Fontin SmallCaps Italic",
         ]
         print()
-        print(f"  --all-fonts: '{args.name}' を全7フォント名にコピー")
+        print(f"  --all-fonts: 他の6フォントは '{args.name}' の画像を共有")
+        tgf_text = tgf_path.read_text(encoding="utf-8")
         for other_name in all_font_names:
             if other_name == args.name:
                 continue
-            # tgf
-            shutil.copy(tgf_path, out_dir / f"{other_name}.tgf")
-            # 全サイズのtga
+            (out_dir / f"{other_name}.tgf").write_text(
+                f"TEXTURE {args.name};\n" + tgf_text, encoding="utf-8"
+            )
+            # 以前の生成で複製していた画像は不要なので消す
             for height in FONT_SIZES:
-                src_tga = out_dir / f"{args.name}.{height}.tga"
-                dst_tga = out_dir / f"{other_name}.{height}.tga"
-                shutil.copy(src_tga, dst_tga)
-            print(f"    → {other_name}.tgf + 16 tga ファイル")
+                (out_dir / f"{other_name}.{height}.tga").unlink(missing_ok=True)
+            print(f"    → {other_name}.tgf (TEXTURE {args.name})")
     print()
     print(f"  メタデータ: {tgf_path.name} ({tgf_path.stat().st_size // 1024}KB)")
     print()

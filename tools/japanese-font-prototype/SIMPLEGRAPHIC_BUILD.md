@@ -9,6 +9,11 @@
 - `engine/render/r_font.cpp`: グリフ表を `glyphs[128]` からコードポイントで引く `unordered_map` に変更。
   `.tgf` は拡張形式 `GLYPH codepoint x y w sl sr;` と従来形式 `GLYPH x y w sl sr;` の両方を読む。
   グリフの無い非ASCII文字は従来どおり `[U+XXXX]` で表示する。
+- `engine/render/r_font.cpp`（VRAM削減）: `.tgf` 先頭の `TEXTURE <フォント名>;` で別フォントの `.tga` を使い、
+  同じ画像はフォント間で1回だけ読み込んで共有する（7フォントとも同じ日本語フォント画像のため）。
+- `engine/render.h` / `engine/render/r_texture.cpp`（VRAM削減）: テクスチャフラグ `TF_ALPHA_ONLY` を追加。
+  フォント画像（白＋透明度）を透明度だけの R8 にし、スウィズル `(1,1,1,R)` で読ませる。描画結果は RGBA と同一。
+  2つの削減で、常用漢字入りフォント時の GPU メモリが約3.35GB → 約0.8GB になった（実測）。
 - `ui_main.cpp`: `CallKeyHandler` で `OnChar` かつ 128 以上のコードポイントを UTF-8 にして Lua に渡す（IME入力対応）。
 - `engine/render/r_main.cpp`: fmt 12 で廃止された `fmt::localtime` を `localtime_s` に置き換え。
 - `CMakeLists.txt`: 新しい vcpkg に合わせて `sol2` → `sol2::sol2`、zlib の DLL 名に `z.dll` / `zd.dll` を追加。
