@@ -533,7 +533,11 @@ function EditClass:OnKeyDown(key, doubleClick)
 			if self.pasteFilter then
 				text = self.pasteFilter(text)
 			end
-			text = text:gsub("[\128-\255]","?")
+			-- フォーク: allowUnicodePasteを立てた入力欄（検索欄など）では正しいUTF-8をそのまま貼り付ける。
+			-- 日本語の入力自体はSimpleGraphic.dllが非ASCII文字を"?"にして渡すためできない。
+			if not (self.allowUnicodePaste and utf8.len(text)) then
+				text = text:gsub("[\128-\255]","?")
+			end
 			if self.sel and self.sel ~= self.caret then
 				self:ReplaceSel(text)
 			else

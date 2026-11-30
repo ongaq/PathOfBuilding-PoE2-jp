@@ -63,6 +63,8 @@ function ItemDBClass:ItemDBControl(anchor, rect, itemsTab, db, dbType)
 	self.controls.search = new("EditControl"):EditControl({ "BOTTOMLEFT", self, "TOPLEFT" }, { 0, -2, 258, 18 }, "", "Search", "%c", 100, function()
 		self.listBuildFlag = true
 	end, nil, nil, true)
+	-- フォーク: 日本語名で検索できるよう、日本語の貼り付けを許可する
+	self.controls.search.allowUnicodePaste = true
 	self.controls.searchMode = new("DropDownControl"):DropDownControl({ "LEFT", self.controls.search, "RIGHT" }, { 2, 0, 100, 18 }, { "Anywhere", "Names", "Modifiers" }, function(index, value)
 		self.listBuildFlag = true
 	end)
@@ -156,6 +158,10 @@ function ItemDBClass:DoesItemMatchFilters(item)
 		local mode = self.controls.searchMode.selIndex
 		if mode == 1 or mode == 2 then
 			local err, match = PCall(string.matchOrPattern, item.name:lower(), searchStr)
+			-- フォーク: 表示中の日本語名（ユニーク名・ベースタイプ）でも検索できるようにする
+			if not (not err and match) and T then
+				err, match = PCall(string.matchOrPattern, T(item.name):lower(), searchStr)
+			end
 			if not err and match then
 				found = true
 			end
