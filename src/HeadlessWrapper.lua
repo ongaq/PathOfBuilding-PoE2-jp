@@ -39,6 +39,10 @@ dofile("Launch.lua")
 -- The CI env var will be true when run from github workflows but should be false for other tools using the headless wrapper 
 __mainObject__.continuousIntegrationMode = os.getenv("CI")
 
+-- フォーク: 設定ファイルが無いと日本語で始まるが、ヘッドレス (テストなど) は英語の表示を前提にしているので、
+-- Main.lua に英語で始めるよう伝える
+__mainObject__.headless = true
+
 runCallback("OnInit")
 runCallback("OnFrame") -- Need at least one frame for everything to initialise
 

@@ -55,8 +55,9 @@ main = new("ControlHost"):ControlHost()
 function main:Init()
 	self:DetectUnicodeSupport()
 	-- i18n初期化（言語は LoadSettings で上書きされる）
-	-- フォーク: 設定が無い初回起動 (配布版を展開した直後など) は日本語で始める
-	self.language = "ja"
+	-- フォーク: 設定が無い初回起動 (配布版を展開した直後など) は日本語で始める。
+	-- ヘッドレス (テストなど) は英語の表示を前提にしているので英語にする (HeadlessWrapper.lua が launch.headless を立てる)
+	self.language = launch.headless and "en" or "ja"
 	localization:Init()
 	localization:SetLanguage(self.language)
 	self.modes = { }
@@ -615,7 +616,7 @@ function main:LoadSettings(ignoreBuild)
 				if node.attrib.buildSortMode then
 					self.buildSortMode = node.attrib.buildSortMode
 				end
-				if node.attrib.language then
+				if node.attrib.language and not launch.headless then
 					self.language = node.attrib.language
 					localization:SetLanguage(self.language)
 				end
