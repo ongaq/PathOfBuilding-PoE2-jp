@@ -55,8 +55,10 @@ main = new("ControlHost"):ControlHost()
 function main:Init()
 	self:DetectUnicodeSupport()
 	-- i18n初期化（言語は LoadSettings で上書きされる）
-	self.language = "en"
+	-- フォーク: 設定が無い初回起動 (配布版を展開した直後など) は日本語で始める
+	self.language = "ja"
 	localization:Init()
+	localization:SetLanguage(self.language)
 	self.modes = { }
 	self.modes["LIST"] = LoadModule("Modules/BuildList")
 	self.modes["BUILD"] = LoadModule("Modules/Build")
@@ -258,7 +260,8 @@ function main:Init()
 	end
 	self.controls.devMode = new("LabelControl"):LabelControl({ "BOTTOMLEFT", self.anchorMain, "BOTTOMLEFT" }, { 0, -26, 0, 20 }, colorCodes.NEGATIVE .. "Dev Mode")
 	self.controls.devMode.shown = function()
-		return launch.devMode
+		-- フォーク: このフォークは常に開発者モードで動かすので、「Dev Mode」の表示は出さない
+		return false
 	end
 	self.controls.dismissToast = new("ButtonControl"):ButtonControl({ "BOTTOMLEFT", self.anchorMain, "BOTTOMLEFT" }, { 0, function() return -self.mainBarHeight + self.toastHeight end, 80, 20 }, "Dismiss", function()
 		self.toastMode = "HIDING"
@@ -271,7 +274,9 @@ function main:Init()
 	self.mainBarHeight = 58
 	self.toastMessages = { }
 
-	if launch.devMode and GetTime() >= 0 and GetTime() < 15000 then
+	-- フォーク: このフォークはリポジトリから直接動かす (開発者モード) のが通常の使い方なので、起動時の警告は出さない。
+	-- (開発者モードでは自動更新が止まり、公式版の更新で日本語化が上書きされずに済む)
+	if false and launch.devMode and GetTime() >= 0 and GetTime() < 15000 then
 		t_insert(self.toastMessages, [[
 ^xFF7700Warning: ^7Developer Mode active!
 The program is currently running in developer
