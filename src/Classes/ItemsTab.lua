@@ -63,6 +63,7 @@ for _, entry in pairs(data.flavourText) do
     if entry.name and entry.id and entry.text then
         flavourLookup[entry.name] = flavourLookup[entry.name] or {}
         flavourLookup[entry.name][entry.id] = {
+            id = entry.id, -- フォーク: 日本語のフレーバーテキストを ID で引くため
             text = entry.text,
             origin = entry.origin
         }
@@ -3816,6 +3817,8 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
 						itemOrigin = flavour.origin
 					end
 					flavourText = flavour.text or flavour
+					-- フォーク: 日本語表示中はゲームクライアント由来の訳に差し替える（行数が英語と違うため行単位では訳せない）
+					flavourText = localization:FlavourText(flavour.id, flavourText, fontSizeBig, "FONTIN SC ITALIC", tooltip.maxWidth)
 				end
 			end
 		end

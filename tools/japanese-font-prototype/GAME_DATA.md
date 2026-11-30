@@ -1,0 +1,52 @@
+# ゲームクライアントからの日本語データ生成
+
+日本語化に使う次のデータは、PoE2 クライアントのファイルから生成する（以前はトレードサイトの API から作っていた）。
+
+| 生成物 | 内容 | 元データ |
+|---|---|---|
+| `src/Data/Lang/ja_stats_game.lua` | 効果文の英日パターン | `data/statdescriptions/stat_descriptions.csd` ほか |
+| `src/Data/TradeItemNamesJa.lua` | ユニーク名・ベースタイプ | `Words`（Wordlist 6）/ `BaseItemTypes` |
+| `src/Data/Lang/ja_game.lua` | フレーバーテキスト（ID 別）・スキル名 | `FlavourText` / `ActiveSkills` |
+
+`ja.lua`（手作業の UI 訳など）はこの手順では変わらない。
+
+## 1. 展開ツールのビルド（初回のみ）
+
+ゲームのバンドルは Oodle 圧縮なので、PoB 本家の書き出し機能と同じ zao/ooz の `bun_extract_file` を使う。
+`tools/ooz` は git 管理外（`.git/info/exclude`）。
+
+```powershell
+git clone --depth 1 --recurse-submodules https://github.com/zao/ooz tools/ooz
+cmake -B tools/ooz/build -S tools/ooz -A x64
+cmake --build tools/ooz/build --config Release
+```
+
+`bun_extract_file.exe` は同じフォルダの `libooz.dll` を読み込むので、全ターゲットをビルドする。
+
+## 2. 生成
+
+```powershell
+python tools/japanese-font-prototype/import_game_data.py
+```
+
+- インストール先が違うときは `--game-dir "D:/.../Path of Exile 2"` を付ける。
+- 取り出したファイルは `tools/japanese-font-prototype/gamedata/`（git 管理外）に置かれる。`--no-extract` で再利用できる。
+- 今のクライアントに無い旧ユニークの名前は、既存の `TradeItemNamesJa.lua` の訳を引き継ぐ。
+
+## 3. フォントの再生成
+
+新しい文字（フレーバーテキストの漢字など）が増えるので、フォントも作り直して `runtime/SimpleGraphic/Fonts/` に置く。
+
+```powershell
+cd tools/japanese-font-prototype
+python gen_japanese_font.py --name "Liberation Sans" --all-fonts
+```
+
+## 効果文パターンの作り方（import_game_stat_descriptions.py）
+
+- `.csd` の各 description で、英語と日本語の行を条件（`1|#` など）で対応させ、`{n}` を数値の差し込み位置にする。
+- 日本語の `{k}` は「英語の文中で k 番目の `#`」を指す（値の並び順が言語で違うため）。`Localization.lua` が解釈する。
+- 複数行の効果文は PoB が 1 行ずつ描くので行ごとに分ける。値の行が英日で別の行にあるときは、値のある行どうし・残りの行どうしを対応させる。
+- `.csd` に無いもの:
+  - スキル別のレベル上昇（`# to Level of all <スキル> Skills`）は、スキル名・ジェム名から同じ書式で組み立てる。
+  - 範囲ジュエルの「(Notable|Small) Passive Skills in Radius also grant <効果文>」と「Grants Skill: <スキル>」は `Localization.lua` が表示時に組み立てる。

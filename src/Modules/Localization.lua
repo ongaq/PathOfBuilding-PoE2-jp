@@ -15,7 +15,8 @@
 --
 -- 翻訳テーブル:
 --   src/Data/Lang/<lang>.lua       : exact match (キー = 英語、値 = 訳語)
---   src/Data/Lang/<lang>_stats.lua : `#` プレースホルダ入りパターン (任意)
+--   src/Data/Lang/<lang>_stats.lua : `#` プレースホルダ入りパターン (任意、トレード API 由来)
+--   src/Data/Lang/<lang>_stats_game.lua : 同上 (任意、ゲームクライアントの stat description 由来)
 --
 local localization = {
 	currentLang = "en",
@@ -33,6 +34,8 @@ local localization = {
 	-- パターン照合結果のメモ化 (テキスト → 訳語 or false 訳語なし)
 	-- memo[lang][text] = string | false
 	memo = {},
+	-- ゲームクライアント由来のデータ (<lang>_game.lua): game[lang] = { flavour = {...}, skills = {...} } または false
+	game = {},
 	hooked = false,
 }
 
@@ -41,7 +44,10 @@ local localization = {
 -- gsub 置換文字列に `%` を含めると解釈エラーになるため、関数形式で組み立てる
 -- `+15`, `-3`, `200`, `1.5`, `1,000` を捕捉。PoB は正の数値に `+` を付けて描画するため、
 -- API 側パターンが `#%` であっても `+15%` を受けられるよう符号を任意受理する。
-local PATTERN_NUM = "([%+%-]?[%d,]+%.?%d*)"
+-- フォーク: ユニーク一覧などロール前のアイテムは `(0-150)` `+(10-20)` のような範囲で表示されるため、
+-- 括弧で囲んだ範囲もひとかたまりの数値として受理する（捕捉した文字列はそのまま訳文に埋め込む）。
+-- `#-#` のように数値が `-` で続くパターンは、Lua のパターン照合が繰り返しを戻して合わせる。
+local PATTERN_NUM = "([%+%-]?%(?[%d,%.%-]*%d%)?)"
 local function compilePattern(en)
 	local pat = en:gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", function(c)
 		return "%" .. c
@@ -50,13 +56,37 @@ local function compilePattern(en)
 	return "^" .. pat .. "$"
 end
 
--- 訳文 ja の `#` を順番に %1, %2, ... プレースホルダに変換
+-- 訳文 ja のプレースホルダを内部形式 (\0n\0) に変換
+--   `#`   : 出現順に 1, 2, ... 番目の値 (トレード API 由来)
+--   `{n}` : 英語側で n 番目の値 (ゲームクライアント由来。日本語は値の並び順が英語と違うことがある)
 local function compileFormat(ja)
 	local n = 0
+	if ja:find("{%d+}") then
+		return (ja:gsub("{(%d+)}", function(i)
+			n = math.max(n, tonumber(i))
+			return "\0" .. i .. "\0"
+		end)), n
+	end
 	return (ja:gsub("#", function()
 		n = n + 1
 		return "\0" .. tostring(n) .. "\0"
 	end)), n
+end
+
+-- フォーク: パターン索引用の「骨格」。数値・範囲・符号を # にそろえる。
+-- 英語パターン ("+#% to ...") と表示テキスト ("+(10-20)% to ...") が同じ骨格になる。
+local function skeleton(s)
+	s = s:gsub("%d[%d,]*%.?%d*", "#")
+	local function dropSign(prev, sign)
+		if prev == "#" then
+			return nil -- "#-#" (238-369) の区切りは残す
+		end
+		return prev .. "#"
+	end
+	s = s:gsub("(.?)([%+%-])#", dropSign)
+	s = s:gsub("%(#%-#%)", "#")
+	s = s:gsub("(.?)([%+%-])#", dropSign)
+	return s
 end
 
 local function applyFormat(fmt, caps)
@@ -93,24 +123,39 @@ function localization:LoadLanguage(lang)
 		self.tables[lang] = {}
 	end
 	-- 追加でスタットパターン (任意) をロード
-	local okp, patTbl = pcall(LoadModule, "Data/Lang/" .. lang .. "_stats")
-	if okp and type(patTbl) == "table" then
-		local compiled = {}
-		for _, e in ipairs(patTbl) do
-			if type(e.en) == "string" and type(e.ja) == "string" then
-				local fmt, argc = compileFormat(e.ja)
-				compiled[#compiled + 1] = {
-					pat = compilePattern(e.en),
-					fmt = fmt,
-					argc = argc,
-				}
+	-- フォーク: トレード API 由来 (<lang>_stats) を優先し、ゲームクライアント由来 (<lang>_stats_game) で補う。
+	-- 1 万件以上あるため、数値を # に正規化した「骨格」で索引し、候補だけを Lua パターンで照合する。
+	local index = {}
+	local total = 0
+	for _, suffix in ipairs({ "_stats", "_stats_game" }) do
+		local okp, patTbl = pcall(LoadModule, "Data/Lang/" .. lang .. suffix)
+		if okp and type(patTbl) == "table" then
+			local count = 0
+			for _, e in ipairs(patTbl) do
+				if type(e.en) == "string" and type(e.ja) == "string" then
+					local fmt, argc = compileFormat(e.ja)
+					local key = skeleton(e.en)
+					local list = index[key]
+					if not list then
+						list = {}
+						index[key] = list
+					end
+					list[#list + 1] = {
+						pat = compilePattern(e.en),
+						fmt = fmt,
+						argc = argc,
+					}
+					count = count + 1
+				end
 			end
+			total = total + count
+			ConPrintf("Localization: '%s%s' から %d パターンをロード", lang, suffix, count)
 		end
-		self.patterns[lang] = compiled
-		ConPrintf("Localization: '%s_stats' から %d パターンをロード", lang, #compiled)
-	else
-		self.patterns[lang] = {}
 	end
+	self.patterns[lang] = total > 0 and index or nil
+	-- フォーク: ゲームクライアント由来のフレーバーテキスト・スキル名 (任意)
+	local okg, gameTbl = pcall(LoadModule, "Data/Lang/" .. lang .. "_game")
+	self.game[lang] = okg and type(gameTbl) == "table" and gameTbl or false
 	return self.tables[lang]
 end
 
@@ -124,6 +169,112 @@ end
 
 function localization:GetLanguage()
 	return self.currentLang
+end
+
+-- 日本語の行頭に来てはいけない文字（句読点・閉じ括弧など）。直前の行にぶら下げる
+local NO_LINE_START = {}
+for ch in ("、。，．・：；？！ー…‥」』）］｝〉》】ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ"):gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+	NO_LINE_START[ch] = true
+end
+localization.noLineStart = NO_LINE_START -- main:WrapString の日本語折り返しでも使う
+
+-- 幅 maxWidth に収まるよう 1 行を折り返す (日本語は空白が無いので 1 文字ずつ測る)
+local function wrapJapanese(line, size, font, maxWidth, measure)
+	local out = {}
+	local cur = ""
+	for ch in line:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+		local nextLine = cur .. ch
+		if cur ~= "" and not NO_LINE_START[ch] and measure(size, font, nextLine) > maxWidth then
+			out[#out + 1] = cur
+			cur = ch
+		else
+			cur = nextLine
+		end
+	end
+	if cur ~= "" or #out == 0 then
+		out[#out + 1] = cur
+	end
+	return out
+end
+
+-- フォーク: フレーバーテキストを訳す。id は Data/FlavourText.lua の id (= ゲームの FlavourText.Id)
+-- 訳が無ければ lines (英語の行の配列) をそのまま返す。
+-- 日本語は英語と改行位置が違い、改行の無い長文もあるため、size/font を渡すと
+-- 英語の最も長い行の幅に合わせて折り返す（ツールチップの折り返しは空白区切りで日本語に効かない）。
+-- tooltipWidth (ツールチップの最大幅) を渡すと、それを超えないようにする
+-- (英語も改行の無い長文があり、英語はツールチップが空白で折り返している)
+function localization:FlavourText(id, lines, size, font, tooltipWidth)
+	local game = self.game[self.currentLang]
+	local ja = id and game and game.flavour and game.flavour[id]
+	if not ja then
+		return lines
+	end
+	local measure = self.rawDrawStringWidth
+	if not (size and font and measure) then
+		return ja
+	end
+	self.flavourCache = self.flavourCache or {}
+	local key = id .. "\0" .. size .. "\0" .. font .. "\0" .. tostring(tooltipWidth)
+	if self.flavourCache[key] then
+		return self.flavourCache[key]
+	end
+	local maxWidth = size * 20 -- 英語が短い 1 行のときに日本語を細切れにしない下限
+	for _, l in ipairs(lines) do
+		maxWidth = math.max(maxWidth, measure(size, font, l))
+	end
+	if tooltipWidth then
+		-- ツールチップは maxWidth - H_PAD (12) で折り返すので、少し余裕を持たせる
+		maxWidth = math.min(maxWidth, tooltipWidth - 20)
+	end
+	local wrapped = {}
+	for _, l in ipairs(ja) do
+		for _, w in ipairs(wrapJapanese(l, size, font, maxWidth, measure)) do
+			wrapped[#wrapped + 1] = w
+		end
+	end
+	self.flavourCache[key] = wrapped
+	return wrapped
+end
+
+local RADIUS_GRANT_RULES = {
+	{ en = "Notable Passive Skills in Radius also grant ", ja = "範囲内のノータブルパッシブスキルは" },
+	{ en = "Small Passive Skills in Radius also grant ", ja = "範囲内のスモールパッシブスキルは" },
+}
+
+-- フォーク: "Grants Skill: [Level N ]スキル名" を訳す (スキル名はゲームの ActiveSkills 由来)
+local function lookupGrantsSkill(text)
+	local game = localization.game[localization.currentLang]
+	local name = text:match("^Grants Skill: (.+)$")
+	if not (name and game and game.skills) then
+		return nil
+	end
+	local level, skill = name:match("^Level (%d+) (.+)$")
+	local ja = game.skills[skill or name]
+	if not ja then
+		return nil
+	end
+	return "スキルを付与: " .. (level and ("レベル" .. level .. " ") or "") .. ja
+end
+
+-- フォーク: PoB がパッシブ名を差し込んで組み立てる効果文 (ゲームの基本形の訳にパッシブ名を付ける)
+local PASSIVE_NAME_RULES = {
+	{
+		pat = "^Passives in radius of (.+) can be Allocated without being connected to your tree$",
+		ja = "%sの範囲内のパッシブはツリーと繋げることなく割り当てることができる",
+	},
+}
+local function lookupPassiveNameRule(text)
+	local game = localization.game[localization.currentLang]
+	if not (game and game.passives) then
+		return nil
+	end
+	for _, rule in ipairs(PASSIVE_NAME_RULES) do
+		local name = text:match(rule.pat)
+		if name and game.passives[name] then
+			return rule.ja:format(game.passives[name])
+		end
+	end
+	return nil
 end
 
 -- アイテム名の翻訳 (ja.lua の完全一致で訳せなかった場合の補完)
@@ -155,7 +306,8 @@ end
 -- 1. 完全一致 (ja.lua) とアイテム名 (対応表) を試す
 -- 2. 先頭・末尾のカラーエスケープ (^[0-9] または ^x[0-9A-F]{6}) を剥がして再試行
 --    ツールチップの折り返し行は末尾に "^7" が付くため、末尾も剥がす
--- 3. 数字を含むテキストに限り、スタットパターンを順に照合 (結果は memo にキャッシュ)
+-- 3. スタットパターンのうち骨格 (数値を # にしたもの) が同じ候補を照合 (結果は memo にキャッシュ)
+-- 4. 範囲ジュエルの「… in Radius also grant <効果文>」は中身を訳して組み立てる
 local function lookup(text)
 	local lang = localization.currentLang
 	local tbl = localization.tables[lang]
@@ -178,6 +330,9 @@ local function lookup(text)
 		prefix, rest = text:match("^(%^%d)(.*)$")
 	end
 	local body = rest or text
+	-- フォーク: 未対応 mod の行は末尾に main.notSupportedTooltipText (" ^8(Not supported in PoB yet)") が
+	-- 連結されて 1 つの文字列になっているため、外して本文だけ照合し、訳したあとに付け直す
+	-- ツールチップは折り返し時に末尾へ "^7" を足すので、末尾の色コードを先に外してから判定する
 	local suffix
 	local trimmed, s = body:match("^(.-)(%^x%x%x%x%x%x%x)$")
 	if not trimmed then
@@ -186,16 +341,23 @@ local function lookup(text)
 	if trimmed and trimmed ~= "" then
 		body, suffix = trimmed, s
 	end
-	hit = lookupCore(tbl, body)
+	local nsBody = body:match("^(.-) %^8%(Not supported in PoB yet%)$")
+	if nsBody then
+		body = nsBody
+		suffix = " ^8(PoB未対応)" .. (suffix or "")
+	end
+	hit = lookupCore(tbl, body) or lookupGrantsSkill(body) or lookupPassiveNameRule(body)
 	if hit then
 		hit = (prefix or "") .. hit .. (suffix or "")
 		memo[text] = hit
 		return hit
 	end
 
-	-- スタットパターン照合: 数字を含むテキストのみ対象 (UI ラベル等は即スキップ)
-	local pats = localization.patterns[lang]
-	if pats and #pats > 0 and text:find("%d") then
+	-- スタットパターン照合: 骨格が同じ候補だけを照合する
+	-- (ゲーム由来パターンには数字を含まない効果文もあるため、数字の有無では絞らない)
+	local index = localization.patterns[lang]
+	local pats = index and index[skeleton(body)]
+	if pats then
 		-- カラーエスケープを剥がした形でマッチさせ、ヒットしたら prefix/suffix を戻す
 		local target = body
 		for i = 1, #pats do
@@ -217,7 +379,23 @@ local function lookup(text)
 				end
 			end
 		end
-		-- ノーヒット記録: 次回以降同じ text で全パターンを走査しないよう false を残す
+	end
+	-- フォーク: 範囲ジュエルの「(Notable|Small) Passive Skills in Radius also grant <効果文>」は
+	-- ゲーム内でも効果文を差し込んで組み立てられるため、中身を訳して同じ形にする
+	for _, rule in ipairs(RADIUS_GRANT_RULES) do
+		if body:sub(1, #rule.en) == rule.en then
+			local inner = body:sub(#rule.en + 1)
+			local innerJa = lookup(inner)
+			if innerJa ~= inner then
+				local result = (prefix or "") .. rule.ja .. innerJa .. "も付与する" .. (suffix or "")
+				memo[text] = result
+				return result
+			end
+			break
+		end
+	end
+	-- ノーヒット記録: 次回以降同じ text で照合し直さないよう false を残す
+	if index then
 		memo[text] = false
 	end
 	return text
@@ -251,6 +429,8 @@ function localization:InstallDrawStringHooks()
 	-- 訳語と原文で文字列幅が変わるため、フックして整合性を保つ
 	if type(DrawStringWidth) == "function" then
 		local _DrawStringWidth = DrawStringWidth
+		-- フォーク: 訳を通さずに幅を測る（フレーバーテキストの折り返しで部分文字列を測るため。memo を増やさない）
+		self.rawDrawStringWidth = _DrawStringWidth
 		DrawStringWidth = function(size, font, text, ...)
 			return _DrawStringWidth(size, font, lookup(text), ...)
 		end

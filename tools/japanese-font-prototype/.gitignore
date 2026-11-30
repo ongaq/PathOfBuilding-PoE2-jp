@@ -2,3 +2,7 @@
 output/*.tga
 output/*.tgf
 output/_sample_*.png
+
+# ゲームクライアントから取り出したファイル（再現可能、GGG の著作物）
+gamedata/
+__pycache__/
