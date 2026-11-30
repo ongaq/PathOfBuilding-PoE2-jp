@@ -1,47 +1,55 @@
+VERSION[0.23.1-jp.2][2026/11/30]
+
+* オプション画面を開くと落ちる不具合を修正
+
+VERSION[0.23.1-jp.1][2026/11/30]
+
+* 日本語化フォークの最初の配布版（公式0.23.1をもとに、画面・アイテム・スキル・パッシブなどを日本語で表示）
+
 VERSION[0.23.1][2026/07/28]
 
---- Fixed Crashes ---
-* Fix trader crash (vaisest)
+--- クラッシュの修正 ---
+* トレード機能で落ちる不具合を修正（vaisest）
 
---- Fixed Calculations ---
-* Fix Gemling Frost Wall Ice Crystal life (xiaoyaoyang)
+--- 計算の修正 ---
+* ジェムリングのフロストウォールで作られる氷の結晶のライフを修正（xiaoyaoyang）
 
---- Accuracy Improvements ---
-* Add legacy flag to Commandment support (moxaj)
+--- 精度の向上 ---
+* 命令集中サポートに旧仕様の印を追加（moxaj）
 
 VERSION[0.23.0][2026/07/24]
 
---- New to Path of Building ---
-* Add support for Darkness Enthroned and Atziri's Splendour augment mods (LocalIdentity)
+--- 新機能 ---
+* 即位した闇とアッツィリの栄華のオーグメントmodに対応（LocalIdentity）
 
---- Fixed Crashes ---
-* Fix crash on Lich Jewel breakdown hover (Blitz54)
-* Fix buy similar popup not updating url and persist selections (vaisest)
+--- クラッシュの修正 ---
+* リッチのジュエルの内訳にカーソルを合わせると落ちる不具合を修正（Blitz54）
+* 「類似品を購入」ポップアップでURLが更新されず、選択も保持されない不具合を修正（vaisest）
 
---- User Interface ---
-* Only show scalable mods in Corruption roll range UI (vaisest)
+--- 画面 ---
+* コラプトの数値範囲の画面では、数値が変わるmodだけを表示（vaisest）
 
---- Fixed Calculations ---
-* Fix Conductive Runes scaling with weapon damage (moxaj)
-* Fix Crit Chance and base damage for some skills (LocalIdentity)
-* Fix Infused Spark Cast time (LocalIdentity)
-* Fix Life Conversion with CI (Blitz54)
-* Fix Mirage Archer having no Spirit cost (okazakikun)
-* Fix Liminal Coil counting Marks as Curses (vaisest)
+--- 計算の修正 ---
+* コンダクティブルーンが武器ダメージに応じて増えていた不具合を修正（moxaj）
+* 一部のスキルのクリティカル率と基礎ダメージを修正（LocalIdentity）
+* Infused Sparkの詠唱時間を修正（LocalIdentity）
+* カオスイノキュレイションのときのライフ変換を修正（Blitz54）
+* ミラージュアーチャーにスピリットのコストが無かった不具合を修正（okazakikun）
+* リミナルコイルが呪印を呪いとして数えていた不具合を修正（vaisest）
 
---- Fixed Behaviours ---
-* Fix level requirements on staves, wands, and jewellery and unique items (Blitz54)
-* Fix Heavy Stunned enemies not counting as Stunned (moxaj)
-* Fix amulet auras having a Spirit cost (jokker23)
-* Fix "Shapeshifted" condition being toggled on every build. (briansonnenberg)
-* Fix gem group counting logic (moxaj)
-* Fix Rathpith magnitude of Ailments per 100 Life not scaling Ailments properly (vaisest)
-* Fix Normal and Magic Ward bases not importing (LocalIdentity)
+--- 動作の修正 ---
+* スタッフ・ワンド・装飾品・ユニークアイテムの装備レベル要件を修正（Blitz54）
+* ヘビースタン中の敵がスタン中として扱われない不具合を修正（moxaj）
+* アミュレットのオーラにスピリットのコストがかかっていた不具合を修正（jokker23）
+* 「シェープシフト中」の条件がどのビルドでも切り替わってしまう不具合を修正（briansonnenberg）
+* ジェムグループの数え方を修正（moxaj）
+* ラスピスの球体の「ライフ100ごとの状態異常の効果」が状態異常に正しく反映されない不具合を修正（vaisest）
+* ノーマル・マジックのワードのベースをインポートできない不具合を修正（LocalIdentity）
 
---- Accuracy Improvements ---
-* Fix parsing Vaal Unique modifiers on items (vaisest)
-* Remove `Are you fortified?` config option (moxaj)
-* Add new variant for Controlled Metamorphosis (moxaj)
+--- 精度の向上 ---
+* アイテムのヴァールユニークmodの読み取りを修正（vaisest）
+* 設定の「Are you fortified?」を削除（moxaj）
+* 制御された変質の新しい種類を追加（moxaj）
 
 VERSION[0.22.0][2026/07/01]
 

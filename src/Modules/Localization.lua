@@ -484,6 +484,23 @@ local function lookup(text)
 			return result
 		end
 	end
+	-- フォーク: トーストなどは複数行を 1 つの文字列で描くので、行ごとに訳して組み立て直す
+	if body:find("\n", 1, true) then
+		local changed = false
+		local out = {}
+		for line in (body .. "\n"):gmatch("(.-)\n") do
+			local tr = lookup(line)
+			if tr ~= line then
+				changed = true
+			end
+			out[#out + 1] = tr
+		end
+		if changed then
+			local result = (prefix or "") .. table.concat(out, "\n") .. (suffix or "")
+			memo[text] = result
+			return result
+		end
+	end
 	-- フォーク: 計算の内訳などは "x 1.20 ^8(increased/reduced)" のように途中に色コードや字下げを含む。
 	-- 色コード・タブで区切った各部分を前後の空白を除いて訳し、組み立て直す
 	if body:find("%^x%x%x%x%x%x%x") or body:find("%^%d") or body:find("^%s") or body:find("%s$") then

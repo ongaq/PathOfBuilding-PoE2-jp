@@ -40,7 +40,26 @@ return {
 	{ en = "You are running the latest version.", ja = "最新の版を使っています。" },
 	{ en = "Update Available", ja = "更新があります" },
 	{ en = "An update has been downloaded and is ready", ja = "更新をダウンロードしました。" },
-	{ en = "to be applied.", ja = "適用できます。" },
+	{ en = "to be applied.", ja = "「更新を適用」から適用できます。" },
+	{ en = "Update", ja = "更新する" }, -- 更新の変更履歴ポップアップのボタン
+
+	-- 変更履歴 (changelog.txt)。新しい版の項目は配布時に日本語へ訳すので、英語のまま残る古い項目の見出しだけ訳す
+	{ en = "Version @ (@)", ja = "バージョン{1}（{2}）" },
+	{ en = "--- New to Path of Building ---", ja = "--- 新機能 ---" },
+	{ en = "--- Fixed Crashes ---", ja = "--- クラッシュの修正 ---" },
+	{ en = "--- Fixed Calculations ---", ja = "--- 計算の修正 ---" },
+	{ en = "--- Fixed Behaviours ---", ja = "--- 動作の修正 ---" },
+	{ en = "--- Fixed Bugs ---", ja = "--- 不具合の修正 ---" },
+	{ en = "--- User Interface ---", ja = "--- 画面 ---" },
+	{ en = "--- Accuracy Improvements ---", ja = "--- 精度の向上 ---" },
+	{ en = "--- Other changes ---", ja = "--- その他の変更 ---" },
+	{ en = "--- Tree ---", ja = "--- パッシブツリー ---" },
+	{ en = "--- Skills ---", ja = "--- スキル ---" },
+	{ en = "--- Items ---", ja = "--- アイテム ---" },
+	{ en = "--- Uniques ---", ja = "--- ユニーク ---" },
+	{ en = "--- Mods ---", ja = "--- mod ---" },
+	{ en = "--- Mechanics ---", ja = "--- 仕組み ---" },
+	{ en = "--- Ascendancy ---", ja = "--- アセンダンシー ---" },
 
 	-- ジェムのツールチップ (GemTooltip)。ラベルは "名前:" の形で、値とは色コードで区切られている
 	{ en = "Tier", ja = "ティア" },
