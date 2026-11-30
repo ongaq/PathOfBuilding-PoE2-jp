@@ -1,11 +1,11 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <PoBVersion>
-	<Version number="0.23.1-jp.2" />
+	<Version number="0.23.1-jp.3" />
 	<Source part="default" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/" />
 	<Source part="runtime" platform="win32" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/runtime/" />
 	<Source part="program" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/src/" />
 	<Source part="tree" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/src/" />
-	<File name="changelog.txt" part="default" sha1="da938d11123c5cdbe4c92fe43addfe1323375972" />
+	<File name="changelog.txt" part="default" sha1="6b3b393d1c16a1abd355b11988fe281375106bc6" />
 	<File name="help.txt" part="default" sha1="eb788d20352333fad99bcf6092306f0c3bca3122" />
 	<File name="LICENSE.md" part="default" sha1="e81bd01e60cdf8646f3308ec71fa0e8e638d544e" />
 	<File name="Assets/ascendancypassiveheaderleft.png" part="program" sha1="c1c73a71cc742de4f2964da78e9ed8841ab7039d" />
@@ -228,7 +228,7 @@
 	<File name="Data/Lang/ja.lua" part="program" sha1="2d3133dcecfd64a58c8575209b479d16635b690e" />
 	<File name="Data/Lang/ja_game.lua" part="program" sha1="ee0ce4f892670e244c3cba872c20c63af46bb29a" />
 	<File name="Data/Lang/ja_stats_game.lua" part="program" sha1="76eb8c8e6991d99c8d9737155c964dea660220fd" />
-	<File name="Data/Lang/ja_ui.lua" part="program" sha1="5682a197648eb355ded387ec51f7957f7f9ca037" />
+	<File name="Data/Lang/ja_ui.lua" part="program" sha1="dd2d907afbef8cb02360303efc46c718a65af9b5" />
 	<File name="Data/LiquidEmotions.lua" part="program" sha1="dbed16fd26df054cb41e54785ca4f6584d6e0494" />
 	<File name="Data/Minions.lua" part="program" sha1="ccbcd9188fd1cd4ce8cd056bfbbcd4ae43df6aa5" />
 	<File name="Data/Misc.lua" part="program" sha1="5603f3a4a0ae96227cbe37443a09729bb5a231c2" />
@@ -1100,7 +1100,7 @@
 	<File name="Modules/GzipCompat.lua" part="program" sha1="e7f5d0a05a4ba9154790ee84312b8ee29d2f2528" />
 	<File name="Modules/ItemSlotHelper.lua" part="program" sha1="6fd276b595e9f78aa6a5a5744aacd1fd0c91e8eb" />
 	<File name="Modules/ItemTools.lua" part="program" sha1="eb496ec4a02c690be567688b66950a7225884d39" />
-	<File name="Modules/Localization.lua" part="program" sha1="3389493450bb54c3c3c848fa0f92ca20733fa3b0" />
+	<File name="Modules/Localization.lua" part="program" sha1="13ffaeddf6ceb4b88ff49bf8ebcc86b3fb713878" />
 	<File name="Modules/Main.lua" part="program" sha1="332d5466f20ea2aec0025d135fe2e8daa78f799e" />
 	<File name="Modules/ModParser.lua" part="program" sha1="6e082be63a1c46818dd96d593b4db532c8daafde" />
 	<File name="Modules/ModTools.lua" part="program" sha1="792ec7e1870495f9c13e157a974fa750a20569b0" />
