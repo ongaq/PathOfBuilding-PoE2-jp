@@ -80,6 +80,12 @@ function launch:OnInit()
 		if errMsg then
 			self:ShowErrMsg("In 'Init': %s", errMsg)
 		end
+		-- フォーク: アドオン (poe2-optimizer MCP のブリッジなど) を Addons/init.lua から読み込む。
+		-- ファイルが無ければ何もしない。それ以外の失敗はコンソールに出す
+		local ok, err = pcall(dofile, GetScriptPath()..'/Addons/init.lua')
+		if not ok and not tostring(err):find("cannot open") then
+			ConPrintf("Addon load failed: %s", tostring(err))
+		end
 	end
 
 	if not self.devMode and not firstRunFile then
