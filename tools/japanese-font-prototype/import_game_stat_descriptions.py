@@ -184,6 +184,9 @@ def generate(csd_paths: list[Path], out: Path = OUT, extra: dict[str, str] | Non
                     stats["skipped"] += 1
                     continue
                 parts = split_lines(*r)
+                if "\n" in r[0]:
+                    # 複数行のまま訳せるよう全文も入れる (ツールチップは改行で分ける前に全文で照合する)
+                    parts = [r] + parts
                 if not parts:
                     stats["skipped"] += 1
                     continue

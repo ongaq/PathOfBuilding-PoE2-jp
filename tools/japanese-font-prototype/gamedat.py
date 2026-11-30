@@ -14,14 +14,25 @@ STRING_COLUMNS = {
     # 日本語版では Text が英語のままで、表示名は Text2 に入っている
     "words": {"Text": 4, "Text2": 48},
     "flavourtext": {"Id": 0, "Text": 10},
-    "activeskills": {"Id": 0, "DisplayName": 8},
+    "activeskills": {"Id": 0, "DisplayName": 8, "Description": 16},
+    # Id(8) Name(8) GrantedEffect(Key16) の後ろ
+    "gemeffects": {"Id": 0, "Name": 8, "Description": 32},
+    "gemtags": {"Id": 0, "Name": 8},
+    "supportgemfamily": {"Id": 0, "Name": 8},
     "clientstrings": {"Id": 0, "Text": 8},
     "itemclasses": {"Id": 0, "Name": 8},
     # Id(8) Icon(8) Stats(list16) Stat1-4(4x4) PassiveSkillNodeId(2) の後ろ
     "passiveskills": {"Id": 0, "Name": 50},
+    "grantedeffectlabels": {"Id": 0, "Label": 8},
+    "activeskillweaponrequirement": {"Name": 0},
 }
 INT_COLUMNS = {
     "words": {"Wordlist": 0},
+}
+# 他の表の行を指す列 (Key: 行番号 u64 + u64)
+KEY_COLUMNS = {
+    # Name(8) WeaponClass(list16) の後ろ。ClientStrings の行
+    "activeskillweaponrequirement": {"String": 24},
 }
 
 
@@ -46,6 +57,11 @@ class DatFile:
         while end + 1 < len(raw) and (raw[end] or raw[end + 1]):
             end += 2
         return raw[start:end].decode("utf-16-le", errors="replace")
+
+    def key(self, i: int, col: str) -> int | None:
+        """参照先の行番号 (0 始まり)。参照なしは None。"""
+        v = struct.unpack_from("<Q", self.raw, self._row_base(i) + KEY_COLUMNS[self.name][col])[0]
+        return None if v >= 0xFEFEFEFEFEFEFEFE else v
 
     def int(self, i: int, col: str) -> int:
         return struct.unpack_from("<i", self.raw, self._row_base(i) + INT_COLUMNS[self.name][col])[0]

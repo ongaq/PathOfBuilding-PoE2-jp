@@ -1958,7 +1958,8 @@ do
 				t_insert(wrapTable, (cur:gsub("%s+$", "")))
 				cur, curHasText = "", false
 			end
-			if not (isSpace and not curHasText) then
+			-- 折り返した行の頭の空白は捨てる (文字列の最初の字下げは残す)
+			if not (isSpace and not curHasText and #wrapTable > 0) then
 				cur = cur .. token
 				curHasText = curHasText or not (isCode or isSpace)
 			end

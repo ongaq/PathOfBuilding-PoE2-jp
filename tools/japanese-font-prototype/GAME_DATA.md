@@ -4,11 +4,11 @@
 
 | 生成物 | 内容 | 元データ |
 |---|---|---|
-| `src/Data/Lang/ja_stats_game.lua` | 効果文の英日パターン | `data/statdescriptions/stat_descriptions.csd` ほか |
+| `src/Data/Lang/ja_stats_game.lua` | 効果文の英日パターン | `stat_descriptions.csd`・ジェム/スキル/パッシブ用の `.csd`・スキル個別の `specific_skill_stat_descriptions/*.csd` |
 | `src/Data/TradeItemNamesJa.lua` | ユニーク名・ベースタイプ | `Words`（Wordlist 6）/ `BaseItemTypes` |
-| `src/Data/Lang/ja_game.lua` | フレーバーテキスト（ID 別）・スキル名 | `FlavourText` / `ActiveSkills` |
+| `src/Data/Lang/ja_game.lua` | フレーバーテキスト（ID 別）・スキル名・パッシブ名・ジェムの説明文/タグ/分類/効果の段落名/武器の条件 | `FlavourText` / `ActiveSkills` / `PassiveSkills` / `GemEffects` / `GemTags` / `SupportGemFamily` / `GrantedEffectLabels` / `ActiveSkillWeaponRequirement`→`ClientStrings` |
 
-`ja.lua`（手作業の UI 訳など）はこの手順では変わらない。
+`ja.lua`（手作業の UI 訳など）と `ja_ui.lua`（PoB 独自の文言の手訳）はこの手順では変わらない。
 
 ## 1. 展開ツールのビルド（初回のみ）
 

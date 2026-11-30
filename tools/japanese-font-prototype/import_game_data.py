@@ -20,7 +20,7 @@ import subprocess
 from pathlib import Path
 
 import import_game_stat_descriptions as statdesc
-from gamedat import load_pair
+from gamedat import DatFile, load_pair
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
@@ -34,8 +34,21 @@ DEFAULT_CACHE = HERE / "gamedata"
 CSD_FILES = [
     "data/statdescriptions/stat_descriptions.csd",
     "data/statdescriptions/advanced_mod_stat_descriptions.csd",
+    # ジェム・スキル・パッシブのツールチップ用
+    "data/statdescriptions/gem_stat_descriptions.csd",
+    "data/statdescriptions/skill_stat_descriptions.csd",
+    "data/statdescriptions/meta_gem_stat_descriptions.csd",
+    "data/statdescriptions/active_skill_gem_stat_descriptions.csd",
+    "data/statdescriptions/passive_skill_stat_descriptions.csd",
 ]
-DAT_TABLES = ["words", "baseitemtypes", "flavourtext", "activeskills", "passiveskills"]
+# スキル個別の stat description (数百ファイル) は正規表現でまとめて取り出す
+CSD_REGEX = r"^data/statdescriptions/specific_skill_stat_descriptions/.*\.csd$"
+DAT_TABLES = [
+    "words", "baseitemtypes", "flavourtext", "activeskills", "passiveskills",
+    "gemeffects", "gemtags", "supportgemfamily", "grantedeffectlabels", "clientstrings",
+]
+# 英語版しか無い表 (日本語の文字列は参照先の表から引く)
+DAT_TABLES_EN_ONLY = ["activeskillweaponrequirement"]
 
 UNIQUE_WORDLIST = 6  # Words.Wordlist のうちユニーク名の区分
 
@@ -44,12 +57,24 @@ def extract(game_dir: Path, extractor: Path, cache: Path) -> None:
     files = list(CSD_FILES)
     for t in DAT_TABLES:
         files += [f"data/balance/{t}.datc64", f"data/balance/japanese/{t}.datc64"]
+    files += [f"data/balance/{t}.datc64" for t in DAT_TABLES_EN_ONLY]
     cache.mkdir(parents=True, exist_ok=True)
     # libooz.dll を同じフォルダから読み込ませるため、展開ツールのフォルダで実行する
     subprocess.run(
         [str(extractor), "extract-files", str(game_dir), str(cache), *files],
         cwd=extractor.parent, check=True,
     )
+    subprocess.run(
+        [str(extractor), "extract-files", "--regex", str(game_dir), str(cache), CSD_REGEX],
+        cwd=extractor.parent, check=True,
+    )
+
+
+def csd_paths(cache: Path) -> list[Path]:
+    """取り出した .csd の一覧 (CSD_FILES の順、その後にスキル個別のもの)。"""
+    paths = [cache / p for p in CSD_FILES]
+    paths += sorted((cache / "data" / "statdescriptions" / "specific_skill_stat_descriptions").rglob("*.csd"))
+    return [p for p in paths if p.exists()]
 
 
 def lua_str(s: str) -> str:
@@ -138,6 +163,27 @@ def gen_game(cache: Path) -> tuple[int, int]:
         e, j = en.string(i, "Name"), ja.string(i, "Name")
         if e and j and e != j:
             passives.setdefault(e, j)
+    # ジェムのツールチップに出る文字列 (説明文・タグ・サポートの分類)。[A|B] のマークアップは PoB と同じく外す
+    strings: dict[str, str] = {}
+    # 武器の条件 ("Any Melee Martial Weapon" など) は ClientStrings の行を指している
+    cs_en, cs_ja = load_pair(cache, "clientstrings")
+    req = DatFile(cache / "data" / "balance" / "activeskillweaponrequirement.datc64")
+    for i in range(req.row_count):
+        k = req.key(i, "String")
+        if k is not None and k < cs_en.row_count:
+            e, j = cs_en.string(k, "Text"), cs_ja.string(k, "Text")
+            if e and j and e != j:
+                strings.setdefault(statdesc.strip_markup(e), statdesc.strip_markup(j))
+    for table, cols in (("gemeffects", ("Description",)), ("activeskills", ("Description",)),
+                        ("gemtags", ("Name",)), ("supportgemfamily", ("Name",)),
+                        ("grantedeffectlabels", ("Label",))):
+        en, ja = load_pair(cache, table)
+        for i in range(en.row_count):
+            for col in cols:
+                e = statdesc.strip_markup(en.string(i, col)).replace("\r", "")
+                j = statdesc.strip_markup(ja.string(i, col)).replace("\r", "")
+                if e and j and e != j:
+                    strings.setdefault(e, j)
 
     lines = [
         "-- Path of Building",
@@ -148,6 +194,7 @@ def gen_game(cache: Path) -> tuple[int, int]:
         "--   flavour[FlavourText の Id] = { 行, ... }   (Data/FlavourText.lua の id と同じ)",
         "--   skills[英語のスキル名] = 日本語のスキル名",
         "--   passives[英語のパッシブ名] = 日本語のパッシブ名 (キーストーン・ノータブルなど)",
+        "--   strings[英語] = 日本語 (ジェムの説明文・タグ・サポートの分類)",
         "--",
         "return {",
         "\tflavour = {",
@@ -158,9 +205,11 @@ def gen_game(cache: Path) -> tuple[int, int]:
     lines += [f"\t\t[{lua_str(k)}] = {lua_str(skills[k])}," for k in sorted(skills)]
     lines += ["\t},", "\tpassives = {"]
     lines += [f"\t\t[{lua_str(k)}] = {lua_str(passives[k])}," for k in sorted(passives)]
+    lines += ["\t},", "\tstrings = {"]
+    lines += [f"\t\t[{lua_str(k)}] = {lua_str(strings[k])}," for k in sorted(strings)]
     lines += ["\t},", "}"]
     GAME_OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return len(flavour), len(skills), len(passives)
+    return len(flavour), len(skills), len(passives), len(strings)
 
 
 def skill_level_patterns(cache: Path) -> dict[str, str]:
@@ -197,12 +246,12 @@ def main() -> None:
 
     if not args.no_extract:
         extract(args.game_dir, args.extractor, args.cache)
-    s = statdesc.generate([args.cache / p for p in CSD_FILES], extra=skill_level_patterns(args.cache))
+    s = statdesc.generate(csd_paths(args.cache), extra=skill_level_patterns(args.cache))
     print(f"効果文: {s['pairs']} パターン + 組み立て {s['extra']} (対応できず {s['skipped']} 行) -> {statdesc.OUT}")
     n, t, legacy = gen_names(args.cache)
     print(f"アイテム名: ユニーク {n} / ベース {t} (旧データから引き継ぎ {legacy}) -> {NAMES_OUT}")
-    f, k, p = gen_game(args.cache)
-    print(f"フレーバーテキスト {f} / スキル名 {k} / パッシブ名 {p} -> {GAME_OUT}")
+    f, k, p, s2 = gen_game(args.cache)
+    print(f"フレーバーテキスト {f} / スキル名 {k} / パッシブ名 {p} / ジェムの文字列 {s2} -> {GAME_OUT}")
 
 
 if __name__ == "__main__":

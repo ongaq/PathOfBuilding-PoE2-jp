@@ -174,6 +174,10 @@ function TooltipClass:AddLine(size, text, font, background, modLine)
 			fontToUse = "VAR"
 		end
 		local activeColour
+		-- フォーク: 改行を含む文 (ジェムの効果文など) は行ごとに分けると訳が見つからないため、先に全文で訳す
+		if T and text:find("\n") then
+			text = T(text)
+		end
 		for line in s_gmatch(text .. "\n", "([^\n]*)\n") do
 			if line:match("^.*(Equipping)") == "Equipping" or line:match("^.*(Removing)") == "Removing" then
 				t_insert(self.blocks, { height = size + 2})

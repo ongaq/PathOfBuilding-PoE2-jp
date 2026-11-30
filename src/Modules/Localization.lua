@@ -170,8 +170,7 @@ function localization:LoadLanguage(lang)
 		end
 	end
 	self.patterns[lang] = total > 0 and index or nil
-	self.stringPatterns[lang] = stringPatterns
-	-- フォーク: ゲームクライアント由来のフレーバーテキスト・スキル名 (任意)
+	self.stringPatterns[lang] = stringPatterns	-- フォーク: ゲームクライアント由来のフレーバーテキスト・スキル名 (任意)
 	local okg, gameTbl = pcall(LoadModule, "Data/Lang/" .. lang .. "_game")
 	self.game[lang] = okg and type(gameTbl) == "table" and gameTbl or false
 	return self.tables[lang]
@@ -321,9 +320,31 @@ local function lookupPassiveName(text)
 	return game and game.passives and game.passives[text]
 end
 
--- 完全一致 → アイテム名 → パッシブ名の順に引く
+-- フォーク: ジェムの説明文・タグ・サポートの分類 (ゲームの GemEffects / ActiveSkills / GemTags / SupportGemFamily 由来)
+local function lookupGameString(text)
+	local game = localization.game[localization.currentLang]
+	return game and game.strings and game.strings[text]
+end
+
+-- フォーク: "Attack, AoE, Melee" のようなタグの列挙。全ての要素が訳せるときだけ訳す
+local function lookupTagList(tbl, text)
+	if not text:find(", ") then
+		return nil
+	end
+	local parts = {}
+	for part in (text .. ", "):gmatch("(.-), ") do
+		local tr = tbl[part] or lookupGameString(part)
+		if not tr then
+			return nil
+		end
+		parts[#parts + 1] = tr
+	end
+	return table.concat(parts, "、")
+end
+
+-- 完全一致 → アイテム名 → パッシブ名 → ジェムの文字列 → タグの列挙の順に引く
 local function lookupCore(tbl, text)
-	return tbl[text] or lookupItemName(tbl, text) or lookupPassiveName(text)
+	return tbl[text] or lookupItemName(tbl, text) or lookupPassiveName(text) or lookupGameString(text) or lookupTagList(tbl, text)
 end
 
 -- 翻訳ルックアップの本体
