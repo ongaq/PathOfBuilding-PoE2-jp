@@ -98,33 +98,51 @@ def measure_glyph(font: ImageFont.FreeTypeFont, ch: str) -> tuple[int, int, int,
     return width, sl, sr, advance
 
 
+def pick_y_offset(chars: str, font: ImageFont.FreeTypeFont) -> int:
+    """全グリフで最も高いインクの上端がセルの 1 行目に来るオフセットを返す。
+
+    Noto Sans JP はアセンダが大きく、原点のまま描くとインクが下寄りになり、
+    漢字の下端や g/j/p/q/y の下側がセル (高さ = HEIGHT) からはみ出して切れる。
+    上端を詰めることで、はみ出し (= 切れる量) を最小にする。
+    """
+    return -min(font.getbbox(ch)[1] for ch in chars)
+
+
 def pack_glyphs(
     chars: str, font: ImageFont.FreeTypeFont, pixel_height: int, atlas_size: int,
     y_offset: int = 0
 ) -> tuple[Image.Image, list[dict]]:
     """グリフをアトラスにシェルフ詰めで配置。
 
-    y_offset: 行頂上からのオフセット (TTFサイズが小さい時、行内で中央寄せするのに使う)
+    y_offset: セル上端から描画原点までのオフセット (pick_y_offset で決める)
+
+    各グリフは「幅 w × 高さ pixel_height」のセル画像に描いてからアトラスへ貼る。
+    セルからはみ出したインクは切り捨てられ、隣のセル（特に下の段）に入り込まない。
+    以前はアトラスに直接描いていたため、下に伸びた字形が下の段の文字の上端に入り込み、
+    画面上で「文字の上に別の文字の欠片が見える」原因になっていた。
     """
     row_height = pixel_height + 2  # 既存フォント観察値: 行間 +2px
     atlas = Image.new("RGBA", (atlas_size, atlas_size), (255, 255, 255, 0))
-    draw = ImageDraw.Draw(atlas)
 
     placements: list[dict] = []
-    cur_x = 0
-    cur_y = 0
+    # 端から 1px 空ける（テクスチャはリピート指定なので、線形補間で反対側の端を拾わないように）
+    cur_x = 1
+    cur_y = 1
     for ch in chars:
         w, sl, sr, _adv = measure_glyph(font, ch)
         if cur_x + w + 1 > atlas_size:
-            cur_x = 0
+            cur_x = 1
             cur_y += row_height
-            if cur_y + pixel_height > atlas_size:
+            if cur_y + pixel_height + 1 > atlas_size:
                 # あふれた。呼び出し側がアトラスを大きくして詰め直す
                 break
 
         # 白色不透明でグリフを描画 (PoB は SetDrawColor で着色する想定)
-        # y_offset で行内位置を調整 (TTFサイズを縮めた場合の中央寄せ用)
-        draw.text((cur_x, cur_y + y_offset), ch, font=font, fill=(255, 255, 255, 255))
+        # インクの左端をセル左端に合わせる (getbbox の left は 0 以下)
+        left = font.getbbox(ch)[0]
+        cell = Image.new("RGBA", (w, pixel_height), (255, 255, 255, 0))
+        ImageDraw.Draw(cell).text((-left, y_offset), ch, font=font, fill=(255, 255, 255, 255))
+        atlas.paste(cell, (cur_x, cur_y))
         placements.append(
             {
                 "codepoint": ord(ch),
@@ -328,8 +346,8 @@ def main() -> None:
             atlas_size = 512
         # 日本語フォントは Latin フォントより視覚的に大きく見えるため、TTF サイズを少し縮める
         ttf_size = max(height - args.ttf_size_offset, 6)
-        y_offset = (height - ttf_size) // 2  # 行内中央寄せ
         font = ImageFont.truetype(str(ttf_path), ttf_size)
+        y_offset = pick_y_offset(charset, font)
         atlas, placements = pack_glyphs(charset, font, height, atlas_size, y_offset=y_offset)
         # 収まらなければアトラスを 2 倍にして詰め直す (上の表は最小サイズ)
         while len(placements) < len(charset):
