@@ -1,4 +1,36 @@
-runtime/Path{space}of{space}Building-PoE2.exe で起動
+# Path of Building 2 日本語版（非公式）
+
+Path of Exile 2のビルドプランナー[Path of Building Community（PoE2版）](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2)を、日本語で使えるようにした非公式のフォークです。公式のプロジェクトとは関係がないため、このフォークで見つけた不具合を公式に報告しないでください。
+
+## 日本語になっているところ
+
+- 画面の表示（タブ、ボタン、設定、サイドバーの数値、計算の内訳のツールチップなど）
+- アイテム名（ユニーク名とベースタイプ）、modの効果、フレーバーテキスト
+- スキルジェムの名前と説明、パッシブの名前と効果
+- ビルド名・フォルダ名の日本語入力（IMEに対応）
+
+レア/マジックアイテムの固有名は英語のままです。
+
+## ダウンロードと起動
+
+1. [Releases](https://github.com/ongaq/PathOfBuilding-PoE2-jp/releases)から、最新の`PathOfBuilding-PoE2-JP-<版>.zip`をダウンロードします。
+2. 好きな場所に展開し、`Path of Building-PoE2.exe`を起動します。
+
+- インストールの要らないポータブル版です。ビルドや設定は展開したフォルダに保存されるので、公式版と混ざりません。
+- 初めて起動したときは日本語で表示されます。英語に戻すときは「オプション」の「言語」で切り替えます。
+- 版の番号は「公式の番号-jp.連番」です（例：`0.23.1-jp.2`は公式0.23.1をもとにした2回目の配布）。
+
+## 更新
+
+起動すると自動で更新を確認し、新しい版があればダウンロードします。左下の「更新を適用」を押し、変更履歴のポップアップで「更新する」を押すと適用されます。更新はこのフォークから届き、公式版の更新が直接届くことはありません。
+
+## 開発者向け
+
+- リポジトリから直接動かすときは`runtime/Path{space}of{space}Building-PoE2.exe`を起動します。この場合は自動更新しません。
+- 配布の手順は`.claude/skills/release-pob/SKILL.md`（Claude Codeの`/release-pob`）にまとめています。
+- 日本語のフォントやゲームデータの作り直しは`tools/japanese-font-prototype`を参照してください。
+
+以下は公式のREADMEです。
 
 ---
 
