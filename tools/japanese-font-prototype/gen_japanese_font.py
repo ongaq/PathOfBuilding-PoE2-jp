@@ -285,6 +285,9 @@ def main() -> None:
                         help="翻訳ファイル群のディレクトリ。ここから使用文字を自動抽出")
     parser.add_argument("--ttf-size-offset", type=int, default=2,
                         help="TTF描画サイズを HEIGHT より N ピクセル小さく描く (日本語が大きく見えるのを補正)")
+    parser.add_argument("--weight", type=int, default=500,
+                        help="可変フォントの太さ (wght)。NotoSansJP-VF は指定しないと 100 (Thin) になり、"
+                             "細く薄い表示になる。既定は 500 (Medium)")
     parser.add_argument("--all-fonts", action="store_true",
                         help="PoB が使う全7フォント (Liberation Sans / Liberation Sans Bold / "
                              "Bitstream Vera Sans Mono / Fontin / Fontin Italic / Fontin SmallCaps / "
@@ -347,6 +350,10 @@ def main() -> None:
         # 日本語フォントは Latin フォントより視覚的に大きく見えるため、TTF サイズを少し縮める
         ttf_size = max(height - args.ttf_size_offset, 6)
         font = ImageFont.truetype(str(ttf_path), ttf_size)
+        try:
+            font.set_variation_by_axes([args.weight])
+        except OSError:
+            pass  # 可変フォントでない (msgothic.ttc へのフォールバック時など)
         y_offset = pick_y_offset(charset, font)
         atlas, placements = pack_glyphs(charset, font, height, atlas_size, y_offset=y_offset)
         # 収まらなければアトラスを 2 倍にして詰め直す (上の表は最小サイズ)
