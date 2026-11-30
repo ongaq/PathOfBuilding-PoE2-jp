@@ -74,6 +74,11 @@ def create_manifest(version: str | None = None, replace: bool = False) -> None:
         return
 
     base_url = "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/{branch}/"
+    # Fork: keep the update source of the existing manifest (e.g. the Japanese fork's repository)
+    for source in old_root.findall("Source"):
+        if source.get("part") == "default" and (url := source.get("url")):
+            base_url = url if url.endswith("/") else url + "/"
+            break
     parts: list[dict[str, str]] = []
     for part in config.sections():
         url = base_url + config[part]["path"]

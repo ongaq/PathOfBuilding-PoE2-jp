@@ -2,7 +2,9 @@
 .idea/
 .vs/
 .vscode/
-.claude/
+.claude/*
+# フォーク: プロジェクトのスキル (/release-pob など) はリポジトリに含める
+!.claude/skills/
 *.code-workspace
 inspect.lua
 
@@ -53,3 +55,6 @@ runtime/SimpleGraphic/Screenshots
 .luarc.json
 
 temp/
+
+# フォーク: 配布版の出力先 (tools/release/make_release.py)
+/dist/
