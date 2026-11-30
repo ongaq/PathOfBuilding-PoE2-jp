@@ -24,6 +24,9 @@ local localization = {
 		{ code = "ja", display = "日本語" },
 	},
 	tables = {},
+	-- トレードサイト由来のアイテム名対応表 (name = ユニーク名, type = ベースタイプ)
+	-- itemNames[lang] = { name = {...}, type = {...} } または false (対応表なし)
+	itemNames = {},
 	-- パターン (# 入りスタット) は言語ごとに lazy ロード
 	-- patterns[lang] = { { pat = "^...$", fmt = "...", argc = N }, ... }
 	patterns = {},
@@ -70,8 +73,17 @@ function localization:LoadLanguage(lang)
 	if lang == "en" then
 		self.tables.en = {}
 		self.patterns.en = {}
+		self.itemNames.en = false
 		return self.tables.en
 	end
+	-- アイテム名対応表 (任意)。ja.lua に無いユニーク名・ベースタイプの補完に使う
+	-- 生成元: tools/trade-item-names-ja/gen_trade_item_names_ja.py
+	local itemNamesModule = ({ ja = "Data/TradeItemNamesJa" })[lang]
+	local okn, names = false, nil
+	if itemNamesModule then
+		okn, names = pcall(LoadModule, itemNamesModule)
+	end
+	self.itemNames[lang] = okn and type(names) == "table" and type(names.name) == "table" and type(names.type) == "table" and names or false
 	local ok, tbl = pcall(LoadModule, "Data/Lang/" .. lang)
 	if ok and type(tbl) == "table" then
 		self.tables[lang] = tbl
@@ -114,9 +126,35 @@ function localization:GetLanguage()
 	return self.currentLang
 end
 
+-- アイテム名の翻訳 (ja.lua の完全一致で訳せなかった場合の補完)
+-- 1. ユニーク名・ベースタイプ単体: アイテム名対応表で引く
+-- 2. "名前, ベースタイプ" (アイテム一覧・装備スロットの表記): ベースタイプが既知の場合のみ対象とし、
+--    名前はユニーク名なら訳し、レア名など訳せないものは英語のまま残す
+local function lookupItemName(tbl, text)
+	local names = localization.itemNames[localization.currentLang]
+	if not names then
+		return nil
+	end
+	local hit = names.name[text] or names.type[text]
+	if hit then
+		return hit
+	end
+	local title, baseName = text:match("^(.+), ([^,]+)$")
+	if title and names.type[baseName] then
+		return (tbl[title] or names.name[title] or title) .. ", " .. (tbl[baseName] or names.type[baseName])
+	end
+	return nil
+end
+
+-- 完全一致 → アイテム名の順に引く
+local function lookupCore(tbl, text)
+	return tbl[text] or lookupItemName(tbl, text)
+end
+
 -- 翻訳ルックアップの本体
--- 1. 完全一致を試す
--- 2. カラーエスケープ (^[0-9] または ^x[0-9A-F]{6}) を剥がして再試行
+-- 1. 完全一致 (ja.lua) とアイテム名 (対応表) を試す
+-- 2. 先頭・末尾のカラーエスケープ (^[0-9] または ^x[0-9A-F]{6}) を剥がして再試行
+--    ツールチップの折り返し行は末尾に "^7" が付くため、末尾も剥がす
 -- 3. 数字を含むテキストに限り、スタットパターンを順に照合 (結果は memo にキャッシュ)
 local function lookup(text)
 	local lang = localization.currentLang
@@ -128,36 +166,44 @@ local function lookup(text)
 	if hit then
 		return hit
 	end
+	local memo = localization.memo[lang]
+	local m = memo[text]
+	if m ~= nil then
+		return m or text
+	end
 	-- カラーエスケープを剥がして再試行
 	-- 形式: ^N (Nは0-9) または ^xRRGGBB (RGBは16進6桁)
 	local prefix, rest = text:match("^(%^x%x%x%x%x%x%x)(.*)$")
 	if not prefix then
 		prefix, rest = text:match("^(%^%d)(.*)$")
 	end
-	if prefix then
-		hit = tbl[rest]
-		if hit then
-			return prefix .. hit
-		end
+	local body = rest or text
+	local suffix
+	local trimmed, s = body:match("^(.-)(%^x%x%x%x%x%x%x)$")
+	if not trimmed then
+		trimmed, s = body:match("^(.-)(%^%d)$")
+	end
+	if trimmed and trimmed ~= "" then
+		body, suffix = trimmed, s
+	end
+	hit = lookupCore(tbl, body)
+	if hit then
+		hit = (prefix or "") .. hit .. (suffix or "")
+		memo[text] = hit
+		return hit
 	end
 
 	-- スタットパターン照合: 数字を含むテキストのみ対象 (UI ラベル等は即スキップ)
 	local pats = localization.patterns[lang]
 	if pats and #pats > 0 and text:find("%d") then
-		local memo = localization.memo[lang]
-		local m = memo[text]
-		if m ~= nil then
-			return m or text
-		end
-		-- カラーエスケープを剥がした形でマッチさせ、ヒットしたら prefix を戻す
-		local target = prefix and rest or text
+		-- カラーエスケープを剥がした形でマッチさせ、ヒットしたら prefix/suffix を戻す
+		local target = body
 		for i = 1, #pats do
 			local p = pats[i]
 			if p.argc == 1 then
 				local a = target:match(p.pat)
 				if a then
-					local result = applyFormat(p.fmt, { a })
-					if prefix then result = prefix .. result end
+					local result = (prefix or "") .. applyFormat(p.fmt, { a }) .. (suffix or "")
 					memo[text] = result
 					return result
 				end
@@ -165,8 +211,7 @@ local function lookup(text)
 				-- 多引数: gmatch ではなく match で複数キャプチャを受け取る
 				local caps = { target:match(p.pat) }
 				if caps[1] then
-					local result = applyFormat(p.fmt, caps)
-					if prefix then result = prefix .. result end
+					local result = (prefix or "") .. applyFormat(p.fmt, caps) .. (suffix or "")
 					memo[text] = result
 					return result
 				end
