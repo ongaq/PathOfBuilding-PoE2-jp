@@ -9,6 +9,13 @@ local m_floor = math.floor
 local protected_replace = "*"
 local utf8 = require('lua-utf8')
 
+-- フォーク: 複数行の入力欄 (メモ・アイテムの原文・ビルドコードなど) の中身は利用者が編集する文字列なので訳さない。
+-- 訳して描くと日本語と英語が混ざって見え、訳語と原文の幅の違いでカーソル位置もずれる。
+-- 1 行の入力欄 (ジェム名など) はこれまでどおり訳して描く
+local function raw(text)
+	return localization and localization.Raw and localization:Raw(text) or text
+end
+
 local function lastLine(str)
 	local lastLineIndex = 1
 	while true do
@@ -212,7 +219,7 @@ function EditClass:UpdateScrollBars()
 	local width, height = self:GetSize()
 	local textHeight = self.lineHeight or (height - 4)
 	if self.lineHeight then
-		self.controls.scrollBarH:SetContentDimension(DrawStringWidth(textHeight, self.font, self.buf) + 2, width - 18)
+		self.controls.scrollBarH:SetContentDimension(DrawStringWidth(textHeight, self.font, raw(self.buf)) + 2, width - 18)
 		self.controls.scrollBarV:SetContentDimension(newlineCount(self.buf.."\n") * textHeight, height - (self.controls.scrollBarH.enabled and 18 or 4))
 	else
 		self.controls.scrollBarH:SetContentDimension(DrawStringWidth(textHeight, self.font, self.buf) + 2, width - 4 - (self.prompt and DrawStringWidth(textHeight, self.font, self.prompt) + textHeight/2 or 0))
@@ -223,7 +230,7 @@ function EditClass:ScrollCaretIntoView()
 	local width, height = self:GetSize()
 	local textHeight = self.lineHeight or (height - 4)
 	local pre = self.buf:sub(1, self.caret - 1)
-	local caretX = DrawStringWidth(textHeight, self.font, lastLine(pre))
+	local caretX = DrawStringWidth(textHeight, self.font, self.lineHeight and raw(lastLine(pre)) or lastLine(pre))
 	self:UpdateScrollBars()
 	self.controls.scrollBarH:ScrollIntoView(caretX - textHeight, textHeight * 2)
 	if self.lineHeight then
@@ -234,9 +241,9 @@ end
 
 function EditClass:MoveCaretVertically(offset)
 	local pre = self.buf:sub(1, self.caret - 1)
-	local caretX = DrawStringWidth(self.lineHeight, self.font, lastLine(pre))
+	local caretX = DrawStringWidth(self.lineHeight, self.font, raw(lastLine(pre)))
 	local caretY = newlineCount(pre) * self.lineHeight
-	self.caret = DrawStringCursorIndex(self.lineHeight, self.font, self.buf, caretX + 1, caretY + self.lineHeight/2 + offset)
+	self.caret = DrawStringCursorIndex(self.lineHeight, self.font, raw(self.buf), caretX + 1, caretY + self.lineHeight/2 + offset)
 	self.lastUndoState.caret = self.caret
 	self:ScrollCaretIntoView()
 	self.blinkStart = GetTime()
@@ -305,7 +312,7 @@ function EditClass:Draw(viewPort, noTooltip)
 			elseif self.protected then
 				DrawString(-self.controls.scrollBarH.offset, -self.controls.scrollBarV.offset, "LEFT", textHeight, self.font, string.rep(protected_replace, #self.buf))
 			else
-				DrawString(-self.controls.scrollBarH.offset, -self.controls.scrollBarV.offset, "LEFT", textHeight, self.font, self.buf)
+				DrawString(-self.controls.scrollBarH.offset, -self.controls.scrollBarV.offset, "LEFT", textHeight, self.font, self.lineHeight and raw(self.buf) or self.buf)
 			end
 		end
 		SetViewport()
@@ -317,7 +324,7 @@ function EditClass:Draw(viewPort, noTooltip)
 	end
 	if self.drag then
 		local cursorX, cursorY = GetCursorPos()
-		self.caret = DrawStringCursorIndex(textHeight, self.font, self.buf, cursorX - textX + self.controls.scrollBarH.offset, cursorY - textY + self.controls.scrollBarV.offset)
+		self.caret = DrawStringCursorIndex(textHeight, self.font, self.lineHeight and raw(self.buf) or self.buf, cursorX - textX + self.controls.scrollBarH.offset, cursorY - textY + self.controls.scrollBarV.offset)
 		self.lastUndoState.caret = self.caret
 		self:ScrollCaretIntoView()
 	end
@@ -331,13 +338,13 @@ function EditClass:Draw(viewPort, noTooltip)
 		for s, line, e in (self.buf.."\n"):gmatch("()([^\n]*)\n()") do
 			textX = -self.controls.scrollBarH.offset
 			if left >= e or right <= s then
-				DrawString(textX, textY, "LEFT", textHeight, self.font, line)
+				DrawString(textX, textY, "LEFT", textHeight, self.font, raw(line))
 			end
 			if left < e then
 				if left > s then
 					local pre = line:sub(1, left - s)
-					DrawString(textX, textY, "LEFT", textHeight, self.font, pre)
-					textX = textX + DrawStringWidth(textHeight, self.font, pre)
+					DrawString(textX, textY, "LEFT", textHeight, self.font, raw(pre))
+					textX = textX + DrawStringWidth(textHeight, self.font, raw(pre))
 				end
 				if left >= s and left == self.caret then
 					caretX, caretY = textX, textY
@@ -348,10 +355,10 @@ function EditClass:Draw(viewPort, noTooltip)
 				if right >= e then
 					sel = sel .. "  "
 				end
-				local selWidth = DrawStringWidth(textHeight, self.font, sel)
+				local selWidth = DrawStringWidth(textHeight, self.font, raw(sel))
 				SetDrawColor(self.selBGCol)
 				DrawImage(nil, textX, textY, selWidth, textHeight)
-				DrawString(textX, textY, "LEFT", textHeight, self.font, sel)
+				DrawString(textX, textY, "LEFT", textHeight, self.font, raw(sel))
 				SetDrawColor(self.textCol)
 				textX = textX + selWidth
 			end
@@ -361,8 +368,8 @@ function EditClass:Draw(viewPort, noTooltip)
 			if right > s then
 				if right < e then
 					local post = line:sub(right - s + 1)
-					DrawString(textX, textY, "LEFT", textHeight, self.font, post)
-					textX = textX + DrawStringWidth(textHeight, self.font, post)
+					DrawString(textX, textY, "LEFT", textHeight, self.font, raw(post))
+					textX = textX + DrawStringWidth(textHeight, self.font, raw(post))
 				end
 			end
 			textY = textY + textHeight
@@ -499,7 +506,7 @@ function EditClass:OnKeyDown(key, doubleClick)
 				textX = textX + DrawStringWidth(textHeight, self.font, self.prompt) + textHeight/2
 			end
 			local cursorX, cursorY = GetCursorPos()
-			self.caret = DrawStringCursorIndex(textHeight, self.font, self.buf, cursorX - textX + self.controls.scrollBarH.offset, cursorY - textY + self.controls.scrollBarV.offset)
+			self.caret = DrawStringCursorIndex(textHeight, self.font, self.lineHeight and raw(self.buf) or self.buf, cursorX - textX + self.controls.scrollBarH.offset, cursorY - textY + self.controls.scrollBarV.offset)
 			self.sel = self.caret
 			self.lastUndoState.caret = self.caret
 			self:ScrollCaretIntoView()

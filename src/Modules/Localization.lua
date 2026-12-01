@@ -89,6 +89,8 @@ local function skeleton(s)
 	s = s:gsub("%d[%d,]*%.?%d*", function(num)
 		return "#" .. num:match("[,%.]*$")
 	end)
+	-- 下限が負の範囲 ("+(-1-1) to …") は、下の符号の処理より先に 1 つの数値にまとめる
+	s = s:gsub("%(%-#%-%-?#%)", "#")
 	local function dropSign(prev, sign)
 		if prev == "#" then
 			return nil -- "#-#" (238-369) の区切りは残す
@@ -363,6 +365,13 @@ local function lookupItemName(tbl, text)
 		if not titleJa and title:find(", ", 1, true) then
 			titleJa = lookupItemName(tbl, title)
 		end
+		-- 列挙の先頭に見出しが付く形 ("Aura/Buff Skills: スキル名, スキル名") は、先頭の要素を見出しごと訳す
+		if not titleJa and title:find(": ", 1, true) then
+			local tr = lookup(title)
+			if tr ~= title then
+				titleJa = tr
+			end
+		end
 		return head .. (titleJa or title) .. ", " .. (tbl[baseName] or names.type[baseName])
 	end
 	return nil
@@ -580,6 +589,31 @@ function lookup(text)
 		end
 		if changed then
 			local result = (prefix or "") .. table.concat(out) .. (suffix or "")
+			memo[text] = result
+			return result
+		end
+	end
+	-- フォーク: mod の選択肢は "接辞名   ^8[効果文/効果文]" の形で描かれるので、角括弧の中を訳す。
+	-- 複数の効果文は "/" で区切られている。区切った全部が訳せるときだけ訳す (一部だけ訳して混ざるのを避ける)
+	local inner = body:match("^%[(.+)%]$")
+	if inner then
+		local innerJa = lookup(inner)
+		if innerJa == inner and inner:find("/", 1, true) then
+			local parts = {}
+			for part in (inner .. "/"):gmatch("(.-)/") do
+				local tr = lookup(part)
+				if tr == part then
+					parts = nil
+					break
+				end
+				parts[#parts + 1] = tr
+			end
+			if parts then
+				innerJa = table.concat(parts, "/")
+			end
+		end
+		if innerJa ~= inner then
+			local result = (prefix or "") .. "[" .. innerJa .. "]" .. (suffix or "")
 			memo[text] = result
 			return result
 		end
