@@ -82,7 +82,13 @@ end
 -- フォーク: パターン索引用の「骨格」。数値・範囲・符号を # にそろえる。
 -- 英語パターン ("+#% to ...") と表示テキスト ("+(10-20)% to ...") が同じ骨格になる。
 local function skeleton(s)
-	s = s:gsub("%d[%d,]*%.?%d*", "#")
+	-- 色コード (^7, ^xRRGGBB) の数字は数値として扱わない。"^720" (色コード ^7 + 数値 20) のように
+	-- 数値が色コードに続く行でも、英語パターン ("^7#") と同じ骨格になるようにする
+	s = s:gsub("%^x%x%x%x%x%x%x", "\2"):gsub("%^%d", "\2")
+	-- 数値の直後の句読点 ("by 5." "1, 2") は数値に含めない (英語パターン側の "#." "#," と同じ骨格にする)
+	s = s:gsub("%d[%d,]*%.?%d*", function(num)
+		return "#" .. num:match("[,%.]*$")
+	end)
 	local function dropSign(prev, sign)
 		if prev == "#" then
 			return nil -- "#-#" (238-369) の区切りは残す
@@ -271,6 +277,17 @@ function localization:FlavourText(id, lines, size, font, tooltipWidth)
 	return wrapped
 end
 
+-- フォーク: ジェムのフレーバーテキストを訳す。Data/Skills の flavourText は英語の行だけで id を持たないので、
+-- 英語の全文から FlavourText の id を引いて FlavourText() に渡す。訳が無ければ lines をそのまま返す
+function localization:GemFlavourText(lines, size, font, tooltipWidth)
+	local game = self.game[self.currentLang]
+	local id = lines and game and game.gemFlavour and game.gemFlavour[table.concat(lines, "\n")]
+	if not id then
+		return lines
+	end
+	return self:FlavourText(id, lines, size, font, tooltipWidth)
+end
+
 local RADIUS_GRANT_RULES = {
 	{ en = "Notable Passive Skills in Radius also grant ", ja = "範囲内のノータブルパッシブスキルは" },
 	{ en = "Small Passive Skills in Radius also grant ", ja = "範囲内のスモールパッシブスキルは" },
@@ -316,6 +333,7 @@ end
 -- 1. ユニーク名・ベースタイプ単体: アイテム名対応表で引く
 -- 2. "名前, ベースタイプ" (アイテム一覧・装備スロットの表記): ベースタイプが既知の場合のみ対象とし、
 --    名前はユニーク名なら訳し、レア名など訳せないものは英語のまま残す
+local lookup -- 下で定義する (アイテム名の前に付く見出しを訳すのに使う)
 local function lookupItemName(tbl, text)
 	local names = localization.itemNames[localization.currentLang]
 	if not names then
@@ -327,7 +345,25 @@ local function lookupItemName(tbl, text)
 	end
 	local title, baseName = text:match("^(.+), ([^,]+)$")
 	if title and names.type[baseName] then
-		return (tbl[title] or names.name[title] or title) .. ", " .. (tbl[baseName] or names.type[baseName])
+		-- 名前の前に色コードや見出しが付く形 ("^xAF6025名前, ベース"、"Weapon 1: ^xAF6025名前, ベース") は、
+		-- 最後の色コードまでを見出しとして別に訳し、その後ろを名前として引く
+		local head, bare = title:match("^(.*%^x%x%x%x%x%x%x)(.-)$")
+		if not head then
+			head, bare = title:match("^(.*%^%d)(.-)$")
+		end
+		if head and bare ~= "" then
+			title = bare
+			head = lookup(head)
+		else
+			head = ""
+		end
+		-- "スキル名, スキル名, …" のような名前の列挙 (計算タブのオーラ・呪いの一覧など) も同じ形で届くので、
+		-- 前半がベースタイプ (ジェム名) や列挙のときも訳す
+		local titleJa = tbl[title] or names.name[title] or names.type[title]
+		if not titleJa and title:find(", ", 1, true) then
+			titleJa = lookupItemName(tbl, title)
+		end
+		return head .. (titleJa or title) .. ", " .. (tbl[baseName] or names.type[baseName])
 	end
 	return nil
 end
@@ -360,9 +396,16 @@ local function lookupTagList(tbl, text)
 	return table.concat(parts, "、")
 end
 
--- 完全一致 → アイテム名 → パッシブ名 → ジェムの文字列 → タグの列挙の順に引く
+-- フォーク: スキル名 (ゲームの ActiveSkills 由来)。ジェムではないスキル (アセンダンシーが付与するものなど) は
+-- アイテム名の対応表に無いので、設定タブの見出しなどで使う
+local function lookupSkillName(text)
+	local game = localization.game[localization.currentLang]
+	return game and game.skills and game.skills[text]
+end
+
+-- 完全一致 → アイテム名 → パッシブ名 → ジェムの文字列 → スキル名 → タグの列挙の順に引く
 local function lookupCore(tbl, text)
-	return tbl[text] or lookupItemName(tbl, text) or lookupPassiveName(text) or lookupGameString(text) or lookupTagList(tbl, text)
+	return tbl[text] or lookupItemName(tbl, text) or lookupPassiveName(text) or lookupGameString(text) or lookupSkillName(text) or lookupTagList(tbl, text)
 end
 
 -- 翻訳ルックアップの本体
@@ -371,7 +414,7 @@ end
 --    ツールチップの折り返し行は末尾に "^7" が付くため、末尾も剥がす
 -- 3. スタットパターンのうち骨格 (数値を # にしたもの) が同じ候補を照合 (結果は memo にキャッシュ)
 -- 4. 範囲ジュエルの「… in Radius also grant <効果文>」は中身を訳して組み立てる
-local function lookup(text)
+function lookup(text)
 	local lang = localization.currentLang
 	local tbl = localization.tables[lang]
 	if not tbl or type(text) ~= "string" then

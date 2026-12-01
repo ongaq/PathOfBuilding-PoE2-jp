@@ -390,7 +390,12 @@ function GemTooltip.AddGemTooltip(tooltip, build, gemInstance, options)
 
 	if grantedEffect.flavourText and main.showFlavourText then
 		tooltip:AddSeparator(10)
-		for _, line in ipairs(grantedEffect.flavourText) do
+		-- フォーク: フレーバーテキストを訳す (訳が無ければ英語のまま)
+		local flavourLines = grantedEffect.flavourText
+		if localization and localization.GemFlavourText then
+			flavourLines = localization:GemFlavourText(flavourLines, fontSizeBig, "FONTIN SC ITALIC", tooltip.maxWidth)
+		end
+		for _, line in ipairs(flavourLines) do
 			tooltip:AddLine(fontSizeBig, colorCodes.UNIQUE .. line, "FONTIN SC ITALIC")
 		end
 	end

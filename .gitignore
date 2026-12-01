@@ -58,3 +58,6 @@ temp/
 
 # フォーク: 配布版の出力先 (tools/release/make_release.py)
 /dist/
+
+# フォーク: アドオン (Launch.lua が読み込む Addons/init.lua。利用者が各自で置く)
+/src/Addons/

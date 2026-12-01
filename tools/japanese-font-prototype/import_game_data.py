@@ -144,13 +144,27 @@ def gen_names(cache: Path) -> tuple[int, int, int]:
     return len(names), len(types), legacy
 
 
-def gen_game(cache: Path) -> tuple[int, int]:
+def gen_game(cache: Path) -> tuple[int, int, int, int, int]:
     flavour: dict[str, list[str]] = {}
+    flavour_id_by_text: dict[str, str] = {}
     en, ja = load_pair(cache, "flavourtext")
     for i in range(en.row_count):
         fid, e, j = en.string(i, "Id"), en.string(i, "Text"), ja.string(i, "Text")
         if fid and j and e != j:
             flavour[fid] = [l for l in j.replace("\r\n", "\n").split("\n")]
+            flavour_id_by_text.setdefault(e.replace("\r\n", "\n").strip(), fid)
+    # ジェムのフレーバーテキスト: PoB の Data/Skills は英語の行だけを持ち id が無いので、英語の全文から id を引けるようにする
+    gem_flavour: dict[str, str] = {}
+    lua_string = re.compile(r'"((?:[^"\\]|\\.)*)"')
+    for path in sorted((ROOT / "src" / "Data" / "Skills").glob("*.lua")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            m = re.match(r"\s*flavourText = \{(.*)\},?\s*$", line)
+            if not m:
+                continue
+            key = "\n".join(re.sub(r"\\(.)", r"\1", s) for s in lua_string.findall(m.group(1)))
+            fid = flavour_id_by_text.get(key.strip())
+            if fid:
+                gem_flavour[key] = fid
     skills: dict[str, str] = {}
     en, ja = load_pair(cache, "activeskills")
     for i in range(en.row_count):
@@ -195,6 +209,7 @@ def gen_game(cache: Path) -> tuple[int, int]:
         "--   skills[英語のスキル名] = 日本語のスキル名",
         "--   passives[英語のパッシブ名] = 日本語のパッシブ名 (キーストーン・ノータブルなど)",
         "--   strings[英語] = 日本語 (ジェムの説明文・タグ・サポートの分類)",
+        "--   gemFlavour[ジェムのフレーバーテキストの英語 (行を \\n でつないだもの)] = FlavourText の Id",
         "--",
         "return {",
         "\tflavour = {",
@@ -207,9 +222,11 @@ def gen_game(cache: Path) -> tuple[int, int]:
     lines += [f"\t\t[{lua_str(k)}] = {lua_str(passives[k])}," for k in sorted(passives)]
     lines += ["\t},", "\tstrings = {"]
     lines += [f"\t\t[{lua_str(k)}] = {lua_str(strings[k])}," for k in sorted(strings)]
+    lines += ["\t},", "\tgemFlavour = {"]
+    lines += [f"\t\t[{lua_str(k)}] = {lua_str(gem_flavour[k])}," for k in sorted(gem_flavour)]
     lines += ["\t},", "}"]
     GAME_OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return len(flavour), len(skills), len(passives), len(strings)
+    return len(flavour), len(skills), len(passives), len(strings), len(gem_flavour)
 
 
 def skill_level_patterns(cache: Path) -> dict[str, str]:
@@ -250,8 +267,8 @@ def main() -> None:
     print(f"効果文: {s['pairs']} パターン + 組み立て {s['extra']} (対応できず {s['skipped']} 行) -> {statdesc.OUT}")
     n, t, legacy = gen_names(args.cache)
     print(f"アイテム名: ユニーク {n} / ベース {t} (旧データから引き継ぎ {legacy}) -> {NAMES_OUT}")
-    f, k, p, s2 = gen_game(args.cache)
-    print(f"フレーバーテキスト {f} / スキル名 {k} / パッシブ名 {p} / ジェムの文字列 {s2} -> {GAME_OUT}")
+    f, k, p, s2, gf = gen_game(args.cache)
+    print(f"フレーバーテキスト {f} / スキル名 {k} / パッシブ名 {p} / ジェムの文字列 {s2} / ジェムのフレーバーテキスト {gf} -> {GAME_OUT}")
 
 
 if __name__ == "__main__":
