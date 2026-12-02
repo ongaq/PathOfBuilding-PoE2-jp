@@ -295,6 +295,16 @@ local RADIUS_GRANT_RULES = {
 	{ en = "Small Passive Skills in Radius also grant ", ja = "範囲内のスモールパッシブスキルは" },
 }
 
+-- フォーク: トレードの検索オプションが範囲ジュエルの効果文に付ける短い見出し
+-- (TradeQueryGenerator が "Notable Passive Skills in Radius also grant " を "Notable: " に縮める)
+local RADIUS_SHORT_RULES = {
+	["Notable: "] = "ノータブル: ",
+	["Small: "] = "スモール: ",
+}
+-- フォーク: 数値の入らない "#" を訳すときに置く仮の数値 (n 番目の "#" → 99999nn) と、それを戻すパターン
+local PLACEHOLDER_NUM = "99999%02d"
+local PLACEHOLDER_NUM_PAT = "99999%d%d"
+
 -- フォーク: "Grants Skill: [Level N ]スキル名" を訳す (スキル名はゲームの ActiveSkills 由来)
 local function lookupGrantsSkill(text)
 	local game = localization.game[localization.currentLang]
@@ -498,6 +508,44 @@ function lookup(text)
 			end
 		end
 	end
+	-- フォーク: トレードの検索オプションは、効果文を数値の入らない "#" のまま並べる ("#% increased Physical Damage")。
+	-- パターンは "#" の位置に数値があることを前提にしているので、仮の数値に置き換えて訳し、訳文で "#" に戻す
+	if body:find("#", 1, true) then
+		local n = 0
+		local probe = body:gsub("#", function()
+			n = n + 1
+			return PLACEHOLDER_NUM:format(n)
+		end)
+		local tr = lookup(probe)
+		if tr ~= probe then
+			local result = (prefix or "") .. (tr:gsub(PLACEHOLDER_NUM_PAT, "#")) .. (suffix or "")
+			memo[text] = result
+			return result
+		end
+	end
+	-- フォーク: 同じ検索オプションの、並び替えの重みの行 ("1.00: Full DPS")。ステータス名を訳す
+	local weight, statName = body:match("^(%d+%.%d%d): (.+)$")
+	if weight then
+		local nameJa = lookup(statName)
+		if nameJa ~= statName then
+			local result = (prefix or "") .. weight .. ": " .. nameJa .. (suffix or "")
+			memo[text] = result
+			return result
+		end
+	end
+	-- フォーク: 同じ検索オプションは、範囲ジュエルの効果文を "Notable: <効果文>" のように縮めて並べる
+	for en, ja in pairs(RADIUS_SHORT_RULES) do
+		if body:sub(1, #en) == en then
+			local inner = body:sub(#en + 1)
+			local innerJa = lookup(inner)
+			if innerJa ~= inner then
+				local result = (prefix or "") .. ja .. innerJa .. (suffix or "")
+				memo[text] = result
+				return result
+			end
+			break
+		end
+	end
 	-- フォーク: 範囲ジュエルの「(Notable|Small) Passive Skills in Radius also grant <効果文>」は
 	-- ゲーム内でも効果文を差し込んで組み立てられるため、中身を訳して同じ形にする
 	for _, rule in ipairs(RADIUS_GRANT_RULES) do
@@ -626,9 +674,19 @@ function lookup(text)
 end
 
 -- グローバル翻訳関数（フォーマット文字列等で明示的に呼ぶ用）
-function T(key)
+-- context: フォーク。同じ英語が場所によって別の意味になるとき、呼び出し側が場所の名前を渡す。
+-- 訳は ja.lua の ["場所:英語"] に書く (例: 検索の実行ボタンの "Execute" は、サポートジェムの「処刑」と同じつづり)。
+-- その場所の訳が無ければ、ふつうに英語から引く
+function T(key, context)
 	if key == nil then
 		return ""
+	end
+	if context then
+		local tbl = localization.tables[localization.currentLang]
+		local hit = tbl and tbl[context .. ":" .. key]
+		if hit then
+			return hit
+		end
 	end
 	return lookup(key)
 end

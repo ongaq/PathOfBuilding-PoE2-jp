@@ -1289,7 +1289,8 @@ Remove: anoints are completely ignored, and removed from items.]]
 
 	local selectedMods = {}
 	local notMods = {}
-	controls.generateQuery = new("ButtonControl"):ButtonControl({ "BOTTOM", nil, "BOTTOM" }, { -45, -10, 80, 20 }, "Execute", function()
+	-- フォーク: "Execute" はサポートジェム名 (処刑) と同じつづりなので、検索の実行ボタンとして訳を引く
+	controls.generateQuery = new("ButtonControl"):ButtonControl({ "BOTTOM", nil, "BOTTOM" }, { -45, -10, 80, 20 }, T and T("Execute", "TradeQuery") or "Execute", function()
 		local selectedJewelSlot = controls.jewelSlot and controls.jewelSlot:GetSelValue()
 		if controls.jewelSlot and not selectedJewelSlot then
 			return

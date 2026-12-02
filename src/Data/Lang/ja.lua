@@ -8573,13 +8573,13 @@ return {
 	["For Rare and Unique items, the first 2 lines must be the title and base name. E.g.:"] = "レア・ユニークアイテムの場合、最初の2行はタイトルとベース名である必要があります。例:",
 	["For nodes with multiple stats this slider controls the weight of the first stat listed."] = "複数のステータスを持つノードでは、このスライダーは最初に表示されたステータスのウェイトを制御する。",
 	["For nodes with multiple stats this slider controls the weight of the second stat listed."] = "複数のステータスを持つノードでは、このスライダーは2番目に表示されたステータスのウェイトを制御する。",
-	["Highest Stat Value - Sort from highest to lowest Stat Value change of equipping item"] = "ステータス値が最高 - 装備時のステータス値変化が高い順に並べ替えます",
-	["Highest Stat Value / Price - Sorts from highest to lowest by estimated Stat Value per currency"] = "ステータス値/価格が最高 - 通貨あたりの推定ステータス値が高い順に並べ替えます",
-	["Highest Weight - Displays the order retrieved from trade"] = "最高ウェイト - tradeから取得した順序を表示する",
+	["Highest Stat Value - Sort from highest to lowest Stat Value change of equipping item"] = "ステータス値 (高い順) - 装備したときのステータス値の変化が大きい順に並べる",
+	["Highest Stat Value / Price - Sorts from highest to lowest by estimated Stat Value per currency"] = "ステータス値 / 価格 - 通貨あたりの推定ステータス値が高い順に並べる",
+	["Highest Weight - Displays the order retrieved from trade"] = "ウェイト合計 (高い順) - 取引サイトから取得した順序で表示する",
 	["If updating while inside a build, please re-load the build after saving."] = "ビルドを開いている状態で更新する場合は、保存後にビルドを再読み込みすること。",
-	["If you have additional requirements that the trade tool doesn't cover (e.g. Adorned Magic jewels),"] = "tradeツールでカバーされない追加の要件がある場合(例: Adorned Magic ジュエル)、",
+	["If you have additional requirements that the trade tool doesn't cover (e.g. Adorned Magic jewels),"] = "この検索で指定できない条件がある場合 (例: Adorned向けのマジックジュエル) は、",
 	["Limit of Node distance to search (lower = faster)"] = "検索するノード距離の上限(小さいほど高速)",
-	["Lowest Price - Sorts from lowest to highest price of retrieved items"] = "価格が最安 - 取得したアイテムの価格が安い順に並べ替えます",
+	["Lowest Price - Sorts from lowest to highest price of retrieved items"] = "価格 (安い順) - 取得したアイテムを価格が安い順に並べる",
 	["No Session Mode^7"] = "セッションなしモード^7",
 	["Node List:"] = "ノード一覧:",
 	["Note that even if you are authenticated, you can click this button again to show the search link."] = "認証済みであっても、このボタンを再度クリックすると検索リンクを表示できる点に注意。",
@@ -8605,9 +8605,9 @@ return {
 	["Show ^8(Not supported in PoB yet) ^7next to unsupported mods"] = "未対応のmodの横に ^8(PoB未対応) ^7を表示する",
 	["Sorted by "] = "並べ替え基準: ",
 	["Sorts the weights by the stats selected multiplied by a value"] = "選択したステータスに値を掛けてウェイトを並べ替えます",
-	["Specify maximum number of item pages to retrieve per search from PoE Trade."] = "PoE Tradeの検索ごとに取得するアイテムページの最大数を指定します。",
+	["Specify maximum number of item pages to retrieve per search from PoE Trade."] = "1回の検索で取引サイトから取得するアイテムのページ数の上限を指定する。",
 	["Spectres:"] = "スペクター:",
-	["The Trader feature supports two modes of operation depending on the authorization availability."] = "Trader機能は認証の可否に応じて2つの動作モードに対応しています。",
+	["The Trader feature supports two modes of operation depending on the authorization availability."] = "トレーダー機能は、認証の有無によって2通りの動作をします。",
 	["The URL is also copied to the clipboard."] = "URLもクリップボードにコピーされます。",
 	["The default location is: '"] = "デフォルトの場所: '",
 	["The item is invalid."] = "このアイテムは無効です。",
@@ -8629,7 +8629,7 @@ return {
 	["You must log in to use the search feature"] = "検索機能を使用するにはログインが必要です",
 	["on trade site to work on other leagues and realms)"] = "取引サイト上で変更できます)",
 	["similar or better items for this build"] = "適した同等以上のアイテムを見つけやすくします",
-	["you can add them, copy the link here, and press \"Price Item\" to evaluate the items."] = "それらを追加し、ここにリンクをコピーして \"Price Item\" を押すとアイテムを評価できる。",
+	["you can add them, copy the link here, and press \"Price Item\" to evaluate the items."] = "取引サイトで条件を足し、そのリンクをここに貼って「価格検索」を押すとアイテムを評価できる。",
 
 	-- 追加分 (2026-12-01): ツールチップ・ポップアップ・設定・アイテム・計算の未訳
 	["Jewel #1"] = "ジュエル #1",
@@ -8741,4 +8741,16 @@ return {
 	["Enchant #2:"] = "エンチャント 2:",
 	["Enchant #3:"] = "エンチャント 3:",
 	["# of Empty Sockets:"] = "空きソケット数:",
+
+	-- トレードの検索オプション (必須・除外ステータスのプルダウン、オーグメント・アノイントの扱い)
+	["(Implicit)"] = "(暗黙)",
+	["(Corrupted)"] = "(コラプト)",
+	["(Pseudo)"] = "(疑似)",
+	["+ Add Required Stat"] = "+ 必須ステータスを追加",
+	["+ Add Blocked Stat"] = "+ 除外ステータスを追加",
+	["Min"] = "最小",
+	["TradeQuery:Execute"] = "実行",
+
+	-- トレーダーの画面 (取引方法・並び順の選択肢、通知、ささやきボタン)
+	["<No matches>"] = "<該当なし>",
 }

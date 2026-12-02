@@ -78,7 +78,9 @@ local function matchWords(searchWords, entry, valueAccessor, ignoreOrder)
 	return searchInfo
 end
 
-local function matchTerm(searchTerm, list, valueAccessor, ignoreOrder)
+-- altAccessor: フォーク。表示が訳されているとき、訳す前の英語でも当たるようにする
+-- (強調は表示中の文字列の位置で描くので、英語で当たった行は強調しない)
+local function matchTerm(searchTerm, list, valueAccessor, ignoreOrder, altAccessor)
 	if not searchTerm or searchTerm == "" or not list then
 		return {}
 	end
@@ -86,7 +88,11 @@ local function matchTerm(searchTerm, list, valueAccessor, ignoreOrder)
 	local searchInfos = {}
 	local searchPatterns = wordsToCaselessPatterns(splitWords(searchTerm))
 	for idx, entry in ipairs(list) do
-		searchInfos[idx] = matchWords(searchPatterns, entry, valueAccessor, ignoreOrder)
+		local info = matchWords(searchPatterns, entry, valueAccessor, ignoreOrder)
+		if not info.matches and altAccessor and matchWords(searchPatterns, entry, altAccessor, ignoreOrder).matches then
+			info = { ranges = {}, matches = true }
+		end
+		searchInfos[idx] = info
 	end
 	return searchInfos
 end
@@ -114,7 +120,8 @@ function SearchHostClass:OnSearchKeyDown(key)
 		self:ResetSearch()
 		return self
 	elseif self:IsSearchActive() and key == "BACK" then
-		self.searchTerm = self.searchTerm:sub(1, -2)
+		-- フォーク: 日本語など複数バイトの文字は 1 文字ぶんまとめて消す
+		self.searchTerm = self.searchTerm:gsub("[%z\1-\127\194-\244][\128-\191]*$", "")
 		self:UpdateSearch()
 		return self
 	end
@@ -136,7 +143,7 @@ end
 
 function SearchHostClass:UpdateSearch()
 	if self.searchListAccessor then
-		self.searchInfos = matchTerm(self.searchTerm, self.searchListAccessor(), self.valueAccessor, self.ignoreOrder)
+		self.searchInfos = matchTerm(self.searchTerm, self.searchListAccessor(), self.valueAccessor, self.ignoreOrder, self.searchAltAccessor)
 		self:UpdateMatchCount()
 	end
 end

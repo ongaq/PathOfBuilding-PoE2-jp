@@ -27,19 +27,27 @@ function DropDownClass:DropDownControl(anchor, rect, list, selFunc, tooltipText,
 				return self.list
 			end,
 			-- value mapping function
+			-- フォーク: 絞り込みは表示されている文字列 (訳したもの) で照合する。強調の位置も表示と合う
 			function(listVal)
 				if type(listVal) == "table" then
 					if listVal.searchFilter then
-						return StripEscapes(listVal.searchFilter)
+						return StripEscapes(T(listVal.searchFilter))
 					end
 					if listVal.label then
-						return StripEscapes(listVal.label)
+						return StripEscapes(T(listVal.label))
 					end
 				end
-				return StripEscapes(listVal)
+				return StripEscapes(T(listVal))
 		end,
 		ignoreSearchOrder
 	)
+	-- フォーク: 訳す前の英語でも当たるようにする (SearchHost の altAccessor)
+	self.searchAltAccessor = function(listVal)
+		if type(listVal) == "table" then
+			listVal = listVal.searchFilter or listVal.label
+		end
+		return StripEscapes(listVal)
+	end
 	self.controls.scrollBar = new("ScrollBarControl"):ScrollBarControl({ "TOPRIGHT", self, "TOPRIGHT" }, { -1, 0, 18, 0 }, (self.height - 4) * 4)
 	self.controls.scrollBar.height = function()
 		return self.dropHeight + 2
@@ -122,7 +130,7 @@ function DropDownClass:DrawSearchHighlights(label, searchInfo, x, y, width, heig
 		local endX = 0
 		local last = 0
 		SetDrawColor(1, 1, 0, 0.2)
-		local strippedLabel = StripEscapes(label)
+		local strippedLabel = StripEscapes(T(label)) -- フォーク: 範囲は表示中 (訳したあと) の文字列の位置
 		for _, range in ipairs(searchInfo.ranges) do
 			if range.from - last - 1 > 0 then
 				startX = DrawStringWidth(height, "VAR", strippedLabel:sub(last + 1, range.from - 1)) + x + endX
