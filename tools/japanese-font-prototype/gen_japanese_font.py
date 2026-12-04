@@ -20,6 +20,7 @@ PoB の SimpleGraphic ランタイムが使用する .tgf + .tga フォーマッ
 """
 from __future__ import annotations
 
+from itertools import groupby
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -188,12 +189,17 @@ def write_tga_rle(image: Image.Image, path: Path) -> None:
     SimpleGraphic の TGA ローダ (engine/core/core_image.cpp) は 1 パケットが
     行をまたぐと "overlong row" で読み込みを失敗させるため、パケットは行ごとに区切る。
     """
-    import numpy as np
+    try:
+        import numpy as np
+    except ImportError:
+        np = None  # numpy が無ければ標準ライブラリで同じ結果を出す (少し遅い)
 
     width, height = image.size
-    # BGRA の 4 バイトを 1 つの uint32 として扱い、同色の連続 (run) を検出する
-    bgra = np.frombuffer(image.tobytes("raw", "BGRA"), dtype=np.uint8).reshape(height, width, 4)
-    px = bgra.view("<u4").reshape(height, width)
+    raw = image.tobytes("raw", "BGRA")
+    if np is not None:
+        # BGRA の 4 バイトを 1 つの uint32 として扱い、同色の連続 (run) を検出する
+        bgra = np.frombuffer(raw, dtype=np.uint8).reshape(height, width, 4)
+        px = bgra.view("<u4").reshape(height, width)
     out = bytearray(
         [
             0, 0, 10,  # ID length / ColorMap type / ImageType: RLE truecolor
@@ -206,13 +212,18 @@ def write_tga_rle(image: Image.Image, path: Path) -> None:
         ]
     )
     for y in range(height):
-        row = px[y]
-        row_bytes = bgra[y].tobytes()
         # 値が変わる位置で run に分割
-        starts = np.flatnonzero(np.concatenate(([True], row[1:] != row[:-1])))
-        lengths = np.diff(np.append(starts, width))
+        if np is not None:
+            row = px[y]
+            row_bytes = bgra[y].tobytes()
+            starts = np.flatnonzero(np.concatenate(([True], row[1:] != row[:-1])))
+            lengths = np.diff(np.append(starts, width))
+            runs = zip(starts.tolist(), lengths.tolist())
+        else:
+            row_bytes = raw[y * width * 4:(y + 1) * width * 4]
+            runs = _row_runs(row_bytes, width)
         raw_start = -1  # 書き出し待ちの「長さ 1 の run」の開始位置
-        for s, n in zip(starts.tolist(), lengths.tolist()):
+        for s, n in runs:
             if n == 1:
                 if raw_start < 0:
                     raw_start = s
@@ -229,6 +240,19 @@ def write_tga_rle(image: Image.Image, path: Path) -> None:
         if raw_start >= 0:
             _emit_raw(out, row_bytes, raw_start, width)
     path.write_bytes(bytes(out))
+
+
+def _row_runs(row_bytes: bytes, width: int) -> list[tuple[int, int]]:
+    """1 行の中で同じ色が続く区間を (開始位置, 画素数) の一覧で返す (numpy を使わない版)。"""
+    if row_bytes == row_bytes[:4] * width:
+        return [(0, width)]  # 行全体が同じ色 (大半の行は透明)
+    runs = []
+    pos = 0
+    for _, group in groupby(memoryview(row_bytes).cast("I")):
+        n = sum(1 for _ in group)
+        runs.append((pos, n))
+        pos += n
+    return runs
 
 
 def _emit_raw(out: bytearray, row_bytes: bytes, start: int, end: int) -> None:

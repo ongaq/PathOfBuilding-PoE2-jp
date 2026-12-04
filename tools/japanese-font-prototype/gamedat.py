@@ -25,6 +25,8 @@ STRING_COLUMNS = {
     "passiveskills": {"Id": 0, "Name": 50},
     "grantedeffectlabels": {"Id": 0, "Label": 8},
     "activeskillweaponrequirement": {"Name": 0},
+    # Id(8) HASH16(2) Type(Key16) Level(4) Stat1-4(4xKey16) Domain(4) の後ろ。Name は接辞名 (「蛮人の」など)
+    "mods": {"Id": 0, "Name": 98},
 }
 INT_COLUMNS = {
     "words": {"Wordlist": 0},

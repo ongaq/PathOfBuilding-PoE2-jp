@@ -3,7 +3,7 @@
 1. bun_extract_file（zao/ooz をビルドしたもの）でゲームのバンドルから必要なファイルを取り出す
 2. 次のファイルを生成する
    - src/Data/Lang/ja_stats_game.lua : 効果文の英日パターン（stat_descriptions.csd 由来）
-   - src/Data/TradeItemNamesJa.lua   : ユニーク名・ベースタイプの英日対応（Words / BaseItemTypes 由来）
+   - src/Data/TradeItemNamesJa.lua   : ユニーク名・ベースタイプ・接辞名の英日対応（Words / BaseItemTypes / Mods 由来）
    - src/Data/Lang/ja_game.lua       : フレーバーテキスト（ID 別）とスキル名
 
 使い方:
@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import re
 import subprocess
+from collections import Counter
 from pathlib import Path
 
 import import_game_stat_descriptions as statdesc
@@ -45,7 +46,7 @@ CSD_FILES = [
 CSD_REGEX = r"^data/statdescriptions/specific_skill_stat_descriptions/.*\.csd$"
 DAT_TABLES = [
     "words", "baseitemtypes", "flavourtext", "activeskills", "passiveskills",
-    "gemeffects", "gemtags", "supportgemfamily", "grantedeffectlabels", "clientstrings",
+    "gemeffects", "gemtags", "supportgemfamily", "grantedeffectlabels", "clientstrings", "mods",
 ]
 # 英語版しか無い表 (日本語の文字列は参照先の表から引く)
 DAT_TABLES_EN_ONLY = ["activeskillweaponrequirement"]
@@ -105,7 +106,42 @@ def read_existing_names() -> tuple[dict, dict]:
     return read(text[:i]), read(text[i:j])
 
 
-def gen_names(cache: Path) -> tuple[int, int, int]:
+def pob_affixes() -> dict[str, str]:
+    """PoB のモッドデータ (src/Data/Mod*.lua) が持つ、モッド ID → 接辞名 (英語)。"""
+    pat = re.compile(r'^\s*\["([^"]+)"\] = \{ (?:type = "\w+", )?affix = "([^"]+)"', re.M)
+    out: dict[str, str] = {}
+    for f in sorted((ROOT / "src" / "Data").glob("Mod*.lua")):
+        for mod_id, affix in pat.findall(f.read_text(encoding="utf-8")):
+            out.setdefault(mod_id, affix)
+    return out
+
+
+def gen_affixes(cache: Path) -> tuple[dict[str, str], dict[str, str]]:
+    """接辞名 (「蛮人の」など) の英日対応。PoB が持つモッドの分だけ出す。
+
+    同じ英語名でも、モッドによって日本語名が違うものがある ("Flaming" は「燃え立つ」と「炎の」)。
+    英語名 → 日本語名は多数派を入れ、多数派と違うモッドだけをモッド ID → 日本語名で別に持つ。
+    """
+    en, ja = load_pair(cache, "mods")
+    by_id: dict[str, tuple[str, str]] = {}
+    for i in range(en.row_count):
+        e, j = en.string(i, "Name").strip(), ja.string(i, "Name").strip()
+        # 作りかけのモッドは名前に "FIX ME" が入っている
+        if e and j and e != j and "FIX ME" not in e and "FIX ME" not in j:
+            by_id[en.string(i, "Id")] = (e, j)
+    used: dict[str, tuple[str, str]] = {}
+    votes: dict[str, Counter] = {}
+    for mod_id, affix in pob_affixes().items():
+        hit = by_id.get(mod_id)
+        if hit and hit[0] == affix:
+            used[mod_id] = hit
+            votes.setdefault(affix, Counter())[hit[1]] += 1
+    affix_ja = {e: min(c.items(), key=lambda kv: (-kv[1], kv[0]))[0] for e, c in votes.items()}
+    by_mod = {mod_id: j for mod_id, (e, j) in used.items() if affix_ja[e] != j}
+    return affix_ja, by_mod
+
+
+def gen_names(cache: Path) -> tuple[int, int, int, int, int]:
     old_name, old_type = read_existing_names()
     names: dict[str, str] = {}
     en, ja = load_pair(cache, "words")
@@ -115,7 +151,7 @@ def gen_names(cache: Path) -> tuple[int, int, int]:
         e, j = en.string(i, "Text"), ja.string(i, "Text2")
         if e and j and e != j:
             names.setdefault(e, j)
-    # レア名の単語。日本語のアイテム文を取り込むとき、名前を英語に戻すのに使う
+    # レア名の単語。レア名の日本語表示と、日本語のアイテム文を取り込むときに名前を英語へ戻すのに使う
     rare: dict[int, dict[str, str]] = {RARE_PREFIX_WORDLIST: {}, RARE_SUFFIX_WORDLIST: {}}
     for i in range(en.row_count):
         words = rare.get(en.int(i, "Wordlist"))
@@ -130,6 +166,7 @@ def gen_names(cache: Path) -> tuple[int, int, int]:
         e, j = en.string(i, "Name"), ja.string(i, "Name")
         if e and j and e != j:
             types.setdefault(e, j)
+    affix_ja, affix_by_mod = gen_affixes(cache)
     legacy = 0
     for k, v in old_name.items():
         if k not in names:
@@ -145,9 +182,11 @@ def gen_names(cache: Path) -> tuple[int, int, int]:
         "--",
         "-- Data: TradeItemNamesJa",
         "-- フォーク専用: アイテム名(name = ユニーク名)・ベースタイプ(type)の英語→日本語対応表。",
-        "-- rarePrefix / rareSuffix はレア名の前の語・後ろの語 (日本語のアイテム文の取り込みで英語に戻すのに使う)。",
+        "-- rarePrefix / rareSuffix はレア名の前の語・後ろの語 (レア名の日本語表示と、日本語のアイテム文の取り込みで英語に戻すのに使う)。",
+        "-- affix は接辞名 (PoB のモッドデータが持つ分)。同じ英語名に日本語名が複数あるときは多数派を入れ、",
+        "-- 多数派と違うモッドだけを affixByMod (モッド ID → 日本語名) に入れてある。",
         "-- アイテム名の日本語表示と、日本語版トレードサイトの検索URL生成に使う。",
-        "-- tools/japanese-font-prototype/import_game_data.py が PoE2 クライアント (Words / BaseItemTypes) から生成。",
+        "-- tools/japanese-font-prototype/import_game_data.py が PoE2 クライアント (Words / BaseItemTypes / Mods) から生成。",
         "-- 今のクライアントに無い旧ユニークは、以前の表の訳を引き継いでいる。手で編集しないこと。",
         "--",
         "return {",
@@ -159,9 +198,12 @@ def gen_names(cache: Path) -> tuple[int, int, int]:
     for key, wordlist in (("rarePrefix", RARE_PREFIX_WORDLIST), ("rareSuffix", RARE_SUFFIX_WORDLIST)):
         lines += ["\t},", f"\t{key} = {{"]
         lines += [f"\t\t[{lua_str(k)}] = {lua_str(rare[wordlist][k])}," for k in sorted(rare[wordlist])]
+    for key, table in (("affix", affix_ja), ("affixByMod", affix_by_mod)):
+        lines += ["\t},", f"\t{key} = {{"]
+        lines += [f"\t\t[{lua_str(k)}] = {lua_str(table[k])}," for k in sorted(table)]
     lines += ["\t},", "}"]
     NAMES_OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return len(names), len(types), legacy
+    return len(names), len(types), legacy, len(affix_ja), len(affix_by_mod)
 
 
 def gen_game(cache: Path) -> tuple[int, int, int, int, int]:
@@ -285,8 +327,8 @@ def main() -> None:
         extract(args.game_dir, args.extractor, args.cache)
     s = statdesc.generate(csd_paths(args.cache), extra=skill_level_patterns(args.cache))
     print(f"効果文: {s['pairs']} パターン + 組み立て {s['extra']} (対応できず {s['skipped']} 行) -> {statdesc.OUT}")
-    n, t, legacy = gen_names(args.cache)
-    print(f"アイテム名: ユニーク {n} / ベース {t} (旧データから引き継ぎ {legacy}) -> {NAMES_OUT}")
+    n, t, legacy, a, am = gen_names(args.cache)
+    print(f"アイテム名: ユニーク {n} / ベース {t} (旧データから引き継ぎ {legacy}) / 接辞名 {a} (モッド別 {am}) -> {NAMES_OUT}")
     f, k, p, s2, gf = gen_game(args.cache)
     print(f"フレーバーテキスト {f} / スキル名 {k} / パッシブ名 {p} / ジェムの文字列 {s2} / ジェムのフレーバーテキスト {gf} -> {GAME_OUT}")
 

@@ -956,7 +956,8 @@ holding Shift will put it in the second.]])
 			elseif tooltip:CheckForUpdate(modList) then
 				if value.modId or #modList == 1 then
 					local mod = self.displayItem.affixes[value.modId or modList[1]]
-					tooltip:AddLine(16, "^7Affix: "..mod.affix)
+					-- フォーク: 接辞名はモッドごとの訳で出す (同じ英語名でも日本語名が違うモッドがある)
+					tooltip:AddLine(16, "^7Affix: "..(TAffix and TAffix(mod) or mod.affix))
 					for _, line in ipairs(mod) do
 						tooltip:AddLine(14, "^7"..line)
 					end
@@ -1091,9 +1092,9 @@ holding Shift will put it in the second.]])
 				end
 				tooltip:AddSeparator(10)
 				if #modList > 1 then
-					tooltip:AddLine(16, "^7Affix: Tier "..(#modList - isValueInArray(modList, modId) + 1).." ("..mod.affix..")")
+					tooltip:AddLine(16, "^7Affix: Tier "..(#modList - isValueInArray(modList, modId) + 1).." ("..(TAffix and TAffix(mod) or mod.affix)..")")
 				else
-					tooltip:AddLine(16, "^7Affix: "..mod.affix)
+					tooltip:AddLine(16, "^7Affix: "..(TAffix and TAffix(mod) or mod.affix))
 				end
 				for _, line in ipairs(mod) do
 					tooltip:AddLine(14, line)
@@ -3738,7 +3739,8 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
 	end
 	-- Item name
 	if item.title then
-		tooltip:AddLine(fontSizeTitle, rarityCode..item.title, "FONTIN SC")
+		-- フォーク: レア名は名前だけで描くので、ここで訳す (ユニーク名は描画時の訳で引ける)
+		tooltip:AddLine(fontSizeTitle, rarityCode..((TRareName and item.rarity == "RARE") and TRareName(item.title) or item.title), "FONTIN SC")
 		tooltip:AddLine(fontSizeTitle, rarityCode..item.baseName:gsub(" %(.+%)",""), "FONTIN SC")
 	else
 		tooltip:AddLine(fontSizeTitle, rarityCode..item.namePrefix..item.baseName:gsub(" %(.+%)","")..item.nameSuffix, "FONTIN SC")

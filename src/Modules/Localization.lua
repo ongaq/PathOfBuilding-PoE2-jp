@@ -343,10 +343,146 @@ local function lookupPassiveNameRule(text)
 	return nil
 end
 
+-- フォーク: 接辞名 (「蛮人の」など。ゲームの Mods 由来、アイテム名対応表の affix / affixByMod)。
+-- 接辞名は "Heavy" や "Divine" のような一般の語が多いので、ふつうの訳の表には入れず、接辞名が来ると
+-- 分かっている場所 (mod の選択肢、接辞のツールチップ、マジックアイテムの名前) だけで引く。
+-- 同じ英語名でもモッドによって日本語名が違うものがあるので ("Flaming" は「燃え立つ」と「炎の」)、
+-- モッドが分かるときはモッドで、分からないときは「名前 + 効果文」や候補プールで絞り、最後に多数派で引く
+local affixIndexes = { }
+local function getAffixIndex()
+	local lang = localization.currentLang
+	local index = affixIndexes[lang]
+	if index ~= nil then
+		return index or nil
+	end
+	local names = localization.itemNames[lang]
+	if not (names and type(names.affix) == "table") then
+		affixIndexes[lang] = false
+		return nil
+	end
+	if not (data and data.itemMods and data.itemBases) then
+		return nil -- モッドデータの読み込み前。次に呼ばれたときに作る
+	end
+	local byModId = type(names.affixByMod) == "table" and names.affixByMod or { }
+	index = {
+		names = names.affix,
+		byMod = { },   -- モッドの表 → 日本語名
+		byLabel = { }, -- 英語名 .. "\n" .. 効果文を "/" でつないだもの → 日本語名
+		byPool = { },  -- 候補プール (data.itemMods の各区分) → 英語名 → 日本語名
+		kinds = { },   -- 英語名 → { Prefix = true, Suffix = true }
+	}
+	for _, pool in pairs(data.itemMods) do
+		if type(pool) == "table" then
+			local poolVotes = { }
+			for modId, mod in pairs(pool) do
+				local affix = type(mod) == "table" and mod.affix
+				local ja = type(affix) == "string" and (byModId[modId] or names.affix[affix])
+				if ja then
+					index.byMod[mod] = ja
+					-- 名前も効果文も同じで日本語名だけ違うモッドが少しある。そのときは多数派にする
+					local labelKey = affix .. "\n" .. table.concat(mod, "/")
+					local seen = index.byLabel[labelKey]
+					index.byLabel[labelKey] = (seen and seen ~= ja) and names.affix[affix] or ja
+					if mod.type then
+						index.kinds[affix] = index.kinds[affix] or { }
+						index.kinds[affix][mod.type] = true
+					end
+					poolVotes[affix] = poolVotes[affix] or { }
+					poolVotes[affix][ja] = (poolVotes[affix][ja] or 0) + 1
+				end
+			end
+			local poolNames = { }
+			for affix, votes in pairs(poolVotes) do
+				-- プールの中でも割れるときは、全体の多数派がその中にあればそれを、無ければ一番多いものを使う
+				local best, bestCount
+				for ja, count in pairs(votes) do
+					if ja == names.affix[affix] then
+						best = ja
+						break
+					elseif not best or count > bestCount or (count == bestCount and ja < best) then
+						best, bestCount = ja, count
+					end
+				end
+				poolNames[affix] = best
+			end
+			index.byPool[pool] = poolNames
+		end
+	end
+	affixIndexes[lang] = index
+	return index
+end
+
+-- mod の選択肢 ("接辞名   ^8[効果文/効果文]") の接辞名。stats は角括弧の中身
+local function lookupAffixLabel(name, stats)
+	local index = getAffixIndex()
+	if not index then
+		return nil
+	end
+	return (stats and index.byLabel[name .. "\n" .. stats]) or index.names[name]
+end
+
+-- マジックアイテムの名前 ("Bubbling Ultimate Life Flask of the Abundant") を訳す。
+-- 英語は「接頭辞 ベース名 接尾辞」、日本語は「接頭辞 接尾辞 ベース名」の順 (ゲームの MagicNamePrefixSuffix)。
+-- ベース名の前がそのまま接頭辞の名前、後ろがそのまま接尾辞の名前のときだけ訳す
+local function lookupMagicName(tbl, text)
+	if #text > 90 or not text:find(" ", 1, true) or text:find("[^%a '%-]") then
+		return nil
+	end
+	local index = getAffixIndex()
+	local names = localization.itemNames[localization.currentLang]
+	if not (index and names) then
+		return nil
+	end
+	local words = { }
+	for word in text:gmatch("%S+") do
+		words[#words + 1] = word
+	end
+	-- ベース名は長く取れるものから試す (接辞が 1 つは付くので、全部の語がベース名になることはない)
+	for len = #words - 1, 1, -1 do
+		for first = 1, #words - len + 1 do
+			local baseName = table.concat(words, " ", first, first + len - 1)
+			local base = names.type[baseName] and data.itemBases[baseName]
+			if base then
+				local pool = (base.subType and data.itemMods[base.type .. base.subType]) or data.itemMods[base.type] or data.itemMods.Item
+				local poolNames = index.byPool[pool] or { }
+				local function affixJa(from, to, kind)
+					if from > to then
+						return ""
+					end
+					local affix = table.concat(words, " ", from, to)
+					local ja = index.kinds[affix] and index.kinds[affix][kind] and (poolNames[affix] or index.names[affix])
+					return ja and (ja .. " ") or nil
+				end
+				local prefixJa = affixJa(1, first - 1, "Prefix")
+				local suffixJa = affixJa(first + len, #words, "Suffix")
+				if prefixJa and suffixJa then
+					return prefixJa .. suffixJa .. (tbl[baseName] or names.type[baseName])
+				end
+			end
+		end
+	end
+	return nil
+end
+
+-- フォーク: レアアイテムの名前 ("Grim Shell")。ゲームと同じく「前の語 + 後ろの語」を空白なしでつなぐ (「容赦ない殻」)。
+-- どちらも "Storm" や "Song" のような一般の語なので、ふつうの訳の表には入れず、レア名が来ると分かっている
+-- 場所 (装備のベース名の前に付く名前、ツールチップの題名) だけで引く。
+-- ゲームの単語表に無い名前 (自分で付けた名前など) は nil を返す
+local function lookupRareName(text)
+	local names = localization.itemNames[localization.currentLang]
+	if not (names and type(names.rarePrefix) == "table" and type(names.rareSuffix) == "table") then
+		return nil
+	end
+	local first, second = text:match("^(%S+) (%S+)$")
+	local prefixJa = first and names.rarePrefix[first]
+	local suffixJa = prefixJa and names.rareSuffix[second]
+	return suffixJa and (prefixJa .. suffixJa) or nil
+end
+
 -- アイテム名の翻訳 (ja.lua の完全一致で訳せなかった場合の補完)
 -- 1. ユニーク名・ベースタイプ単体: アイテム名対応表で引く
 -- 2. "名前, ベースタイプ" (アイテム一覧・装備スロットの表記): ベースタイプが既知の場合のみ対象とし、
---    名前はユニーク名なら訳し、レア名など訳せないものは英語のまま残す
+--    名前はユニーク名とレア名 (ゲームの単語表にあるもの) なら訳し、訳せないものは英語のまま残す
 local lookup -- 下で定義する (アイテム名の前に付く見出しを訳すのに使う)
 local function lookupItemName(tbl, text)
 	local names = localization.itemNames[localization.currentLang]
@@ -374,6 +510,10 @@ local function lookupItemName(tbl, text)
 		-- "スキル名, スキル名, …" のような名前の列挙 (計算タブのオーラ・呪いの一覧など) も同じ形で届くので、
 		-- 前半がベースタイプ (ジェム名) や列挙のときも訳す
 		local titleJa = tbl[title] or names.name[title] or names.type[title]
+		-- レア名は、後ろが装備のベース名のときだけ引く (ジェム名の列挙などを巻き込まないため)
+		if not titleJa and data and data.itemBases and data.itemBases[baseName] then
+			titleJa = lookupRareName(title)
+		end
 		if not titleJa and title:find(", ", 1, true) then
 			titleJa = lookupItemName(tbl, title)
 		end
@@ -424,9 +564,10 @@ local function lookupSkillName(text)
 	return game and game.skills and game.skills[text]
 end
 
--- 完全一致 → アイテム名 → パッシブ名 → ジェムの文字列 → スキル名 → タグの列挙の順に引く
+-- 完全一致 → アイテム名 → パッシブ名 → ジェムの文字列 → スキル名 → タグの列挙 → マジックアイテムの名前の順に引く
 local function lookupCore(tbl, text)
 	return tbl[text] or lookupItemName(tbl, text) or lookupPassiveName(text) or lookupGameString(text) or lookupSkillName(text) or lookupTagList(tbl, text)
+		or lookupMagicName(tbl, text)
 end
 
 -- 翻訳ルックアップの本体
@@ -481,6 +622,18 @@ function lookup(text)
 		hit = (prefix or "") .. hit .. (suffix or "")
 		memo[text] = hit
 		return hit
+	end
+
+	-- フォーク: mod の選択肢は "接辞名   ^8[効果文/効果文]" の形で描かれる (後ろに丸括弧の注記が付くこともある)。
+	-- 接辞名は専用の表で訳し、角括弧から後ろはふつうに訳す。接辞でない名前 (エッセンスなど) は下の規則に任せる
+	local affixName, affixRest = body:match("^([^%^%[]+)   (%^8%[.+)$")
+	if affixName then
+		local nameJa = lookupAffixLabel(affixName, affixRest:match("^%^8%[(.*)%]"))
+		if nameJa then
+			local result = (prefix or "") .. nameJa .. "   " .. lookup(affixRest) .. (suffix or "")
+			memo[text] = result
+			return result
+		end
 	end
 
 	-- スタットパターン照合: 骨格が同じ候補だけを照合する
@@ -664,8 +817,16 @@ function lookup(text)
 	end
 	-- フォーク: mod の選択肢は "接辞名   ^8[効果文/効果文]" の形で描かれるので、角括弧の中を訳す。
 	-- 複数の効果文は "/" で区切られている。区切った全部が訳せるときだけ訳す (一部だけ訳して混ざるのを避ける)
-	local inner = body:match("^%[(.+)%]$")
+	-- 冒涜・エッセンス・感情の選択肢は、角括弧の後ろに " (Suffix) (Desecrated)" のような丸括弧の注記が付く。
+	-- 注記が付いていても角括弧の中を訳し、注記の語も訳す
+	local inner, tail = body:match("^%[(.+)%]([ %(%)%a%-]*)$")
+	if inner and tail ~= "" and tail:gsub("%s*%b()", "") ~= "" then
+		inner = nil
+	end
 	if inner then
+		local tailJa = tail:gsub("%(([^%(%)]+)%)", function(word)
+			return "(" .. lookup(word) .. ")"
+		end)
 		local innerJa = lookup(inner)
 		if innerJa == inner and inner:find("/", 1, true) then
 			local parts = {}
@@ -681,8 +842,8 @@ function lookup(text)
 				innerJa = table.concat(parts, "/")
 			end
 		end
-		if innerJa ~= inner then
-			local result = (prefix or "") .. "[" .. innerJa .. "]" .. (suffix or "")
+		if innerJa ~= inner or tailJa ~= tail then
+			local result = (prefix or "") .. "[" .. innerJa .. "]" .. tailJa .. (suffix or "")
 			memo[text] = result
 			return result
 		end
@@ -710,6 +871,25 @@ function T(key, context)
 		end
 	end
 	return lookup(key)
+end
+
+-- フォーク: モッドの接辞名 (mod.affix) の訳。mod は data.itemMods のモッドの表。
+-- 訳が無いとき・日本語表示でないときは、英語の名前をそのまま返す
+function TAffix(mod)
+	if type(mod) ~= "table" then
+		return mod
+	end
+	local index = getAffixIndex()
+	return index and (index.byMod[mod] or index.names[mod.affix]) or mod.affix
+end
+
+-- フォーク: レアアイテムの名前 (item.title) の訳。ツールチップの題名のように、名前だけを描く場所で使う。
+-- 訳が無いとき (ゲームの単語表に無い名前)・日本語表示でないときは、渡された名前をそのまま返す
+function TRareName(title)
+	if type(title) ~= "string" then
+		return title
+	end
+	return lookupRareName(title) or title
 end
 
 -- フォーク: 検索用。検索語 searchStr に日本語 (非 ASCII) が含まれるときだけ、text の訳文を

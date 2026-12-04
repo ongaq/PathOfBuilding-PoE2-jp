@@ -679,7 +679,8 @@ end
 -- PoB のモッドデータから、効果文と値の範囲が一致するアフィックスを探す
 local affixIndexCache = setmetatable({ }, { __mode = "k" })
 
-local function findAffix(affixes, kind, enLines)
+-- jaName は見出しに書かれた日本語の接辞名 (「活発な」など)。効果文だけで決まらないときに使う
+local function findAffix(affixes, kind, enLines, jaName)
 	if not affixes or #enLines == 0 then
 		return nil
 	end
@@ -707,15 +708,81 @@ local function findAffix(affixes, kind, enLines)
 	end
 	local list = index[kind .. "\n" .. t_concat(lines, "\n")]
 	if not list then
+		-- 効果文や範囲がモッドデータと合わないときは、名前だけでは決めない。日本語名が同じ別のモッドを
+		-- 選んでしまうと、ParseRaw はそのモッドの効果文に置き換えてしまう
 		return nil
 	end
-	-- 同じ効果文・同じ範囲でモッド名が違うものがあれば、決められない
+	-- 同じ効果文・同じ範囲でモッド名が違うものがあれば、日本語の名前で選ぶ (英語名が 1 つに決まるときだけ)
 	for _, mod in ipairs(list) do
 		if mod.affix ~= list[1].affix then
-			return nil
+			local pick
+			for _, candidate in ipairs(list) do
+				if jaName and TAffix and TAffix(candidate) == jaName then
+					if pick and pick.affix ~= candidate.affix then
+						return nil
+					end
+					pick = pick or candidate
+				end
+			end
+			return pick
 		end
 	end
 	return list[1]
+end
+
+-- マジックアイテムの名前 ("活発な 熊の 兵士の胴鎧") を英語 ("Vigorous Soldier Cuirass of the Bear") にする。
+-- 日本語は「接頭辞 接尾辞 ベース名」、英語は「接頭辞 ベース名 接尾辞」の順 (ゲームの MagicNamePrefixSuffix)。
+-- 接辞名を英語に戻せないときは、ベース名だけを返す (接辞が { } の見出しで分かれば、PoB が名前を付け直す)
+local function magicNameToEnglish(ja, baseEn, affixes)
+	local src = localization.itemNames.ja or { }
+	local baseJa = src.type and src.type[baseEn]
+	if not (TAffix and affixes and baseJa) then
+		return baseEn
+	end
+	local b, e = ja:find(baseJa, 1, true)
+	if not b or e ~= #ja then
+		return baseEn
+	end
+	local tokens = { }
+	for token in ja:sub(1, b - 1):gmatch("%S+") do
+		t_insert(tokens, token)
+	end
+	if #tokens == 0 or #tokens > 2 then
+		return baseEn
+	end
+	-- 語ごとに、日本語名が同じモッドの英語名を種類別に集める
+	local found = { }
+	for i, token in ipairs(tokens) do
+		found[i] = { Prefix = { }, Suffix = { } }
+	end
+	for _, mod in pairs(affixes) do
+		if (mod.type == "Prefix" or mod.type == "Suffix") and mod.affix and mod.affix ~= "" then
+			local modJa = TAffix(mod)
+			for i, token in ipairs(tokens) do
+				if modJa == token then
+					found[i][mod.type][mod.affix] = true
+				end
+			end
+		end
+	end
+	local function only(set)
+		local name = next(set)
+		return name and next(set, name) == nil and name or nil
+	end
+	local prefix, suffix
+	if #tokens == 2 then
+		prefix, suffix = only(found[1].Prefix), only(found[2].Suffix)
+		if not (prefix and suffix) then
+			return baseEn
+		end
+	else
+		prefix, suffix = only(found[1].Prefix), only(found[1].Suffix)
+		-- 接頭辞にも接尾辞にも同じ日本語名があるときは決められない
+		if (prefix and next(found[1].Suffix)) or (suffix and next(found[1].Prefix)) or not (prefix or suffix) then
+			return baseEn
+		end
+	end
+	return (prefix and (prefix .. " ") or "") .. baseEn .. (suffix and (" " .. suffix) or "")
 end
 
 -- { } の見出し行を英語にする。enLines は、この見出しに続く効果文 (英語に直したもの)
@@ -727,8 +794,10 @@ local function headerToEnglish(line, affixes, enLines)
 	-- " — タグ, タグ" は外す (タグの日本語と英語の対応はデータに無い。タグはモッドデータから付ける)
 	local head = inner:match("^(.-)%s+" .. EM_DASH) or inner
 	local hasName = false
-	head = head:gsub("%s*「.-」", function()
+	local jaName
+	head = head:gsub("%s*「(.-)」", function(name)
 		hasName = true
+		jaName = name ~= "" and name or nil
 		return " \"\1\""
 	end, 1)
 	for _, word in ipairs(HEADER_WORDS) do
@@ -737,7 +806,7 @@ local function headerToEnglish(line, affixes, enLines)
 	local tags = ""
 	if hasName then
 		local kind = head:find("Prefix Modifier", 1, true) and "Prefix" or head:find("Suffix Modifier", 1, true) and "Suffix"
-		local mod = kind and findAffix(affixes, kind, enLines)
+		local mod = kind and findAffix(affixes, kind, enLines, jaName)
 		head = head:gsub("\1", function()
 			return mod and mod.affix or UNKNOWN_AFFIX
 		end)
@@ -785,6 +854,10 @@ local function convert(raw)
 	if nameLines[baseIndex] then
 		baseEn = baseToEnglish(nameLines[baseIndex], req)
 	end
+	local base = baseEn and data and data.itemBases and data.itemBases[baseEn]
+	local affixes = base and data.itemMods and ((base.subType and data.itemMods[base.type .. base.subType])
+		or data.itemMods[base.type]
+		or data.itemMods.Item)
 	for i, line in ipairs(nameLines) do
 		if hasTitle and i == 1 then
 			if rarity == "Unique" then
@@ -794,14 +867,14 @@ local function convert(raw)
 				line = rareNameToEnglish(line) or "New Item"
 			end
 		elseif i == baseIndex then
-			line = baseEn or line
+			if baseEn and rarity == "Magic" then
+				line = magicNameToEnglish(line, baseEn, affixes)
+			else
+				line = baseEn or line
+			end
 		end
 		t_insert(out, line)
 	end
-	local base = baseEn and data and data.itemBases and data.itemBases[baseEn]
-	local affixes = base and data.itemMods and ((base.subType and data.itemMods[base.type .. base.subType])
-		or data.itemMods[base.type]
-		or data.itemMods.Item)
 
 	-- 本体。{ } の見出しは、続く効果文を英語にしてからモッド名を決めるので、あとで埋める
 	local game = loadGameRev()

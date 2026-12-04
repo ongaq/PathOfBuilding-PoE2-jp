@@ -5,7 +5,7 @@
 | 生成物 | 内容 | 元データ |
 |---|---|---|
 | `src/Data/Lang/ja_stats_game.lua` | 効果文の英日パターン | `stat_descriptions.csd`・ジェム/スキル/パッシブ用の `.csd`・スキル個別の `specific_skill_stat_descriptions/*.csd` |
-| `src/Data/TradeItemNamesJa.lua` | ユニーク名・ベースタイプ・レア名の単語（日本語のアイテム文を取り込むときに英語へ戻すのに使う） | `Words`（Wordlist 6、レア名は 1・2）/ `BaseItemTypes` |
+| `src/Data/TradeItemNamesJa.lua` | ユニーク名・ベースタイプ・レア名の単語（レア名の日本語表示と、日本語のアイテム文を取り込むときに英語へ戻すのに使う）・接辞名（PoB のモッドデータ `src/Data/Mod*.lua` が持つ分） | `Words`（Wordlist 6、レア名は 1・2）/ `BaseItemTypes` / `Mods` |
 | `src/Data/Lang/ja_game.lua` | フレーバーテキスト（ID 別）・スキル名・パッシブ名・ジェムの説明文/タグ/分類/効果の段落名/武器の条件 | `FlavourText` / `ActiveSkills` / `PassiveSkills` / `GemEffects` / `GemTags` / `SupportGemFamily` / `GrantedEffectLabels` / `ActiveSkillWeaponRequirement`→`ClientStrings` |
 
 `ja.lua`（手作業の UI 訳など）と `ja_ui.lua`（PoB 独自の文言の手訳）はこの手順では変わらない。
@@ -32,6 +32,7 @@ python tools/japanese-font-prototype/import_game_data.py
 - インストール先が違うときは `--game-dir "D:/.../Path of Exile 2"` を付ける。
 - 取り出したファイルは `tools/japanese-font-prototype/gamedata/`（git 管理外）に置かれる。`--no-extract` で再利用できる。
 - 今のクライアントに無い旧ユニークの名前は、既存の `TradeItemNamesJa.lua` の訳を引き継ぐ。
+- 接辞名は、同じ英語名でもモッドによって日本語名が違うものがある（`Flaming` は「燃え立つ」と「炎の」）。`affix` に英語名ごとの多数派を、`affixByMod` に多数派と違うモッドだけをモッド ID で入れる。接辞名は `Heavy` のような一般の語が多いので、ふつうの訳の表には入れず、`Localization.lua` が mod の選択肢・接辞のツールチップ・マジックアイテムの名前でだけ引く。
 
 ## 3. フォントの再生成
 
@@ -41,6 +42,9 @@ python tools/japanese-font-prototype/import_game_data.py
 cd tools/japanese-font-prototype
 python gen_japanese_font.py --name "Liberation Sans" --all-fonts
 ```
+
+- Pillow が必要（`pip install pillow`）。numpy は任意で、あれば書き出しが速くなる（無くても同じファイルができる）。
+- 出力先は `tools/japanese-font-prototype/output/`（git 管理外）。できた `.tgf` と `.tga` を `runtime/SimpleGraphic/Fonts/` に上書きする。
 
 ## 効果文パターンの作り方（import_game_stat_descriptions.py）
 
