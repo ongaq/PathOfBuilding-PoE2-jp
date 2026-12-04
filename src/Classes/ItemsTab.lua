@@ -2535,8 +2535,21 @@ function ItemsTabClass:UpdateCustomControls()
 					end
 					self.controls["displayItemCustomModifierRemove"..i].shown = true
 					local label = itemLib.formatModLine(modLine)
+					-- フォーク: 先に訳してから幅に収める ("..." を付けたあとの文字列は訳を引けない)
+					if T then
+						label = T(label)
+					end
 					if DrawStringCursorIndex(16, "VAR", label, 330, 10) < #label then
-						label = label:sub(1, DrawStringCursorIndex(16, "VAR", label, 310, 10)) .. "..."
+						label = label:sub(1, DrawStringCursorIndex(16, "VAR", label, 310, 10))
+						-- フォーク: 日本語の文字の途中で切れたら、その文字ごと落とす
+						local tail = label:match("[\192-\255][\128-\191]*$")
+						if tail then
+							local lead = tail:byte(1)
+							if #tail < (lead >= 240 and 4 or lead >= 224 and 3 or 2) then
+								label = label:sub(1, -#tail - 1)
+							end
+						end
+						label = label .. "..."
 					end
 					self.controls["displayItemCustomModifier"..i].label = label
 					self.controls["displayItemCustomModifierLabel"..i].label = " ^7Custom:"
@@ -2888,7 +2901,11 @@ function ItemsTabClass:EditDisplayItemText(alsoAddItem)
 		controls.rarity.selIndex = 3
 	end
 	controls.edit.font = "FIXED"
-	controls.edit.pasteFilter = sanitiseText
+	-- フォーク: 日本語版クライアントでコピーしたアイテム文は、貼り付けた時点で英語のアイテム文に直す
+	-- (この欄の中身は英語のアイテム文として扱われる。日本語のままだと "?" に置き換わってしまう)
+	controls.edit.pasteFilter = function(text)
+		return sanitiseText(TItemText and TItemText(text) or text)
+	end
 	controls.save = new("ButtonControl"):ButtonControl(nil, { -45, 470, 80, 20 }, self.displayItem and "Save" or "Create", function()
 		local id = self.displayItem and self.displayItem.id
 		self:CreateDisplayItemFromRaw(buildRaw(), not self.displayItem)

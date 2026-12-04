@@ -300,6 +300,8 @@ local RADIUS_GRANT_RULES = {
 local RADIUS_SHORT_RULES = {
 	["Notable: "] = "ノータブル: ",
 	["Small: "] = "スモール: ",
+	-- アイテムのツールチップが、ルーンの絆モッドの行に付ける見出し ("Bonded: +40 to maximum Life")
+	["Bonded: "] = "絆: ",
 }
 -- フォーク: 数値の入らない "#" を訳すときに置く仮の数値 (n 番目の "#" → 99999nn) と、それを戻すパターン
 local PLACEHOLDER_NUM = "99999%02d"
@@ -508,6 +510,25 @@ function lookup(text)
 			end
 		end
 	end
+	-- フォーク: アイテムのクラフト欄の接辞プルダウンは、複数行のモッドを "/" でつないで並べる
+	-- ("#% increased Armour/+# to maximum Life")。効果文らしいもの (数値か "#" を含む) に限り、
+	-- 区切りごとに訳す。訳せない区切りが 1 つでもあれば、全体を英語のままにする
+	if body:find("/", 1, true) and body:find("[#%d]") then
+		local parts = { }
+		for part in (body .. "/"):gmatch("(.-)/") do
+			local partJa = part ~= "" and lookup(part) or part
+			if partJa == part then
+				parts = nil
+				break
+			end
+			parts[#parts + 1] = partJa
+		end
+		if parts and #parts > 1 then
+			local result = (prefix or "") .. table.concat(parts, "/") .. (suffix or "")
+			memo[text] = result
+			return result
+		end
+	end
 	-- フォーク: トレードの検索オプションは、効果文を数値の入らない "#" のまま並べる ("#% increased Physical Damage")。
 	-- パターンは "#" の位置に数値があることを前提にしているので、仮の数値に置き換えて訳し、訳文で "#" に戻す
 	if body:find("#", 1, true) then
@@ -704,6 +725,41 @@ function TSearch(text, searchStr)
 		return nil
 	end
 	return (stripRawMark(translated):gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", ""):lower())
+end
+
+-- フォーク: 日本語版クライアントでコピーしたアイテム文 (Ctrl+C / Ctrl+Alt+C) を、Item:ParseRaw が読める
+-- 英語のアイテム文に直して返す。日本語のアイテム文でなければ、渡された文字列をそのまま返す。
+-- Item の生成は起動時のユニーク全件やビルドの読み込みでも通るので、非 ASCII と「レアリティ」が
+-- 無ければ何もせずに返し、変換の本体 (Modules/LocalizationItemText) は初めて必要になったときに読み込む
+local itemTextConverter
+local itemTextLast = { }
+function TItemText(raw)
+	if type(raw) ~= "string" or not raw:find("[\128-\255]") or not raw:find("レアリティ", 1, true) then
+		return raw
+	end
+	if itemTextLast.raw == raw then
+		return itemTextLast.result
+	end
+	if itemTextConverter == nil then
+		local ok, converter = pcall(LoadModule, "Modules/LocalizationItemText", localization)
+		itemTextConverter = ok and type(converter) == "function" and converter or false
+		if not itemTextConverter then
+			ConPrintf("Localization: アイテム文の変換を読み込めませんでした: %s", tostring(converter))
+		end
+	end
+	local result = raw
+	if itemTextConverter then
+		-- 変換の失敗でアイテムの作成そのものを止めない (元の文字列のまま ParseRaw に渡す)
+		local ok, converted = pcall(itemTextConverter, raw)
+		if ok and type(converted) == "string" then
+			result = converted
+		elseif not ok then
+			ConPrintf("Localization: アイテム文の変換に失敗しました: %s", tostring(converted))
+		end
+	end
+	-- 入力欄に日本語のアイテム文が残っている間は毎フレーム呼ばれるので、直前の結果を覚えておく
+	itemTextLast.raw, itemTextLast.result = raw, result
+	return result
 end
 
 -- DrawString 系グローバル関数をフック

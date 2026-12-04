@@ -92,6 +92,10 @@ local ItemClass = newClass("Item")
 
 function ItemClass:Item(raw, rarity, highQuality)
 	if raw then
+		-- フォーク: 日本語版クライアントでコピーしたアイテム文は、英語のアイテム文に直してから読む
+		if TItemText then
+			raw = TItemText(raw)
+		end
 		self:ParseRaw(sanitiseText(raw), rarity, highQuality)
 	end
 	return self

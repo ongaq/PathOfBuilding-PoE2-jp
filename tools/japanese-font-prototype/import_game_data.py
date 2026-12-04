@@ -51,6 +51,9 @@ DAT_TABLES = [
 DAT_TABLES_EN_ONLY = ["activeskillweaponrequirement"]
 
 UNIQUE_WORDLIST = 6  # Words.Wordlist のうちユニーク名の区分
+# レアアイテムの名前は「前の語 + 後ろの語」の組み合わせ (日本語版は空白なしでつなぐ)
+RARE_PREFIX_WORDLIST = 1
+RARE_SUFFIX_WORDLIST = 2
 
 
 def extract(game_dir: Path, extractor: Path, cache: Path) -> None:
@@ -87,6 +90,10 @@ def read_existing_names() -> tuple[dict, dict]:
         return {}, {}
     text = NAMES_OUT.read_text(encoding="utf-8")
     i = text.find("type = {")
+    # type の後ろにはレア名の単語表が続く (名前・ベースタイプではないので引き継がない)
+    j = text.find("rarePrefix = {")
+    if j < 0:
+        j = len(text)
     pat = r'\["((?:[^"\\]|\\.)*)"\] = "((?:[^"\\]|\\.)*)"'
 
     def unescape(s: str) -> str:
@@ -95,7 +102,7 @@ def read_existing_names() -> tuple[dict, dict]:
     def read(part: str) -> dict:
         return {unescape(k): unescape(v) for k, v in re.findall(pat, part)}
 
-    return read(text[:i]), read(text[i:])
+    return read(text[:i]), read(text[i:j])
 
 
 def gen_names(cache: Path) -> tuple[int, int, int]:
@@ -108,6 +115,15 @@ def gen_names(cache: Path) -> tuple[int, int, int]:
         e, j = en.string(i, "Text"), ja.string(i, "Text2")
         if e and j and e != j:
             names.setdefault(e, j)
+    # レア名の単語。日本語のアイテム文を取り込むとき、名前を英語に戻すのに使う
+    rare: dict[int, dict[str, str]] = {RARE_PREFIX_WORDLIST: {}, RARE_SUFFIX_WORDLIST: {}}
+    for i in range(en.row_count):
+        words = rare.get(en.int(i, "Wordlist"))
+        if words is None:
+            continue
+        e, j = en.string(i, "Text").strip(), ja.string(i, "Text2").strip()
+        if e and j and e != j:
+            words.setdefault(e, j)
     types: dict[str, str] = {}
     en, ja = load_pair(cache, "baseitemtypes")
     for i in range(en.row_count):
@@ -129,6 +145,7 @@ def gen_names(cache: Path) -> tuple[int, int, int]:
         "--",
         "-- Data: TradeItemNamesJa",
         "-- フォーク専用: アイテム名(name = ユニーク名)・ベースタイプ(type)の英語→日本語対応表。",
+        "-- rarePrefix / rareSuffix はレア名の前の語・後ろの語 (日本語のアイテム文の取り込みで英語に戻すのに使う)。",
         "-- アイテム名の日本語表示と、日本語版トレードサイトの検索URL生成に使う。",
         "-- tools/japanese-font-prototype/import_game_data.py が PoE2 クライアント (Words / BaseItemTypes) から生成。",
         "-- 今のクライアントに無い旧ユニークは、以前の表の訳を引き継いでいる。手で編集しないこと。",
@@ -139,6 +156,9 @@ def gen_names(cache: Path) -> tuple[int, int, int]:
     lines += [f"\t\t[{lua_str(k)}] = {lua_str(names[k])}," for k in sorted(names)]
     lines += ["\t},", "\ttype = {"]
     lines += [f"\t\t[{lua_str(k)}] = {lua_str(types[k])}," for k in sorted(types)]
+    for key, wordlist in (("rarePrefix", RARE_PREFIX_WORDLIST), ("rareSuffix", RARE_SUFFIX_WORDLIST)):
+        lines += ["\t},", f"\t{key} = {{"]
+        lines += [f"\t\t[{lua_str(k)}] = {lua_str(rare[wordlist][k])}," for k in sorted(rare[wordlist])]
     lines += ["\t},", "}"]
     NAMES_OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return len(names), len(types), legacy
