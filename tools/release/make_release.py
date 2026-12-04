@@ -41,6 +41,8 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_BRANCH = "release"
 PLATFORM = "win32"
 PACKAGE_NAME = "PathOfBuilding-PoE2-JP"
+# 更新の適用に使う実行ファイルと、それが読み込む DLL。配布物と manifest.xml に必ず入れる
+UPDATER_FILES = ("Update.exe", "msvcr100.dll")
 # gh は既定でフォーク元を対象にするので、リリースを作るリポジトリを明示する
 REPO = "ongaq/PathOfBuilding-PoE2-jp"
 
@@ -104,6 +106,13 @@ def build_zip(export_dir: Path, manifest_path: Path, branch: str, out_zip: Path)
     tree = Et.parse(manifest_path)
     root = tree.getroot()
     paths = part_paths(root)
+    # runtime のファイル (exe・dll・フォント) の更新は Update.exe が適用する。配布物に無いと、利用者の PoB は
+    # 「更新を適用」で Update.exe を起動できずに止まる。Update.exe 自身は runtime 以外の part で届ける
+    # (runtime のファイルの適用には Update.exe が要るので、runtime に入れると届かない)
+    parts = {f.get("name"): f.get("part") for f in root.findall("File")}
+    for name in UPDATER_FILES:
+        if parts.get(name) in (None, "runtime"):
+            raise SystemExit(f"manifest.xml に {name} が無いか、part が runtime になっている (manifest.cfg の [updater] を確認)")
     count = 0
     with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as zf:
         for f in root.findall("File"):

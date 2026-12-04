@@ -16,6 +16,12 @@ description: 日本語化フォークの配布版 (ポータブル版 zip) を�
 - リポジトリの `manifest.xml` の `<Version>` には branch / platform が無い。この状態で動かすと開発者モード
   (自動更新停止) になる。branch / platform は配布版 zip の `manifest.xml` にだけ付ける。
 - 配布版はポータブル版なので、ビルドや設定は exe と同じフォルダに保存され、公式版と混ざらない。初回起動は日本語。
+- 更新の適用は 2 段階ある。Lua などのファイルは PoB 自身が置き換える。`part="runtime"` のファイル
+  (exe・dll・フォント) は PoB が掴んでいるので、PoB が `Update.exe` を起動して終了し、`Update.exe` が置き換えて
+  PoB を起動し直す。`Update.exe` と、それが読み込む `msvcr100.dll` は `manifest.cfg` の `[updater]` で配布物と
+  manifest.xml に入れている (公式はインストーラーが置くので manifest に載せていない)。runtime 以外の part にして
+  あるのは、1 段目で届けるため。0.23.1-jp.7 まではこの 2 つが配布物に無く、フォントを差し替えた jp.7 で
+  「Update.exe が見つかりません」になった。
 
 ## 手順
 
@@ -86,6 +92,10 @@ description: 日本語化フォークの配布版 (ポータブル版 zip) を�
    - `https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/release/manifest.xml` がこの版の番号を返すまで待つ。
    - zip を展開し直して起動し、「更新があります」が出ないこと、「情報」の変更履歴の先頭にこの版の項目が日本語で
      出ることを確かめる。手順 5 で起動したフォルダは changelog.txt が上書きされているので使わない。
+   - **前の版からの更新の適用も確かめる。** `dist` にある前の版の zip を別のフォルダに展開して起動し、
+     「更新があります」が出たら「更新を適用」→「更新する」を押す。エラーが出ずに PoB が起動し直り、
+     バージョンがこの版になって「更新を確認」に戻ることを見る。新しい zip の起動だけでは、既存の利用者が通る
+     経路を確かめたことにならない。runtime のファイル (exe・dll・フォント) を変えた版では必ず行う。
    - 確認後は PoB を終了し、展開したフォルダを消す。
 
 ## upstream を取り込んでから配布するとき
