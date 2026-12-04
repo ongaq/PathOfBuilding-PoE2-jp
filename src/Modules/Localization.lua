@@ -131,6 +131,18 @@ function localization:LoadLanguage(lang)
 	local ok, tbl = pcall(LoadModule, "Data/Lang/" .. lang)
 	if ok and type(tbl) == "table" then
 		self.tables[lang] = tbl
+		-- カタリスト品質の見出し ("Quality (Attack Modifiers): +20%")。種類の英日はゲームの AlternateQualityTypes。
+		-- PoB のツールチップは物理だけ "Quality (Physical): " と書くので、"Modifiers" を除いた形も足す
+		if self.itemNames[lang] and type(self.itemNames[lang].qualityType) == "table" then
+			for en, ja in pairs(self.itemNames[lang].qualityType) do
+				for _, key in ipairs({ en, en:match("^(.+) Modifiers$") }) do
+					local label = "Quality (" .. key .. "):"
+					if tbl[label] == nil then
+						tbl[label] = ja .. ":"
+					end
+				end
+			end
+		end
 	else
 		ConPrintf("Localization: 翻訳テーブル '%s' を読み込めませんでした: %s",
 			lang, tostring(tbl))

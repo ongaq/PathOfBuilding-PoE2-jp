@@ -62,6 +62,11 @@ local PROPERTY = {
 	["器用さ"] = "Dex",
 	["知性"] = "Int",
 }
+-- 品質の種類 ("品質 (アタックモッド): +20%") の英語は "Quality (Attack Modifiers): +20%" で、
+-- Item:ParseRaw は括弧の中の語でカタリストの種類を決める。種類の英日は TradeItemNamesJa の qualityType。
+-- 種類が分からないときの英語。ParseRaw は品質の値だけを読み、種類は未設定になる (どのモッドも強化しない)。
+-- 品質の行を効果文として残すと、クラフト欄に文字化けした行が増えるので、こちらにする
+local QUALITY_TYPE_UNKNOWN = "Unknown Modifiers"
 -- 装備条件の値に出てくる語 ("レベル 65, 116 (augmented) 筋力")
 local REQUIREMENT_WORDS = {
 	{ "レベル", "Level" },
@@ -380,6 +385,13 @@ end
 
 local names -- { unique = ja→{en, ...}, base = ja→{en, ...}, baseList = { ja, ... } 長い順, rarePrefix, rareSuffix }
 
+-- 品質の見出しは種類によって空白の有無が違う ("品質 (アタックモッド)" / "品質(防御力モッド)") ので、
+-- 空白を除き、全角の括弧を半角にしてから比べる
+local function normaliseQualityKey(s)
+	s = replacePlain(replacePlain(s, PAREN_OPEN, "("), PAREN_CLOSE, ")")
+	return (s:gsub(" ", ""))
+end
+
 local function loadNames()
 	if names then
 		return names
@@ -395,7 +407,12 @@ local function loadNames()
 		rarePrefix = reverseTable(src.rarePrefix),
 		rareSuffix = reverseTable(src.rareSuffix),
 		baseList = { },
+		-- 品質の見出し (空白と括弧を揃えたもの) → 英語の括弧の中 ("品質(アタックモッド)" → "Attack Modifiers")
+		qualityType = { },
 	}
+	for en, ja in pairs(src.qualityType or { }) do
+		names.qualityType[normaliseQualityKey(ja)] = en
+	end
 	-- ベースタイプは PoB が知っているものだけ。日本語名が同じベースが何組かあるので (「不気味な手袋」は
 	-- Grim Gloves と Ominous Gloves)、候補をすべて持っておき、装備条件で見分ける
 	for en, ja in pairs(src.type or { }) do
@@ -657,6 +674,20 @@ function modLineToEnglish(line)
 end
 
 -- "見出し: 値" の行を英語にする。見出しを知らなければ nil
+-- 品質の種類付きの行 ("品質 (アタックモッド): +20%") を英語にする。そうでなければ nil
+local function qualityTypeToEnglish(line)
+	for _, colon in ipairs({ ":", COLON_WIDE }) do
+		local b = line:find(colon, 1, true)
+		if b then
+			local key, value = normaliseQualityKey(line:sub(1, b - 1)), line:sub(b + #colon):match("^%s*(.*)$")
+			if key:match("^品質%(.+%)$") then
+				return "Quality (" .. (loadNames().qualityType[key] or QUALITY_TYPE_UNKNOWN) .. "): " .. value
+			end
+		end
+	end
+	return nil
+end
+
 local function propertyToEnglish(line)
 	local key, value = line:match("^([^:]-):%s*(.*)$")
 	if not (key and PROPERTY[key]) then
@@ -664,7 +695,7 @@ local function propertyToEnglish(line)
 	end
 	local en = key and PROPERTY[key]
 	if not en then
-		return nil
+		return qualityTypeToEnglish(line)
 	end
 	if en == "Requires" then
 		for _, word in ipairs(REQUIREMENT_WORDS) do
@@ -786,7 +817,44 @@ local function magicNameToEnglish(ja, baseEn, affixes)
 end
 
 -- { } の見出し行を英語にする。enLines は、この見出しに続く効果文 (英語に直したもの)
-local function headerToEnglish(line, affixes, enLines)
+-- 暗黙モッドの見出しのタグ。効果文がベースの暗黙モッドと一致すれば、ベースのデータが持つタグを返す。
+-- 英語のアイテム文では見出しにタグが付き、カタリスト品質がタグで効くので、ここで付けておく
+local function implicitTags(base, enLines)
+	if not (base and type(base.implicit) == "string" and type(base.implicitModTypes) == "table" and #enLines > 0) then
+		return nil
+	end
+	local function norm(s)
+		-- "+9(7-13)%" → "+(7-13)%" (ベースのデータは範囲だけを持つ) にしてから、数字を # にそろえる
+		s = s:gsub("%-?[%d%.]+(%(%-?[%d%.]+%-%-?[%d%.]+%))", "%1")
+		return (s:gsub("%d+%.?%d*", "#"):lower())
+	end
+	local baseLines = { }
+	for baseLine in (base.implicit .. "\n"):gmatch("([^\n]*)\n") do
+		t_insert(baseLines, norm(baseLine))
+	end
+	local tags, seen = { }, { }
+	for _, en in ipairs(enLines) do
+		local found
+		for i, baseLine in ipairs(baseLines) do
+			if baseLine == norm(en) then
+				found = i
+				break
+			end
+		end
+		if not found then
+			return nil
+		end
+		for _, tag in ipairs(base.implicitModTypes[found] or { }) do
+			if not seen[tag] then
+				seen[tag] = true
+				t_insert(tags, tag)
+			end
+		end
+	end
+	return #tags > 0 and tags or nil
+end
+
+local function headerToEnglish(line, affixes, enLines, base)
 	local inner = line:match("^{%s*(.-)%s*}$")
 	if not inner then
 		return line
@@ -812,6 +880,11 @@ local function headerToEnglish(line, affixes, enLines)
 		end)
 		if mod and mod.modTags and #mod.modTags > 0 then
 			tags = " " .. EM_DASH .. " " .. t_concat(mod.modTags, ", ")
+		end
+	elseif head == "Implicit Modifier" then
+		local implicit = implicitTags(base, enLines)
+		if implicit then
+			tags = " " .. EM_DASH .. " " .. t_concat(implicit, ", ")
 		end
 	end
 	return "{ " .. head .. tags .. " }"
@@ -881,7 +954,7 @@ local function convert(raw)
 	local pendingHeader -- { index = out の位置, line = 元の行, lines = 続く効果文 (英語) }
 	local function flushHeader()
 		if pendingHeader then
-			out[pendingHeader.index] = headerToEnglish(pendingHeader.line, affixes, pendingHeader.lines)
+			out[pendingHeader.index] = headerToEnglish(pendingHeader.line, affixes, pendingHeader.lines, base)
 			pendingHeader = nil
 		end
 	end

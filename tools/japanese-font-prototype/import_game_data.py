@@ -47,6 +47,7 @@ CSD_REGEX = r"^data/statdescriptions/specific_skill_stat_descriptions/.*\.csd$"
 DAT_TABLES = [
     "words", "baseitemtypes", "flavourtext", "activeskills", "passiveskills",
     "gemeffects", "gemtags", "supportgemfamily", "grantedeffectlabels", "clientstrings", "mods",
+    "alternatequalitytypes",
 ]
 # 英語版しか無い表 (日本語の文字列は参照先の表から引く)
 DAT_TABLES_EN_ONLY = ["activeskillweaponrequirement"]
@@ -141,6 +142,25 @@ def gen_affixes(cache: Path) -> tuple[dict[str, str], dict[str, str]]:
     return affix_ja, by_mod
 
 
+def gen_quality_types(cache: Path) -> dict[str, str]:
+    """カタリスト品質の種類。"Quality (Attack Modifiers)" の括弧の中 → 日本語の見出し全体 ("品質 (アタックモッド)")。
+
+    日本語の見出しは種類によって空白の有無が違う ("品質(防御力モッド)") ので、ゲームの文言のまま持つ。
+    宝飾品用とジュエル用で同じ文言が 2 組あるが、英日の組は同じ。
+    """
+    en, ja = load_pair(cache, "alternatequalitytypes")
+    out: dict[str, str] = {}
+    for i in range(en.row_count):
+        m = re.fullmatch(r"Quality \((.+)\)", en.string(i, "Description").strip())
+        j = ja.string(i, "Description").strip()
+        if not (m and j.startswith("品質")):
+            continue
+        if out.get(m.group(1), j) != j:
+            raise ValueError(f"alternatequalitytypes: {m.group(1)} has two Japanese texts ({out[m.group(1)]} / {j})")
+        out[m.group(1)] = j
+    return out
+
+
 def gen_names(cache: Path) -> tuple[int, int, int, int, int]:
     old_name, old_type = read_existing_names()
     names: dict[str, str] = {}
@@ -167,6 +187,7 @@ def gen_names(cache: Path) -> tuple[int, int, int, int, int]:
         if e and j and e != j:
             types.setdefault(e, j)
     affix_ja, affix_by_mod = gen_affixes(cache)
+    quality_types = gen_quality_types(cache)
     legacy = 0
     for k, v in old_name.items():
         if k not in names:
@@ -185,8 +206,9 @@ def gen_names(cache: Path) -> tuple[int, int, int, int, int]:
         "-- rarePrefix / rareSuffix はレア名の前の語・後ろの語 (レア名の日本語表示と、日本語のアイテム文の取り込みで英語に戻すのに使う)。",
         "-- affix は接辞名 (PoB のモッドデータが持つ分)。同じ英語名に日本語名が複数あるときは多数派を入れ、",
         "-- 多数派と違うモッドだけを affixByMod (モッド ID → 日本語名) に入れてある。",
+        "-- qualityType はカタリスト品質の種類 (\"Quality (Attack Modifiers)\" の括弧の中 → 日本語の見出し全体)。",
         "-- アイテム名の日本語表示と、日本語版トレードサイトの検索URL生成に使う。",
-        "-- tools/japanese-font-prototype/import_game_data.py が PoE2 クライアント (Words / BaseItemTypes / Mods) から生成。",
+        "-- tools/japanese-font-prototype/import_game_data.py が PoE2 クライアント (Words / BaseItemTypes / Mods / AlternateQualityTypes) から生成。",
         "-- 今のクライアントに無い旧ユニークは、以前の表の訳を引き継いでいる。手で編集しないこと。",
         "--",
         "return {",
@@ -198,7 +220,7 @@ def gen_names(cache: Path) -> tuple[int, int, int, int, int]:
     for key, wordlist in (("rarePrefix", RARE_PREFIX_WORDLIST), ("rareSuffix", RARE_SUFFIX_WORDLIST)):
         lines += ["\t},", f"\t{key} = {{"]
         lines += [f"\t\t[{lua_str(k)}] = {lua_str(rare[wordlist][k])}," for k in sorted(rare[wordlist])]
-    for key, table in (("affix", affix_ja), ("affixByMod", affix_by_mod)):
+    for key, table in (("affix", affix_ja), ("affixByMod", affix_by_mod), ("qualityType", quality_types)):
         lines += ["\t},", f"\t{key} = {{"]
         lines += [f"\t\t[{lua_str(k)}] = {lua_str(table[k])}," for k in sorted(table)]
     lines += ["\t},", "}"]

@@ -5,6 +5,7 @@
 -- rarePrefix / rareSuffix はレア名の前の語・後ろの語 (レア名の日本語表示と、日本語のアイテム文の取り込みで英語に戻すのに使う)。
 -- affix は接辞名 (PoB のモッドデータが持つ分)。同じ英語名に日本語名が複数あるときは多数派を入れ、
 -- 多数派と違うモッドだけを affixByMod (モッド ID → 日本語名) に入れてある。
+-- qualityType はカタリスト品質の種類 ("Quality (Attack Modifiers)" の括弧の中 → 日本語の見出し全体)。
 -- アイテム名の日本語表示と、日本語版トレードサイトの検索URL生成に使う。
 -- tools/japanese-font-prototype/import_game_data.py が PoE2 クライアント (Words / BaseItemTypes / Mods) から生成。
 -- 今のクライアントに無い旧ユニークは、以前の表の訳を引き継いでいる。手で編集しないこと。
@@ -8445,5 +8446,20 @@ return {
 		["SpellDamageGainedAsCold1"] = "悪意ある",
 		["SpellDamageGainedAsColdTwoHand1"] = "悪意ある",
 		["StunDuration2"] = "放心の",
+	},
+	qualityType = {
+		["Attack Modifiers"] = "品質 (アタックモッド)",
+		["Attribute Modifiers"] = "品質 (能力値モッド)",
+		["Caster Modifiers"] = "品質 (キャスターモッド)",
+		["Chaos Modifiers"] = "品質(混沌モッド)",
+		["Cold Modifiers"] = "品質 (冷気モッド)",
+		["Defence Modifiers"] = "品質(防御力モッド)",
+		["Fire Modifiers"] = "品質 (火モッド)",
+		["Life Modifiers"] = "品質 (ライフモッド)",
+		["Lightning Modifiers"] = "品質 (雷モッド)",
+		["Mana Modifiers"] = "品質 (マナモッド)",
+		["Minion Modifiers"] = "品質 (ミニオンモッド)",
+		["Physical Modifiers"] = "品質 (物理モッド)",
+		["Speed Modifiers"] = "品質 (スピードモッド)",
 	},
 }
