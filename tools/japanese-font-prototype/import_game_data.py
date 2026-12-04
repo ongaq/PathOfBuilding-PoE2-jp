@@ -47,6 +47,7 @@ CSD_REGEX = r"^data/statdescriptions/specific_skill_stat_descriptions/.*\.csd$"
 DAT_TABLES = [
     "words", "baseitemtypes", "flavourtext", "activeskills", "passiveskills",
     "gemeffects", "gemtags", "supportgemfamily", "grantedeffectlabels", "clientstrings", "mods",
+    "alternatequalitytypes",
 ]
 # 英語版しか無い表 (日本語の文字列は参照先の表から引く)
 DAT_TABLES_EN_ONLY = ["activeskillweaponrequirement"]
