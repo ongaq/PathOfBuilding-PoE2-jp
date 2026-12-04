@@ -195,6 +195,22 @@ function ItemDBClass:DoesItemMatchFilters(item)
 					break
 				end
 			end
+			-- フォーク: 日本語で検索されたときは、表示中の訳文でも照合する
+			-- (訳は描画時に当てているので、line.line は英語のまま。英語の検索語では訳を引かない)
+			if not found and T and searchStr:find("[\128-\255]") then
+				for _, modLines in ipairs({ item.enchantModLines, item.runeModLines, item.implicitModLines, item.explicitModLines }) do
+					for _, line in pairs(modLines) do
+						local err, match = PCall(string.matchOrPattern, T(line.line):lower(), searchStr)
+						if not err and match then
+							found = true
+							break
+						end
+					end
+					if found then
+						break
+					end
+				end
+			end
 			if not found then
 				searchStr = searchStr:gsub(" ","")
 				for i, mod in ipairs(item.baseModList) do

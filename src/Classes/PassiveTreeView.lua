@@ -861,6 +861,8 @@ function PassiveTreeViewClass:Draw(build, viewPort, inputEvents)
 
 		local function prepSearch(search)
 			search = search:lower()
+			-- フォーク: 日本語入力の空白は全角 (U+3000) になりがちなので、検索語の区切りとして半角にそろえる
+			search = search:gsub("\227\128\128", " ")
 			--gsub("([%[%]%%])", "%%%1")
 			local searchWords = {}
 			for matchstring, v in search:gmatch('"([^"]*)"') do
@@ -1546,6 +1548,26 @@ function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
 		return need
 	end
 
+	-- フォーク: 日本語で検索されたときは、表示中の訳文でも照合する
+	-- (訳は描画時に当てているので、node.dn や node.sd は英語のまま。英語の検索語では訳を引かない)
+	-- 残りの検索語が全部見つかったら true を返す
+	local searchJa = T and self.searchStr:find("[\128-\255]") ~= nil
+	local function searchTranslated(text)
+		if not searchJa then
+			return false
+		end
+		local translated = T(text)
+		if translated == text then
+			return false
+		end
+		local jaErr, need = PCall(search, translated:lower(), needMatches)
+		if jaErr then
+			return false
+		end
+		needMatches = need
+		return #needMatches == 0
+	end
+
 	-- Check recipes
 	if needMatches[1] == "oil:" then
 		if node.recipe then
@@ -1566,6 +1588,9 @@ function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
 	if #needMatches == 0 then
 		return true
 	end
+	if searchTranslated(node.dn) then
+		return true
+	end
 
 	-- Check node description
 	if not node.sd then
@@ -1576,6 +1601,9 @@ function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
 			err, needMatches = PCall(search, line:lower(), needMatches)
 			if err then return false end
 			if #needMatches == 0 then
+				return true
+			end
+			if searchTranslated(line) then
 				return true
 			end
 			if #needMatches > 0 and node.mods[index].list then
@@ -1597,12 +1625,18 @@ function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
 	if #needMatches == 0 then
 		return true
 	end
+	if searchTranslated(node.type) then
+		return true
+	end
 
 	-- Check unlock ascendancy
 	if node.unlockConstraint and node.unlockConstraint.ascendancy then
 		err, needMatches = PCall(search, node.unlockConstraint.ascendancy:lower(), needMatches)
 		if err then return false end
 		if #needMatches == 0 then
+			return true
+		end
+		if searchTranslated(node.unlockConstraint.ascendancy) then
 			return true
 		end
 	end

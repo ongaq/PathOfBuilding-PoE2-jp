@@ -811,6 +811,8 @@ function CompareTabClass:InitControls()
 			self.primaryBuild.treeTab.viewer.searchStr = buf
 		end
 	end, nil, nil, true)
+	-- フォーク: 日本語で検索できるよう、日本語の貼り付けを許可する
+	self.controls.overlayTreeSearch.allowUnicodePaste = true
 	self.controls.overlayTreeSearch.shown = function()
 		return self.compareViewMode == "TREE" and self:GetActiveCompare() ~= nil and self.treeOverlayMode
 	end
@@ -912,6 +914,7 @@ function CompareTabClass:InitControls()
 			self.primaryBuild.treeTab.viewer.searchStr = buf
 		end
 	end, nil, nil, true)
+	self.controls.leftTreeSearch.allowUnicodePaste = true -- フォーク: 日本語の貼り付けを許可する
 	self.controls.leftTreeSearch.shown = treeSideBySideShown
 
 	-- Right side (compare build) spec/version controls (header, both modes)
@@ -962,6 +965,7 @@ function CompareTabClass:InitControls()
 			entry.treeTab.viewer.searchStr = buf
 		end
 	end, nil, nil, true)
+	self.controls.rightTreeSearch.allowUnicodePaste = true -- フォーク: 日本語の貼り付けを許可する
 	self.controls.rightTreeSearch.shown = treeSideBySideShown
 
 	-- Config view: "Copy Config from Compare Build" button
