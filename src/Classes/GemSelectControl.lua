@@ -25,7 +25,10 @@ local GemSelectClass = newClass("GemSelectControl", "EditControl")
 ---@param changeFunc fun(...)
 ---@param forceTooltip boolean
 function GemSelectClass:GemSelectControl(anchor, rect, skillsTab, index, changeFunc, forceTooltip)
-	self:EditControl(anchor, rect, nil, nil, "^ %a':-")
+	-- フォーク: 日本語のジェム名で検索できるよう、非 ASCII (UTF-8 の日本語) も入力・貼り付けできるようにする
+	-- (BuildList は検索語を PCall なしの Lua パターンに使うので、記号は増やさない)
+	self:EditControl(anchor, rect, nil, nil, "^ %a':\128-\255-")
+	self.allowUnicodePaste = true
 	self.controls.scrollBar = new("ScrollBarControl"):ScrollBarControl({ "TOPRIGHT", self, "TOPRIGHT" }, { -1, 0, 18, 0 }, (self.height - 4) * 4)
 	self.controls.scrollBar.y = function()
 		local width, height = self:GetSize()
@@ -157,10 +160,15 @@ function GemSelectClass:BuildList(buf)
 			"^ " .. lowerSearch, -- Starts with
 			lowerSearch, -- Contains
 		}
+		-- フォーク: 日本語の検索語は、一覧に表示される訳したジェム名とも照合する
+		local function matchJa(gemData, pattern)
+			local nameJa = TSearch and TSearch(gemData.name, lowerSearch)
+			return nameJa and (" " .. nameJa):match(pattern)
+		end
 		for i, pattern in ipairs(patternList) do
 			local matchList = { }
 			for gemId, gemData in pairs(self.gems) do
-				if self:FilterSupport(gemId, gemData) and not added[gemId] and ((" "..gemData.name:lower()):match(pattern)) then
+				if self:FilterSupport(gemId, gemData) and not added[gemId] and ((" "..gemData.name:lower()):match(pattern) or matchJa(gemData, pattern)) then
 					addThisGem = true
 					if #tagsList > 0 then
 						for _, tag in ipairs(tagsList) do

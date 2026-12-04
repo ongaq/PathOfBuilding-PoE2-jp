@@ -112,7 +112,8 @@ end
 local NO_MATCH_TEXT = "No matching modifiers found"
 local function updateDisplayList(controls, displayList, modList)
 	wipeTable(displayList)
-	local searchStr = controls.search.buf:lower():gsub("^[%s]+", ""):gsub("[%s]+$", "")
+	-- フォーク: 日本語入力の空白は全角 (U+3000) になりがちなので、検索語の区切りとして半角にそろえる
+	local searchStr = controls.search.buf:lower():gsub("\227\128\128", " "):gsub("^[%s]+", ""):gsub("[%s]+$", "")
 
 	if #searchStr == 0 then
 		for _, mod in ipairs(modList) do
@@ -125,6 +126,11 @@ local function updateDisplayList(controls, displayList, modList)
 		end
 		for _, mod in ipairs(modList) do
 			local rank = fuzzyScore(mod.text, searchStr, words)
+			-- フォーク: 日本語の検索語は、表示中の訳した効果文とも照合する (追加されるのは英語の原文のまま)
+			if not rank and TSearch then
+				local textJa = TSearch(mod.text, searchStr)
+				rank = textJa and fuzzyScore(textJa, searchStr, words)
+			end
 			if rank then
 				local entry = copyTable(mod)
 				entry.rank = rank
@@ -263,6 +269,7 @@ function M.OpenAddModPopup(configTab, blockData)
 	controls.search = new("EditControl"):EditControl({ "TOPLEFT", nil, "TOPLEFT" }, { 70, 482, 640, 18 }, "", nil, "%c", 100, function()
 		updateDisplayList(controls, displayList, supportedList)
 	end, nil, nil, true)
+	controls.search.allowUnicodePaste = true -- フォーク: 日本語の貼り付けを許可する
 	controls.search.controls.buttonClear.shown = function()
 		return #controls.search.buf > 0
 	end

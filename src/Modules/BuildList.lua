@@ -106,6 +106,7 @@ function listMode:Init(selBuildName, subPath)
 		main.filterBuildList = buf
 		self:FilterBuildList()
 	end, nil, nil, true)
+	self.controls.searchText.allowUnicodePaste = true -- フォーク: 日本語の貼り付けを許可する
 	self.controls.searchText:SetPlaceholder("(e.g. class:invoker myfilename)")
 	self.controls.searchText.width = buildListWidth
 	self.controls.searchText.x = buildListOffset

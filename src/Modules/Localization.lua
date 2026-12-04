@@ -691,6 +691,21 @@ function T(key, context)
 	return lookup(key)
 end
 
+-- フォーク: 検索用。検索語 searchStr に日本語 (非 ASCII) が含まれるときだけ、text の訳文を
+-- 色コード抜き・小文字にして返す。訳が無いとき・英語の検索語のときは nil を返す。
+-- 検索はデータの英語の原文と照合しているので (訳は描画時に当てるだけ)、日本語の検索語は
+-- 表示中の訳文とも照合する。英語の検索語では訳を引かないので、これまでの動きも速さも変わらない
+function TSearch(text, searchStr)
+	if type(text) ~= "string" or type(searchStr) ~= "string" or not searchStr:find("[\128-\255]") then
+		return nil
+	end
+	local translated = lookup(text)
+	if translated == text then
+		return nil
+	end
+	return (stripRawMark(translated):gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", ""):lower())
+end
+
 -- DrawString 系グローバル関数をフック
 -- 静的ラベルは call site 改変なしで自動翻訳される
 function localization:InstallDrawStringHooks()

@@ -21,6 +21,7 @@ function MinionSearchListClass:MinionSearchListControl(anchor, rect, data, list,
 		self:ListFilterChanged(buf, self.controls.searchModeDropDown.selIndex)
 		self:sortSourceList()
 	end, nil, nil, true)	
+	self.controls.searchText.allowUnicodePaste = true -- フォーク: 日本語の貼り付けを許可する
 	
 	self.controls.searchModeDropDown = new("DropDownControl"):DropDownControl({ "LEFT", self.controls.searchText, "RIGHT" }, { 2, 0, 60, 18 }, { "Names", "Skills", "Both" }, function(index, value)
 		self:ListFilterChanged(self.controls.searchText.buf, index)
@@ -56,9 +57,20 @@ function MinionSearchListClass:MinionSearchListControl(anchor, rect, data, list,
 end
 
 function MinionSearchListClass:DoesEntryMatchFilters(searchStr, minionId, filterMode)
+	-- フォーク: 日本語の検索語は、表示中の訳した名前とも照合する
+	local function matchJa(name)
+		local nameJa = TSearch and TSearch(name, searchStr)
+		if nameJa then
+			local err, match = PCall(string.matchOrPattern, nameJa, searchStr)
+			return not err and match
+		end
+	end
 	if filterMode == 1 or filterMode == 3 then
 		local err, match = PCall(string.matchOrPattern, self.data.minions[minionId].name:lower(), searchStr)
 		if not err and match then
+			return true
+		end
+		if matchJa(self.data.minions[minionId].name) then
 			return true
 		end
 	end
@@ -67,6 +79,9 @@ function MinionSearchListClass:DoesEntryMatchFilters(searchStr, minionId, filter
 			if self.data.skills[skillId] then
 				local err, match = PCall(string.matchOrPattern, self.data.skills[skillId].name:lower(), searchStr)
 				if not err and match then
+					return true
+				end
+				if matchJa(self.data.skills[skillId].name) then
 					return true
 				end
 			end

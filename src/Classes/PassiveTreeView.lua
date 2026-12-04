@@ -1527,6 +1527,10 @@ function PassiveTreeViewClass:Focus(x, y, viewPort, build)
 	self.zoomY = -y * scale
 end
 
+-- フォーク: 日本語のツリー検索で使うノード種別の呼び方 (ゲーム内の表記)。
+-- 辞書の "Normal" はアイテムのレア度の「ノーマル」で、"Notable" "Keystone" は単独の訳が無いので、ここで持つ
+local NODE_TYPE_JA = { Normal = "スモール", Notable = "ノータブル", Keystone = "キーストーン", Socket = "ジュエルソケット" }
+
 function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
 	if node.type == "ClassStart" or node.type == "OnlyImage" then
 		return
@@ -1551,16 +1555,17 @@ function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
 	-- フォーク: 日本語で検索されたときは、表示中の訳文でも照合する
 	-- (訳は描画時に当てているので、node.dn や node.sd は英語のまま。英語の検索語では訳を引かない)
 	-- 残りの検索語が全部見つかったら true を返す
-	local searchJa = T and self.searchStr:find("[\128-\255]") ~= nil
-	local function searchTranslated(text)
+	-- translated: 訳文を呼び出し側で決めるとき (ノード種別) に渡す
+	local searchJa = TSearch and self.searchStr:find("[\128-\255]") ~= nil
+	local function searchTranslated(text, translated)
 		if not searchJa then
 			return false
 		end
-		local translated = T(text)
-		if translated == text then
+		translated = translated or TSearch(text, self.searchStr)
+		if not translated then
 			return false
 		end
-		local jaErr, need = PCall(search, translated:lower(), needMatches)
+		local jaErr, need = PCall(search, translated, needMatches)
 		if jaErr then
 			return false
 		end
@@ -1625,7 +1630,7 @@ function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
 	if #needMatches == 0 then
 		return true
 	end
-	if searchTranslated(node.type) then
+	if searchTranslated(node.type, NODE_TYPE_JA[node.type]) then
 		return true
 	end
 

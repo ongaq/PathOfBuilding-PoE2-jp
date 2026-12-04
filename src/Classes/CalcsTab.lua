@@ -36,6 +36,7 @@ function CalcsTabClass:CalcsTab(build)
 	self.sectionList = { }
 
 	self.controls.search = new("EditControl"):EditControl({ "TOPLEFT", self, "TOPLEFT" }, { 4, 5, 260, 20 }, "", "Search", "%c", 100, nil, nil, nil, true)
+	self.controls.search.allowUnicodePaste = true -- フォーク: 日本語の貼り付けを許可する
 	t_insert(self.controls, self.controls.search)
 
 	-- Special section for skill/mode selection
@@ -480,6 +481,11 @@ end
 
 function CalcsTabClass:SearchMatch(txt)
 	local searchStr = self.controls.search.buf:lower()
+	-- フォーク: 日本語の検索語は、表示中の訳したラベルとも照合する (英語の検索語では訳を引かない)
+	local labelJa = TSearch and TSearch(txt, searchStr)
+	if labelJa and labelJa:find(searchStr) then
+		return true
+	end
 	return string.len(searchStr) > 0 and txt:lower():find(searchStr)
 end
 

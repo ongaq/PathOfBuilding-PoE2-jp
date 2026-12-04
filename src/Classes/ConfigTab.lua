@@ -180,6 +180,7 @@ function ConfigTabClass:ConfigTab(build)
 	self.controls.search = new("EditControl"):EditControl({ "TOPLEFT", self.controls.sectionAnchor, "TOPLEFT" }, { 8, 15, 360, 20 }, "", "Search", "%c", 100, function()
 		self:UpdateControls()
 	end, nil, nil, true)
+	self.controls.search.allowUnicodePaste = true -- フォーク: 日本語の貼り付けを許可する
 	self.controls.toggleConfigs = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.search, "RIGHT" }, { 10, 0, 200, 20 }, function()
 		-- dynamic text
 		return self.toggleConfigs and "Hide Ineligible Configurations" or "Show All Configurations"
@@ -198,6 +199,14 @@ function ConfigTabClass:ConfigTab(build)
 			local err, match = PCall(string.matchOrPattern, label, searchStr)
 			if not err and match then
 				return true
+			end
+			-- フォーク: 日本語の検索語は、表示中の訳したラベルとも照合する
+			local labelJa = TSearch and TSearch(varData.label or "", searchStr)
+			if labelJa then
+				err, match = PCall(string.matchOrPattern, labelJa, searchStr)
+				if not err and match then
+					return true
+				end
 			end
 			return false
 		end

@@ -46,6 +46,7 @@ function NotableDBClass:NotableDBControl(anchor, rect, itemsTab, db, dbType)
 	self.controls.search = new("EditControl"):EditControl({ "TOPLEFT", self.controls.sort, "BOTTOMLEFT" }, { 0, 2, 258, 18 }, "", "Search", "%c", 100, function()
 		self.listBuildFlag = true
 	end, nil, nil, true)
+	self.controls.search.allowUnicodePaste = true -- フォーク: 日本語の貼り付けを許可する
 	self.controls.searchMode = new("DropDownControl"):DropDownControl({ "LEFT", self.controls.search, "RIGHT" }, { 2, 0, 100, 18 }, { "Anywhere", "Names", "Modifiers" }, function(index, value)
 		self.listBuildFlag = true
 	end)
@@ -116,9 +117,19 @@ function NotableDBClass:DoesNotableMatchFilters(node)
 	if searchStr:match("%S") then
 		local found = false
 		local mode = self.controls.searchMode.selIndex
+		-- フォーク: 日本語の検索語は、表示中の訳文とも照合する
+		local function matchJa(text)
+			local textJa = TSearch and TSearch(text, searchStr)
+			if textJa then
+				local err, match = PCall(string.matchOrPattern, textJa, searchStr)
+				return not err and match
+			end
+		end
 		if mode == 1 or mode == 2 then
 			local err, match = PCall(string.matchOrPattern, node.dn:lower(), searchStr)
 			if not err and match then
+				found = true
+			elseif matchJa(node.dn) then
 				found = true
 			end
 		end
@@ -126,6 +137,9 @@ function NotableDBClass:DoesNotableMatchFilters(node)
 			for _, line in ipairs(node.sd) do
 				local err, match = PCall(string.matchOrPattern, line:lower(), searchStr)
 				if not err and match then
+					found = true
+					break
+				elseif matchJa(line) then
 					found = true
 					break
 				end

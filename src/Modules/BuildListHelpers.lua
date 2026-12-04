@@ -50,6 +50,20 @@ local function ReadBuild(subPath, fileName, modified)
 	}
 end
 
+-- フォーク: 一覧はクラス名を訳して表示するので、日本語の検索語は訳したクラス名とも照合する
+-- (ビルド名・フォルダ名は利用者が付けた名前なので、そのまま照合される)
+local function MatchClassJa(entry, val)
+	if not TSearch then
+		return false
+	end
+	local classJa = entry.className and TSearch(entry.className, val)
+	if classJa and classJa:find(val, 1, true) then
+		return true
+	end
+	local ascendJa = entry.ascendClassName and TSearch(entry.ascendClassName, val)
+	return ascendJa and ascendJa:find(val, 1, true) ~= nil or false
+end
+
 local function MatchEntry(entry, terms)
 	for _, term in ipairs(terms) do
 		local termLower = term:lower()
@@ -58,7 +72,8 @@ local function MatchEntry(entry, terms)
 			if val ~= "" then
 				local match = (entry.className and entry.className:lower():find(val, 1, true)) or
 				              (entry.ascendClassName and entry.ascendClassName:lower():find(val, 1, true)) or
-				              (entry.folderName and entry.folderName:lower():find(val, 1, true))
+				              (entry.folderName and entry.folderName:lower():find(val, 1, true)) or
+				              MatchClassJa(entry, val)
 				if not match then return false end
 			end
 		else
@@ -66,7 +81,8 @@ local function MatchEntry(entry, terms)
 			              (entry.folderName and entry.folderName:lower():find(termLower, 1, true)) or
 			              (entry.className and entry.className:lower():find(termLower, 1, true)) or
 			              (entry.ascendClassName and entry.ascendClassName:lower():find(termLower, 1, true)) or
-			              (entry.subPath and entry.subPath:lower():find(termLower, 1, true))
+			              (entry.subPath and entry.subPath:lower():find(termLower, 1, true)) or
+			              MatchClassJa(entry, termLower)
 			if not match then return false end
 		end
 	end
@@ -140,7 +156,9 @@ end
 -- Filtering the cached index avoids filesystem work on every keystroke.
 local function FilterList(index, subPath, filterText)
 	local terms = { }
-	for term in (filterText or ""):gmatch("%S+") do
+	-- フォーク: 日本語入力の空白は全角 (U+3000) になりがちなので、検索語の区切りとして半角にそろえる
+	filterText = (filterText or ""):gsub("\227\128\128", " ")
+	for term in filterText:gmatch("%S+") do
 		t_insert(terms, term)
 	end
 

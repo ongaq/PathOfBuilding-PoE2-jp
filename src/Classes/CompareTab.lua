@@ -990,6 +990,7 @@ function CompareTabClass:InitControls()
 
 	-- Config view: search bar
 	self.controls.configSearchEdit = new("EditControl"):EditControl(nil, { 0, 0, 240, 20 }, "", "Search", "%c", 100, nil, nil, nil, true)
+	self.controls.configSearchEdit.allowUnicodePaste = true -- フォーク: 日本語の貼り付けを許可する
 	self.controls.configSearchEdit.shown = function()
 		return self.compareViewMode == "CONFIG" and self:GetActiveCompare() ~= nil
 	end
@@ -1644,6 +1645,7 @@ function CompareTabClass:OpenImportFolderPopup()
 		searchText = buf
 		listHost:FilterBuildList()
 	end, nil, nil, true)
+	controls.searchText.allowUnicodePaste = true -- フォーク: 日本語の貼り付けを許可する
 	controls.searchText:SetPlaceholder("(e.g. class:invoker myfilename)")
 	controls.sort = new("DropDownControl"):DropDownControl({ "TOPLEFT", nil, "TOPLEFT" }, { 475, 25, 210, 20 }, buildListHelpers.buildSortDropList, function(index, value)
 		sortMode = value.sortMode
@@ -2173,6 +2175,11 @@ function CompareTabClass:LayoutConfigView(contentVP, compareEntry)
 	local function searchMatch(varData)
 		if not hasSearch then return true end
 		local err, match = PCall(string.matchOrPattern, (varData.label or ""):lower(), searchStr)
+		-- フォーク: 日本語の検索語は、表示中の訳したラベルとも照合する
+		local labelJa = not (not err and match) and TSearch and TSearch(varData.label or "", searchStr)
+		if labelJa then
+			err, match = PCall(string.matchOrPattern, labelJa, searchStr)
+		end
 		return not err and match
 	end
 

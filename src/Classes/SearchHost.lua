@@ -18,6 +18,8 @@ end
 
 local function splitWords(s)
 	local words = {}
+	-- フォーク: 日本語入力の空白は全角 (U+3000) になりがちなので、検索語の区切りとして半角にそろえる
+	s = s:gsub("\227\128\128", " ")
 	for word in s:gmatch("%S+") do
 		table.insert(words, word)
 	end
