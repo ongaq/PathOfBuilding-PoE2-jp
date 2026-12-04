@@ -961,6 +961,8 @@ return {
 	{ en = "No available variants", ja = "選べるバリアントなし" },
 	{ en = "Emotion", ja = "感情" },
 	{ en = "Rune-Influenced", ja = "ルーンの影響" },
+	{ en = "Very Large", ja = "特大" },
+	{ en = "(+#% from tree)", ja = "(ツリーにより +{1}%)" },
 	{ en = "Affix: Tier # (@)", ja = "アフィックス: ティア{1} ({2})" },
 	{ en = "Affix: @", ja = "アフィックス: {1}" },
 	{ en = "Tags: @", ja = "タグ: {1}" },
