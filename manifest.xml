@@ -1,11 +1,12 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <PoBVersion>
-	<Version number="0.23.1-jp.7" />
+	<Version number="0.23.1-jp.8" />
 	<Source part="default" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/" />
 	<Source part="runtime" platform="win32" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/runtime/" />
+	<Source part="updater" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/runtime/" />
 	<Source part="program" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/src/" />
 	<Source part="tree" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/src/" />
-	<File name="changelog.txt" part="default" sha1="e1cf2040735c605c1e6dfec8b976fa85670b17fd" />
+	<File name="changelog.txt" part="default" sha1="f13ef9dd4182d478730b11f2550aeeb010c8835c" />
 	<File name="help.txt" part="default" sha1="eb788d20352333fad99bcf6092306f0c3bca3122" />
 	<File name="LICENSE.md" part="default" sha1="e81bd01e60cdf8646f3308ec71fa0e8e638d544e" />
 	<File name="Assets/ascendancypassiveheaderleft.png" part="program" sha1="c1c73a71cc742de4f2964da78e9ed8841ab7039d" />
@@ -1738,4 +1739,6 @@
 	<File name="TreeData/legion/skills-additional-3.jpg" part="tree" sha1="b98c0a2b9ac6dd585450789e2b53437e246592bf" />
 	<File name="TreeData/legion/skills-additional-disabled-3.jpg" part="tree" sha1="988e3d5a1b489fb8ae4eb3647f32fec689c6eddb" />
 	<File name="TreeData/legion/tree-legion.lua" part="tree" sha1="3b57c9eae4553c66407b8ce4981aca5c06c7ad92" />
+	<File name="msvcr100.dll" part="updater" runtime="win32" sha1="0b51fb415ec89848f339f8989d323bea722bfd70" />
+	<File name="Update.exe" part="updater" runtime="win32" sha1="f966d3854a3fb625a6515949298795a6c29040f1" />
 </PoBVersion>
