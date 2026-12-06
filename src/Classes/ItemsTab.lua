@@ -964,8 +964,10 @@ holding Shift will put it in the second.]])
 					if mod.level > 1 then
 						tooltip:AddLine(16, "Level: "..mod.level)
 					end
-					if mod.modTags and #mod.modTags > 0 then
-						tooltip:AddLine(16, "Tags: "..table.concat(mod.modTags, ', '))
+					-- フォーク: 日本語表示ではタグを表示名で並べる (表示名の無い内部用のタグは出さない)
+					local tagText = mod.modTags and (TModTags and TModTags(mod.modTags) or table.concat(mod.modTags, ', '))
+					if tagText and tagText ~= "" then
+						tooltip:AddLine(16, "Tags: "..tagText)
 					end
 				else
 					tooltip:AddLine(16, "^7"..#modList.." Tiers")
@@ -991,8 +993,9 @@ holding Shift will put it in the second.]])
 					end
 					tooltip:AddLine(16, "Level: "..minMod.level.." to "..maxMod.level)
 					-- Assuming that all mods have the same tags
-					if maxMod.modTags and #maxMod.modTags > 0 then
-						tooltip:AddLine(16, "Tags: "..table.concat(maxMod.modTags, ', '))
+					local tagText = maxMod.modTags and (TModTags and TModTags(maxMod.modTags) or table.concat(maxMod.modTags, ', '))
+					if tagText and tagText ~= "" then
+						tooltip:AddLine(16, "Tags: "..tagText)
 					end
 				end
 				local mod = self.displayItem.affixes[value.modId or modList[1]]

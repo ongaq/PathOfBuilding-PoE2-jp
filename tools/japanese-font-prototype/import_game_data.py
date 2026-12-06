@@ -4,7 +4,7 @@
 2. 次のファイルを生成する
    - src/Data/Lang/ja_stats_game.lua : 効果文の英日パターン（stat_descriptions.csd 由来）
    - src/Data/TradeItemNamesJa.lua   : ユニーク名・ベースタイプ・接辞名の英日対応（Words / BaseItemTypes / Mods 由来）
-   - src/Data/Lang/ja_game.lua       : フレーバーテキスト（ID 別）とスキル名
+   - src/Data/Lang/ja_game.lua       : フレーバーテキスト（ID 別）・スキル名・モッドのタグ名など
 
 使い方:
     python tools/japanese-font-prototype/import_game_data.py
@@ -47,7 +47,7 @@ CSD_REGEX = r"^data/statdescriptions/specific_skill_stat_descriptions/.*\.csd$"
 DAT_TABLES = [
     "words", "baseitemtypes", "flavourtext", "activeskills", "passiveskills",
     "gemeffects", "gemtags", "supportgemfamily", "grantedeffectlabels", "clientstrings", "mods",
-    "alternatequalitytypes",
+    "alternatequalitytypes", "tags",
 ]
 # 英語版しか無い表 (日本語の文字列は参照先の表から引く)
 DAT_TABLES_EN_ONLY = ["activeskillweaponrequirement"]
@@ -207,7 +207,7 @@ def gen_names(cache: Path) -> tuple[int, int, int, int, int]:
     return len(names), len(types), legacy, len(affix_ja), len(affix_by_mod)
 
 
-def gen_game(cache: Path) -> tuple[int, int, int, int, int]:
+def gen_game(cache: Path) -> tuple[int, int, int, int, int, int]:
     flavour: dict[str, list[str]] = {}
     flavour_id_by_text: dict[str, str] = {}
     en, ja = load_pair(cache, "flavourtext")
@@ -261,6 +261,13 @@ def gen_game(cache: Path) -> tuple[int, int, int, int, int]:
                 j = statdesc.strip_markup(ja.string(i, col)).replace("\r", "")
                 if e and j and e != j:
                     strings.setdefault(e, j)
+    # モッドのタグ (Mods の ImplicitTags) の表示名。表示名の無いタグ (physical_damage など) は内部用で載せない
+    mod_tags: dict[str, str] = {}
+    en, ja = load_pair(cache, "tags")
+    for i in range(en.row_count):
+        tid, j = en.string(i, "Id"), ja.string(i, "DisplayText")
+        if tid and j:
+            mod_tags[tid] = j
 
     lines = [
         "-- Path of Building",
@@ -273,6 +280,7 @@ def gen_game(cache: Path) -> tuple[int, int, int, int, int]:
         "--   passives[英語のパッシブ名] = 日本語のパッシブ名 (キーストーン・ノータブルなど)",
         "--   strings[英語] = 日本語 (ジェムの説明文・タグ・サポートの分類)",
         "--   gemFlavour[ジェムのフレーバーテキストの英語 (行を \\n でつないだもの)] = FlavourText の Id",
+        "--   modTags[タグの Id] = 日本語の表示名 (モッドのタグ。表示名の無い内部用のタグは載せない)",
         "--",
         "return {",
         "\tflavour = {",
@@ -287,9 +295,11 @@ def gen_game(cache: Path) -> tuple[int, int, int, int, int]:
     lines += [f"\t\t[{lua_str(k)}] = {lua_str(strings[k])}," for k in sorted(strings)]
     lines += ["\t},", "\tgemFlavour = {"]
     lines += [f"\t\t[{lua_str(k)}] = {lua_str(gem_flavour[k])}," for k in sorted(gem_flavour)]
+    lines += ["\t},", "\tmodTags = {"]
+    lines += [f"\t\t[{lua_str(k)}] = {lua_str(mod_tags[k])}," for k in sorted(mod_tags)]
     lines += ["\t},", "}"]
     GAME_OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return len(flavour), len(skills), len(passives), len(strings), len(gem_flavour)
+    return len(flavour), len(skills), len(passives), len(strings), len(gem_flavour), len(mod_tags)
 
 
 def skill_level_patterns(cache: Path) -> dict[str, str]:
@@ -330,8 +340,8 @@ def main() -> None:
     print(f"効果文: {s['pairs']} パターン + 組み立て {s['extra']} (対応できず {s['skipped']} 行) -> {statdesc.OUT}")
     n, t, legacy, a, am = gen_names(args.cache)
     print(f"アイテム名: ユニーク {n} / ベース {t} (旧データから引き継ぎ {legacy}) / 接辞名 {a} (モッド別 {am}) -> {NAMES_OUT}")
-    f, k, p, s2, gf = gen_game(args.cache)
-    print(f"フレーバーテキスト {f} / スキル名 {k} / パッシブ名 {p} / ジェムの文字列 {s2} / ジェムのフレーバーテキスト {gf} -> {GAME_OUT}")
+    f, k, p, s2, gf, mt = gen_game(args.cache)
+    print(f"フレーバーテキスト {f} / スキル名 {k} / パッシブ名 {p} / ジェムの文字列 {s2} / ジェムのフレーバーテキスト {gf} / モッドのタグ {mt} -> {GAME_OUT}")
 
 
 if __name__ == "__main__":

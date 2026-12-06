@@ -27,6 +27,8 @@ STRING_COLUMNS = {
     "activeskillweaponrequirement": {"Name": 0},
     # Id(8) HASH16(2) Type(Key16) Level(4) Stat1-4(4xKey16) Domain(4) の後ろ。Name は接辞名 (「蛮人の」など)
     "mods": {"Id": 0, "Name": 98},
+    # Id(8) Hash32(4) の後ろ。DisplayText はモッドのタグの表示名。内部用のタグは空
+    "tags": {"Id": 0, "DisplayText": 12},
 }
 INT_COLUMNS = {
     "words": {"Wordlist": 0},

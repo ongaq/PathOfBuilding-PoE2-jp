@@ -8,6 +8,7 @@
 --   passives[英語のパッシブ名] = 日本語のパッシブ名 (キーストーン・ノータブルなど)
 --   strings[英語] = 日本語 (ジェムの説明文・タグ・サポートの分類)
 --   gemFlavour[ジェムのフレーバーテキストの英語 (行を \n でつないだもの)] = FlavourText の Id
+--   modTags[タグの Id] = 日本語の表示名 (モッドのタグ。表示名の無い内部用のタグは載せない)
 --
 return {
 	flavour = {
@@ -9370,5 +9371,32 @@ return {
 		["Vruun tore through Tul's preserved, shattering their\nbodies with reckless malice. \"The will of the Lords!\"\nhe roared over his decimation. \"All broods must serve.\""] = "VruunsWarhornSupport",
 		["Young Guatelitzi was found moving among the prisoners,\npreparing their living bodies for sacrifice. The High Priests\nrecognised his inclinations, and gave him a higher calling."] = "GuatelitziLineageSupport",
 		["Zarokh's ire built over the centuries as he planned his escape.\nThe Afarud would find what he sought, and then... the\nWeeping Black would break the chains of his prison."] = "ZarokhRevoltLineageSupport",
+	},
+	modTags = {
+		["ailment"] = "状態異常",
+		["armour"] = "アーマー",
+		["attack"] = "アタック",
+		["attribute"] = "能力値",
+		["aura"] = "オーラ",
+		["caster"] = "キャスター",
+		["chaos"] = "混沌",
+		["charm"] = "チャーム",
+		["cold"] = "冷気",
+		["critical"] = "クリティカル",
+		["curse"] = "呪い",
+		["damage"] = "ダメージ",
+		["drop"] = "ドロップ",
+		["elemental"] = "元素",
+		["energy_shield"] = "エナジーシールド",
+		["evasion"] = "回避力",
+		["fire"] = "火",
+		["gem"] = "ジェム",
+		["life"] = "ライフ",
+		["lightning"] = "雷",
+		["mana"] = "マナ",
+		["minion"] = "ミニオン",
+		["physical"] = "物理",
+		["resistance"] = "耐性",
+		["speed"] = "スピード",
 	},
 }

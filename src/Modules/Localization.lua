@@ -883,6 +883,24 @@ function TAffix(mod)
 	return index and (index.byMod[mod] or index.names[mod.affix]) or mod.affix
 end
 
+-- フォーク: モッドのタグ (mod.modTags) を並べた文字列。日本語表示では、ゲームと同じく表示名のあるタグだけを
+-- 日本語で並べる (physical_damage などの内部用のタグは出さない。全て内部用なら空文字列)。
+-- 日本語表示でないときは、これまでどおり Id をそのまま並べる
+function TModTags(tags)
+	local game = localization.game[localization.currentLang]
+	if not (game and game.modTags) then
+		return table.concat(tags, ", ")
+	end
+	local parts = { }
+	for _, tag in ipairs(tags) do
+		local ja = game.modTags[tag]
+		if ja then
+			parts[#parts + 1] = ja
+		end
+	end
+	return table.concat(parts, "、")
+end
+
 -- フォーク: レアアイテムの名前 (item.title) の訳。ツールチップの題名のように、名前だけを描く場所で使う。
 -- 訳が無いとき (ゲームの単語表に無い名前)・日本語表示でないときは、渡された名前をそのまま返す
 function TRareName(title)
