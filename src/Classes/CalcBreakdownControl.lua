@@ -479,6 +479,12 @@ function CalcBreakdownClass:AddModSection(sectionData, modList)
 				end
 			end
 			table.sort(flagNames)
+			-- フォーク: つないだ後では 1 語でも訳が無いと全体が英語のままになるので、並べ替えた後に 1 語ずつ訳す
+			if T then
+				for i, name in ipairs(flagNames) do
+					flagNames[i] = T(name)
+				end
+			end
 			row.flags = table.concat(flagNames, ", ")
 		end
 		row.tags = nil
@@ -540,6 +546,8 @@ function CalcBreakdownClass:AddModSection(sectionData, modList)
 					desc = self:FormatModName(tag.type)
 				end
 				if desc then
+					-- フォーク: つないだ後では "per @" の差し込みが後ろのタグまで飲み込んで訳せないので、タグごとに訳してからつなぐ
+					desc = T and T(desc) or desc
 					row.tags = (row.tags and row.tags .. ", " or "") .. desc
 				end
 			end

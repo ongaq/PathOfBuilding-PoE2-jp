@@ -167,7 +167,8 @@ function localization:LoadLanguage(lang)
 					for c in e.en:gmatch("[#@]") do
 						kinds[#kinds + 1] = c
 					end
-					stringPatterns[#stringPatterns + 1] = { pat = compilePattern(e.en, true), fmt = fmt, argc = argc, kinds = kinds }
+					-- strict: 差し込まれた文字列が全て訳せたときだけ当てる (汎用の形が関係のない英文に当たって混ざるのを防ぐ)
+					stringPatterns[#stringPatterns + 1] = { pat = compilePattern(e.en, true), fmt = fmt, argc = argc, kinds = kinds, strict = e.strict }
 					count = count + 1
 				elseif type(e.en) == "string" and type(e.ja) == "string" then
 					local fmt, argc = compileFormat(e.ja)
@@ -569,6 +570,23 @@ local function lookupTagList(tbl, text)
 	return table.concat(parts, "、")
 end
 
+-- フォーク: 計算の内訳のメモ欄は、スキルの種類や条件を "Attack / Projectile" のように " / " でつないで並べる。
+-- 全ての要素が訳せるときだけ訳す
+local function lookupSlashList(tbl, text)
+	if not text:find(" / ", 1, true) then
+		return nil
+	end
+	local parts = {}
+	for part in (text .. " / "):gmatch("(.-) / ") do
+		local tr = tbl[part] or lookupGameString(part)
+		if not tr then
+			return nil
+		end
+		parts[#parts + 1] = tr
+	end
+	return table.concat(parts, " / ")
+end
+
 -- フォーク: スキル名 (ゲームの ActiveSkills 由来)。ジェムではないスキル (アセンダンシーが付与するものなど) は
 -- アイテム名の対応表に無いので、設定タブの見出しなどで使う
 local function lookupSkillName(text)
@@ -579,7 +597,7 @@ end
 -- 完全一致 → アイテム名 → パッシブ名 → ジェムの文字列 → スキル名 → タグの列挙 → マジックアイテムの名前の順に引く
 local function lookupCore(tbl, text)
 	return tbl[text] or lookupItemName(tbl, text) or lookupPassiveName(text) or lookupGameString(text) or lookupSkillName(text) or lookupTagList(tbl, text)
-		or lookupMagicName(tbl, text)
+		or lookupSlashList(tbl, text) or lookupMagicName(tbl, text)
 end
 
 -- 翻訳ルックアップの本体
@@ -750,14 +768,21 @@ function lookup(text)
 	for _, p in ipairs(localization.stringPatterns[lang] or {}) do
 		local caps = { body:match(p.pat) }
 		if caps[1] then
+			local untranslated = false
 			for i, kind in ipairs(p.kinds) do
 				if kind == "@" and caps[i] then
-					caps[i] = lookup(caps[i])
+					local tr = lookup(caps[i])
+					if tr == caps[i] and caps[i]:find("%a") then
+						untranslated = true
+					end
+					caps[i] = tr
 				end
 			end
-			local result = (prefix or "") .. applyFormat(p.fmt, caps) .. (suffix or "")
-			memo[text] = result
-			return result
+			if not (p.strict and untranslated) then
+				local result = (prefix or "") .. applyFormat(p.fmt, caps) .. (suffix or "")
+				memo[text] = result
+				return result
+			end
 		end
 	end
 	-- フォーク: 見出しは "名前:" のように末尾にコロンを付けて描かれることが多いので、外して訳し直す
