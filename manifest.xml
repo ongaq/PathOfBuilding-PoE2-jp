@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <PoBVersion>
-	<Version number="0.23.1-jp.9" />
+	<Version number="0.23.1-jp.10" />
 	<Source part="default" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/" />
 	<Source part="runtime" platform="win32" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/runtime/" />
 	<Source part="updater" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/runtime/" />
 	<Source part="program" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/src/" />
 	<Source part="tree" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/src/" />
-	<File name="changelog.txt" part="default" sha1="e96bf3af1c8ee142dd512861f8a6e54f44b850bc" />
+	<File name="changelog.txt" part="default" sha1="30a253200eae7bba87b7902d3a507ee09f5fe5d4" />
 	<File name="help.txt" part="default" sha1="eb788d20352333fad99bcf6092306f0c3bca3122" />
 	<File name="LICENSE.md" part="default" sha1="e81bd01e60cdf8646f3308ec71fa0e8e638d544e" />
 	<File name="Assets/ascendancypassiveheaderleft.png" part="program" sha1="c1c73a71cc742de4f2964da78e9ed8841ab7039d" />
@@ -111,7 +111,7 @@
 	<File name="Classes/BuildSetListControl.lua" part="program" sha1="039e015034f73155ad51b38976ab1d7e9501ff16" />
 	<File name="Classes/BuildSetService.lua" part="program" sha1="c7158b62b336228f8196988a5af91fce8c711937" />
 	<File name="Classes/ButtonControl.lua" part="program" sha1="dd46384fc87d495e7ef5a11803cfc70360ac8bf1" />
-	<File name="Classes/CalcBreakdownControl.lua" part="program" sha1="6f44686e64e8bbb8948ef32d41cebaae52269624" />
+	<File name="Classes/CalcBreakdownControl.lua" part="program" sha1="c971a07d4d2de9130e60ec02539e60d68479e295" />
 	<File name="Classes/CalcSectionControl.lua" part="program" sha1="bf4779a4fa11ddc64a191961c31d5a3ba1f3ef1a" />
 	<File name="Classes/CalcsTab.lua" part="program" sha1="108cb11530e04b44e785ffe6d208b83736ea00f0" />
 	<File name="Classes/CheckBoxControl.lua" part="program" sha1="58eada9f320a72c5d87086e0f5ed21d09bd51447" />
@@ -140,7 +140,7 @@
 	<File name="Classes/ItemSetListControl.lua" part="program" sha1="babafa3312d77609a652a8e1f4b589354abd98b6" />
 	<File name="Classes/ItemSetService.lua" part="program" sha1="321e5891e249fc5e8456ce6882bf83b03f96c383" />
 	<File name="Classes/ItemSlotControl.lua" part="program" sha1="833f538cd28ea658d742cd4faab11698b324338e" />
-	<File name="Classes/ItemsTab.lua" part="program" sha1="53b6a2e3269202c6d94fc0e65e42aaf275f935cb" />
+	<File name="Classes/ItemsTab.lua" part="program" sha1="250051384f2e532c2b6ff46e144fcce3457c948d" />
 	<File name="Classes/LabelControl.lua" part="program" sha1="bfc6b5b9e7b0f39102301a0512e010f6150203f2" />
 	<File name="Classes/ListControl.lua" part="program" sha1="430035e1669d710898d6ce625e08db50e2dc2bff" />
 	<File name="Classes/MinionListControl.lua" part="program" sha1="c13eea6287991813bbf013693ee3ac70ff05cbb7" />
@@ -226,10 +226,10 @@
 	<File name="Data/Gems.lua" part="program" sha1="dd904bd097f1e5a9777126f486cb21169ad24be8" />
 	<File name="Data/Global.lua" part="program" sha1="e532b4de3a61c3475493b6f2ad6906a09fec011f" />
 	<File name="Data/InventorySlots.lua" part="program" sha1="4b8afc1a869eb12d722bad8566dfc6be6a845def" />
-	<File name="Data/Lang/ja.lua" part="program" sha1="b4ad0d793c64055f47e49140d0320e69e2187a2b" />
-	<File name="Data/Lang/ja_game.lua" part="program" sha1="132092ff21a9262ca1c2c492de9eb2208d87ace9" />
+	<File name="Data/Lang/ja.lua" part="program" sha1="136dcfb0c41168be3bee90afb1d6c29d4c5023e4" />
+	<File name="Data/Lang/ja_game.lua" part="program" sha1="85f170e39a6d9db2c850c3ae3d9d1a22f7f8242a" />
 	<File name="Data/Lang/ja_stats_game.lua" part="program" sha1="76eb8c8e6991d99c8d9737155c964dea660220fd" />
-	<File name="Data/Lang/ja_ui.lua" part="program" sha1="f53eadfcfbd14bef2960de0b5aa0bcebced02f42" />
+	<File name="Data/Lang/ja_ui.lua" part="program" sha1="744102363ee7f3ae37e4bfa5cb3e5f6d030c14d5" />
 	<File name="Data/LiquidEmotions.lua" part="program" sha1="dbed16fd26df054cb41e54785ca4f6584d6e0494" />
 	<File name="Data/Minions.lua" part="program" sha1="ccbcd9188fd1cd4ce8cd056bfbbcd4ae43df6aa5" />
 	<File name="Data/Misc.lua" part="program" sha1="5603f3a4a0ae96227cbe37443a09729bb5a231c2" />
@@ -1034,7 +1034,7 @@
 	<File name="Data/TimelessJewelData/LegionPassives.lua" part="program" sha1="df6b913e7090b9e13b644691ccf3dce8d1f0feaf" />
 	<File name="Data/TimelessJewelData/LegionTradeIds.lua" part="program" sha1="a852a234591481dcd4c8ddf937fb0f75b69036bb" />
 	<File name="Data/TimelessJewelData/NodeIndexMapping.lua" part="program" sha1="0590786d62b135bf4a0afea8ec14c446baeda03f" />
-	<File name="Data/TradeItemNamesJa.lua" part="program" sha1="6143b69b55cae612a6c22a1ea2b8812eed07a531" />
+	<File name="Data/TradeItemNamesJa.lua" part="program" sha1="de5f797af243497f0e8a2524d86bdf3f9aa21ecb" />
 	<File name="Data/TradeSiteStats.lua" part="program" sha1="eedf695c5102796de1792abfdf485f74e05b6cf8" />
 	<File name="Data/Uniques/amulet.lua" part="program" sha1="51c5fcb3f642ecfd9b09c90b9b7a1c45d36777db" />
 	<File name="Data/Uniques/axe.lua" part="program" sha1="d6f1880693f105ccb99416fc66894972396cd8a1" />
@@ -1101,7 +1101,7 @@
 	<File name="Modules/GzipCompat.lua" part="program" sha1="e7f5d0a05a4ba9154790ee84312b8ee29d2f2528" />
 	<File name="Modules/ItemSlotHelper.lua" part="program" sha1="72d614f0cdaf15826d86d1096e8121f182142074" />
 	<File name="Modules/ItemTools.lua" part="program" sha1="eb496ec4a02c690be567688b66950a7225884d39" />
-	<File name="Modules/Localization.lua" part="program" sha1="5400ee898963e49f792092204bbf9306b645e0f1" />
+	<File name="Modules/Localization.lua" part="program" sha1="ebb4fba54f7c22ff94890d50d71d3426a7cf85e7" />
 	<File name="Modules/LocalizationItemText.lua" part="program" sha1="ddf2442c1d15f0c942d942efabce95e703b99857" />
 	<File name="Modules/Main.lua" part="program" sha1="f9e59e112940e1ac8d0227335e2b9b90d690d276" />
 	<File name="Modules/ModParser.lua" part="program" sha1="c5f95460d550e5fca8b83151df12506bd89f5dae" />
