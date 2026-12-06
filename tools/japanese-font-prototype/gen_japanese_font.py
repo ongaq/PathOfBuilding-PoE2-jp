@@ -53,6 +53,70 @@ def load_joyo_kanji(path: Path) -> set[str]:
     return chars
 
 
+def collect_input_chars() -> set[str]:
+    """IME で打てる記号類 (全角英数・全角記号・半角カナ・丸数字など) と、JIS 第一水準の漢字を集める。
+
+    翻訳に出てこない字は、検索欄やメモに打つと「[U+FF20]」のように表示されてしまう。
+    常用漢字は load_joyo_kanji で足している。ここでは漢字以外と、常用外でもよく使う
+    第一水準の漢字 (「之」「也」「伊」など) を足す。第二水準 (約 3,400 字) は字数がほぼ倍になるので入れない。
+    """
+    chars: set[str] = set()
+    for first, last in (
+        (0x3000, 0x303F),  # CJK の記号と句読点
+        (0xFF01, 0xFF5E),  # 全角英数・全角記号
+        (0xFF61, 0xFF9F),  # 半角カナ
+        (0xFFE0, 0xFFE6),  # 全角の通貨記号など
+    ):
+        chars |= {chr(cp) for cp in range(first, last + 1)}
+    # Windows の IME が出す符号 (cp932) の非漢字の区: 記号、英数、かな、ギリシャ、キリル、罫線、丸数字など。
+    # shift_jis / euc_jp だと「～」「－」が別の符号 (U+301C / U+2212) になるので cp932 で引く
+    for lead in (0x81, 0x82, 0x83, 0x84, 0x87):
+        for trail in range(0x40, 0xFD):
+            try:
+                ch = bytes([lead, trail]).decode("cp932")
+            except UnicodeDecodeError:
+                continue
+            if len(ch) == 1 and ord(ch) > 0x7F:
+                chars.add(ch)
+    # JIS 第一水準の漢字: cp932 の 0x889F - 0x9872
+    for lead in range(0x88, 0x99):
+        for trail in range(0x40, 0xFD):
+            if not (0x889F <= (lead << 8 | trail) <= 0x9872):
+                continue
+            try:
+                ch = bytes([lead, trail]).decode("cp932")
+            except UnicodeDecodeError:
+                continue
+            if len(ch) == 1:
+                chars.add(ch)
+    # 声点 (U+302A-302F) と縦書き用の繰り返し記号 (U+3031-3035) は、横書きの欄では打たず、
+    # セルの外に描かれて絵が切れる (サイズによっては何も残らない) ので除く
+    chars -= {chr(cp) for cp in range(0x302A, 0x3030)}
+    chars -= {chr(cp) for cp in range(0x3031, 0x3036)}
+    return chars
+
+
+def split_missing_glyphs(chars: set[str], font: ImageFont.FreeTypeFont) -> tuple[set[str], set[str]]:
+    """TTF に字形がある字と無い字に分ける。
+
+    無い字を描くと代替の字形 (豆腐) が焼き込まれるので、収録から外す。
+    存在しない符号 U+FFFF と同じ絵になる字を「無い」とみなす (空白は絵が無いので残す)。
+    """
+    def picture(ch: str) -> tuple:
+        mask = font.getmask(ch)
+        return (mask.size, bytes(mask), font.getlength(ch))
+
+    notdef = picture("￿")
+    present: set[str] = set()
+    missing: set[str] = set()
+    for ch in chars:
+        if ch.isspace() or picture(ch) != notdef:
+            present.add(ch)
+        else:
+            missing.add(ch)
+    return present, missing
+
+
 def collect_chars_from_lang_files(lang_dir: Path) -> set[str]:
     """src/Data/Lang/*.lua から使われている全 CJK 文字を抽出する。
 
@@ -111,11 +175,13 @@ def pick_y_offset(chars: str, font: ImageFont.FreeTypeFont) -> int:
 
 def pack_glyphs(
     chars: str, font: ImageFont.FreeTypeFont, pixel_height: int, atlas_size: int,
-    y_offset: int = 0
+    y_offset: int = 0, lowerable: set[str] | None = None
 ) -> tuple[Image.Image, list[dict]]:
     """グリフをアトラスにシェルフ詰めで配置。
 
     y_offset: セル上端から描画原点までのオフセット (pick_y_offset で決める)
+    lowerable: y_offset を決めるときに含めなかった字。インクがセルの上にはみ出すときは、
+               はみ出した分だけ下げて描く (下端がセルに収まる範囲で)
 
     各グリフは「幅 w × 高さ pixel_height」のセル画像に描いてからアトラスへ貼る。
     セルからはみ出したインクは切り捨てられ、隣のセル（特に下の段）に入り込まない。
@@ -140,9 +206,12 @@ def pack_glyphs(
 
         # 白色不透明でグリフを描画 (PoB は SetDrawColor で着色する想定)
         # インクの左端をセル左端に合わせる (getbbox の left は 0 以下)
-        left = font.getbbox(ch)[0]
+        left, top, _right, bottom = font.getbbox(ch)
+        y = y_offset
+        if lowerable and ch in lowerable and top + y < 0:
+            y += min(-(top + y), max(pixel_height - (bottom + y), 0))
         cell = Image.new("RGBA", (w, pixel_height), (255, 255, 255, 0))
-        ImageDraw.Draw(cell).text((-left, y_offset), ch, font=font, fill=(255, 255, 255, 255))
+        ImageDraw.Draw(cell).text((-left, y), ch, font=font, fill=(255, 255, 255, 255))
         atlas.paste(cell, (cur_x, cur_y))
         placements.append(
             {
@@ -344,6 +413,15 @@ def main() -> None:
         if ch not in seen:
             seen.add(ch)
             combined.append(ch)
+    # 縦位置 (y_offset) は、ここまでの字だけで決める。入力用の記号には背の高い字 (罫線など) があり、
+    # 含めると既存の字がすべて下にずれて下端が切れる
+    layout_charset = "".join(combined)
+    # IME で打てる記号類を末尾に足す (TTF に字形が無いものは除く)
+    probe_font = ImageFont.truetype(str(ttf_path), 32)
+    input_chars, input_missing = split_missing_glyphs(collect_input_chars() - seen, probe_font)
+    for ch in sorted(input_chars, key=ord):
+        seen.add(ch)
+        combined.append(ch)
     charset = "".join(combined)
 
     print(f"日本語フォント生成プロトタイプ")
@@ -351,6 +429,10 @@ def main() -> None:
     print(f"  TTF: {ttf_path}")
     print(f"  ベース文字数: {len(BASE_CHARSET)}")
     print(f"  翻訳由来追加文字: {len(lang_chars - set(BASE_CHARSET))} ({lang_dir})")
+    print(f"  入力用の記号類と第一水準の漢字: {len(input_chars)}")
+    if input_missing:
+        print(f"  TTF に字形が無く除いた字: {len(input_missing)} "
+              + " ".join(f"U+{ord(ch):04X}" for ch in sorted(input_missing, key=ord)))
     print(f"  合計文字数: {len(charset)}")
     print()
 
@@ -378,14 +460,14 @@ def main() -> None:
             font.set_variation_by_axes([args.weight])
         except OSError:
             pass  # 可変フォントでない (msgothic.ttc へのフォールバック時など)
-        y_offset = pick_y_offset(charset, font)
-        atlas, placements = pack_glyphs(charset, font, height, atlas_size, y_offset=y_offset)
+        y_offset = pick_y_offset(layout_charset, font)
+        atlas, placements = pack_glyphs(charset, font, height, atlas_size, y_offset=y_offset, lowerable=input_chars)
         # 収まらなければアトラスを 2 倍にして詰め直す (上の表は最小サイズ)
         while len(placements) < len(charset):
             if atlas_size >= 8192:
                 raise SystemExit(f"HEIGHT {height}: 8192x8192 に収まらない ({len(placements)}/{len(charset)})")
             atlas_size *= 2
-            atlas, placements = pack_glyphs(charset, font, height, atlas_size, y_offset=y_offset)
+            atlas, placements = pack_glyphs(charset, font, height, atlas_size, y_offset=y_offset, lowerable=input_chars)
 
         tga_path = out_dir / f"{args.name}.{height}.tga"
         write_tga_rle(atlas, tga_path)

@@ -1197,6 +1197,8 @@ return {
 	{ en = "Sorceress", ja = "ソーサレス" },
 	{ en = "Warrior", ja = "ウォーリアー" },
 	{ en = "Witch", ja = "ウィッチ" },
+	-- 左下の PoB のバージョン ("Version: 0.23.1-jp.10")。「バージョン:」だと jp.10 以降で欄からはみ出すので英字の小文字にする
+	{ en = "Version: @-jp.#", ja = "version: {1}-jp.{2}" },
 	{ en = "Version: @", ja = "バージョン: {1}" },
 	{ en = "Manage Spectres...", ja = "スペクター管理" },
 	{ en = "Manage Beasts...", ja = "ビースト管理" },

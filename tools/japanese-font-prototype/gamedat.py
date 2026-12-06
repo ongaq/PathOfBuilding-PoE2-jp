@@ -29,6 +29,8 @@ STRING_COLUMNS = {
     "mods": {"Id": 0, "Name": 98},
     # Id(8) Hash32(4) の後ろ。DisplayText はモッドのタグの表示名。内部用のタグは空
     "tags": {"Id": 0, "DisplayText": 12},
+    # カタリスト品質の種類。Description は "Quality (Attack Modifiers)" / "品質 (アタックモッド)" の形
+    "alternatequalitytypes": {"Id": 0, "Description": 8},
 }
 INT_COLUMNS = {
     "words": {"Wordlist": 0},
