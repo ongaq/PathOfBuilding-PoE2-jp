@@ -399,7 +399,7 @@ local function loadNames()
 	localization:LoadLanguage("ja")
 	local src = localization.itemNames.ja or { }
 	local function isItemBase(en)
-		return data and data.itemBases and data.itemBases[en] ~= nil
+		return data and data.getItemBase and data.getItemBase(en) ~= nil
 	end
 	names = {
 		unique = { },
@@ -467,7 +467,7 @@ local function pickBase(list, req)
 	end
 	local best, bestScore
 	for _, en in ipairs(list) do
-		local baseReq = data.itemBases[en].req or { }
+		local baseReq = data.getItemBase(en).req or { }
 		local score = 0
 		if req.level and baseReq.level and baseReq.level > req.level then
 			score = score - 100 -- ベースの要求レベルより低いアイテムは無い
@@ -552,7 +552,7 @@ local function baseToEnglish(ja, req)
 	end
 	-- 名前表に無いベースは、手で訳した表で補う (PoB が知っているベースだけ)
 	for _, en in ipairs(exactCandidates(ja) or { }) do
-		if data.itemBases[en] then
+		if data.getItemBase(en) then
 			return en
 		end
 	end
@@ -927,7 +927,7 @@ local function convert(raw)
 	if nameLines[baseIndex] then
 		baseEn = baseToEnglish(nameLines[baseIndex], req)
 	end
-	local base = baseEn and data and data.itemBases and data.itemBases[baseEn]
+	local base = baseEn and data and data.getItemBase and data.getItemBase(baseEn)
 	local affixes = base and data.itemMods and ((base.subType and data.itemMods[base.type .. base.subType])
 		or data.itemMods[base.type]
 		or data.itemMods.Item)

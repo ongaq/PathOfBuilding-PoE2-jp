@@ -454,7 +454,7 @@ local function lookupMagicName(tbl, text)
 	for len = #words - 1, 1, -1 do
 		for first = 1, #words - len + 1 do
 			local baseName = table.concat(words, " ", first, first + len - 1)
-			local base = names.type[baseName] and data.itemBases[baseName]
+			local base = names.type[baseName] and data.getItemBase(baseName)
 			if base then
 				local pool = (base.subType and data.itemMods[base.type .. base.subType]) or data.itemMods[base.type] or data.itemMods.Item
 				local poolNames = index.byPool[pool] or { }
@@ -524,7 +524,7 @@ local function lookupItemName(tbl, text)
 		-- 前半がベースタイプ (ジェム名) や列挙のときも訳す
 		local titleJa = tbl[title] or names.name[title] or names.type[title]
 		-- レア名は、後ろが装備のベース名のときだけ引く (ジェム名の列挙などを巻き込まないため)
-		if not titleJa and data and data.itemBases and data.itemBases[baseName] then
+		if not titleJa and data and data.getItemBase and data.getItemBase(baseName) then
 			titleJa = lookupRareName(title)
 		end
 		if not titleJa and title:find(", ", 1, true) then
