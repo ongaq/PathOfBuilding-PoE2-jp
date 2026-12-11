@@ -1,13 +1,13 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <PoBVersion>
-	<Version number="0.24.0-jp.1" />
+	<Version number="0.25.0-jp.1" />
 	<Source part="default" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/" />
 	<Source part="runtime" platform="win32" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/runtime/" />
 	<Source part="updater" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/runtime/" />
 	<Source part="program" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/src/" />
 	<Source part="tree" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/src/" />
-	<File name="changelog.txt" part="default" sha1="92b7f68dc1ed79d9a06c4bb89324b7e0e5cbdf64" />
-	<File name="help.txt" part="default" sha1="eb788d20352333fad99bcf6092306f0c3bca3122" />
+	<File name="changelog.txt" part="default" sha1="42d3299a2c0cf760e15710dbf8f47556022faac7" />
+	<File name="help.txt" part="default" sha1="5d25d243bee80902be94305994b32e3c5d507c67" />
 	<File name="LICENSE.md" part="default" sha1="e81bd01e60cdf8646f3308ec71fa0e8e638d544e" />
 	<File name="Assets/ascendancypassiveheaderleft.png" part="program" sha1="c1c73a71cc742de4f2964da78e9ed8841ab7039d" />
 	<File name="Assets/ascendancypassiveheadermiddle.png" part="program" sha1="7fdf2e33023dd056dc97aea1ff40326798b18acf" />
@@ -113,13 +113,13 @@
 	<File name="Classes/ButtonControl.lua" part="program" sha1="dd46384fc87d495e7ef5a11803cfc70360ac8bf1" />
 	<File name="Classes/CalcBreakdownControl.lua" part="program" sha1="c971a07d4d2de9130e60ec02539e60d68479e295" />
 	<File name="Classes/CalcSectionControl.lua" part="program" sha1="bf4779a4fa11ddc64a191961c31d5a3ba1f3ef1a" />
-	<File name="Classes/CalcsTab.lua" part="program" sha1="108cb11530e04b44e785ffe6d208b83736ea00f0" />
+	<File name="Classes/CalcsTab.lua" part="program" sha1="96a0532e270956903bb009b6829d140dfca8fa12" />
 	<File name="Classes/CheckBoxControl.lua" part="program" sha1="58eada9f320a72c5d87086e0f5ed21d09bd51447" />
 	<File name="Classes/CompareBuySimilar.lua" part="program" sha1="a4fef5ab1c0128b84103e66343b2397e662e4428" />
 	<File name="Classes/CompareCalcsHelpers.lua" part="program" sha1="37b409accd5d24593d1281598a12574ab89736b9" />
 	<File name="Classes/CompareEntry.lua" part="program" sha1="a6f432d86809d47debc77271a24f11a174a3d32b" />
 	<File name="Classes/ComparePowerReportListControl.lua" part="program" sha1="b4b27ac5121963fa060f0865dddf774a04d9fd84" />
-	<File name="Classes/CompareTab.lua" part="program" sha1="4c156302458d9e3e9e9f12df6afabb29d75e2989" />
+	<File name="Classes/CompareTab.lua" part="program" sha1="a57158d94c78a8e560d4afb8b29310d474200e6a" />
 	<File name="Classes/ConfigSetListControl.lua" part="program" sha1="591359b9a32985a032086c6102d604eee26b18b1" />
 	<File name="Classes/ConfigSetService.lua" part="program" sha1="12ab969665216b9947fe13a01bbbf299bd5e0dc7" />
 	<File name="Classes/ConfigTab.lua" part="program" sha1="d65a25bb6eabf02810f461a5f09957aa2c566c8f" />
@@ -131,16 +131,16 @@
 	<File name="Classes/ExtBuildListControl.lua" part="program" sha1="a7390ef30fdd574c1772d7b1d26e371bf18ecf67" />
 	<File name="Classes/ExtBuildListProvider.lua" part="program" sha1="ea608a2cb225e20677084ae0b27f3688ee31dd08" />
 	<File name="Classes/FolderListControl.lua" part="program" sha1="3ecda11e69a764123c8a7cd3800f5ec28f2e56eb" />
-	<File name="Classes/GemSelectControl.lua" part="program" sha1="91ab8bb58dc370ca2b286193978d19985a653589" />
+	<File name="Classes/GemSelectControl.lua" part="program" sha1="226e3f879605d268b0773fcc8c0adf4873168c6f" />
 	<File name="Classes/GemTooltip.lua" part="program" sha1="988abd308509dd0b34fc51ab7fb7586ee8a702ee" />
-	<File name="Classes/ImportTab.lua" part="program" sha1="6e2ca1d0865c37ebdc611abe6818bc5eca79c042" />
-	<File name="Classes/Item.lua" part="program" sha1="24e764b73137c08253de6cde2bad7b01117dc9db" />
-	<File name="Classes/ItemDBControl.lua" part="program" sha1="735b6f6333349c1ec948df7d835ebe738a0b4fc3" />
-	<File name="Classes/ItemListControl.lua" part="program" sha1="fcfe3bc7e04fcfd3685ee02046128d06f5d3caa1" />
+	<File name="Classes/ImportTab.lua" part="program" sha1="75a23fc74e990930ad6de6df3a6a0038efc0cb0b" />
+	<File name="Classes/Item.lua" part="program" sha1="2b74d000ea0892dba627f98b9cee65f68edb31ec" />
+	<File name="Classes/ItemDBControl.lua" part="program" sha1="104eca4b06e97566bda36570d824d7f419ab7966" />
+	<File name="Classes/ItemListControl.lua" part="program" sha1="55cbc5bc559397b3515f407c9b60fe7161ee97da" />
 	<File name="Classes/ItemSetListControl.lua" part="program" sha1="babafa3312d77609a652a8e1f4b589354abd98b6" />
 	<File name="Classes/ItemSetService.lua" part="program" sha1="321e5891e249fc5e8456ce6882bf83b03f96c383" />
-	<File name="Classes/ItemSlotControl.lua" part="program" sha1="833f538cd28ea658d742cd4faab11698b324338e" />
-	<File name="Classes/ItemsTab.lua" part="program" sha1="c332283d247f9a4700824d337553a32229ddbdfb" />
+	<File name="Classes/ItemSlotControl.lua" part="program" sha1="ac38658d941a594ccb934b7a59e4ed9c45270562" />
+	<File name="Classes/ItemsTab.lua" part="program" sha1="53b52a3eadd3856a4ea1cbdc68e10d6b7c7b121c" />
 	<File name="Classes/LabelControl.lua" part="program" sha1="bfc6b5b9e7b0f39102301a0512e010f6150203f2" />
 	<File name="Classes/ListControl.lua" part="program" sha1="430035e1669d710898d6ce625e08db50e2dc2bff" />
 	<File name="Classes/MinionListControl.lua" part="program" sha1="c13eea6287991813bbf013693ee3ac70ff05cbb7" />
@@ -154,8 +154,8 @@
 	<File name="Classes/PassiveMasteryControl.lua" part="program" sha1="8e8a7bc2363ad0eff28987508766109300246565" />
 	<File name="Classes/PassiveSpec.lua" part="program" sha1="a34537f5cbb8e6584b4d18373f8ff23546fe21c3" />
 	<File name="Classes/PassiveSpecListControl.lua" part="program" sha1="968c0eb2151a61fd7554411a84cf567da59236e9" />
-	<File name="Classes/PassiveTree.lua" part="program" sha1="14d60927d92b814e552e1e50b70c83af2b2d0b13" />
-	<File name="Classes/PassiveTreeView.lua" part="program" sha1="ff4d0e3c1d2ad1e9186d7ddb5f03da0b83687969" />
+	<File name="Classes/PassiveTree.lua" part="program" sha1="529b278fc8811f6f349da30e052719c2cf732539" />
+	<File name="Classes/PassiveTreeView.lua" part="program" sha1="c207b834879447d2f70203be22d08d13c07bbefe" />
 	<File name="Classes/PathControl.lua" part="program" sha1="5d21bbfdb4fbb7d1e2c6bf7a8acce30134c5c1e9" />
 	<File name="Classes/PoBArchivesProvider.lua" part="program" sha1="6770d78b6cdb0c46d328211b1ec1d3b767c5b6d7" />
 	<File name="Classes/PoEAPI.lua" part="program" sha1="96c9fab455c3e4eb0432754e79a0ce9921321716" />
@@ -171,7 +171,7 @@
 	<File name="Classes/SkillListControl.lua" part="program" sha1="12ef4ffc7ca90514720589a3191d1865983bc20f" />
 	<File name="Classes/SkillSetListControl.lua" part="program" sha1="d7dccc4198e29aa0702028c0a702c71c98057bb3" />
 	<File name="Classes/SkillsSetService.lua" part="program" sha1="37b97fcafb16a9da0f9ceb7406fce35e752a0bfe" />
-	<File name="Classes/SkillsTab.lua" part="program" sha1="98736d6361ec0814974492cdf2766619dbcdda40" />
+	<File name="Classes/SkillsTab.lua" part="program" sha1="7a82a70551470a017fcf25b9ed021382b44f6dc8" />
 	<File name="Classes/SliderControl.lua" part="program" sha1="f0da4053b101d3a716e29940352f9d95071262c2" />
 	<File name="Classes/TextListControl.lua" part="program" sha1="2d188c36320104e5d50665d342c502506fc6b320" />
 	<File name="Classes/TimelessJewelListControl.lua" part="program" sha1="1e3315d93e809ac32c1b3264cb465e7f841cc175" />
@@ -179,18 +179,18 @@
 	<File name="Classes/Tooltip.lua" part="program" sha1="07dce9ff80557cb9678fcca1c96d9c6b2458eb2e" />
 	<File name="Classes/TooltipHost.lua" part="program" sha1="0f5706e242368618e2c4d17de63e41653a1d0d5f" />
 	<File name="Classes/TradeHelpers.lua" part="program" sha1="e6f92d3ca9de7dd535d461b63e062e7da3499e60" />
-	<File name="Classes/TradeQuery.lua" part="program" sha1="686cac321c4d83cba6cda4dd1d7f3dc5202d4395" />
+	<File name="Classes/TradeQuery.lua" part="program" sha1="b4ffab2ec4ab6268c0f4ecca0bfd6242998da7c5" />
 	<File name="Classes/TradeQueryGenerator.lua" part="program" sha1="1af0e05ed641cbb1b9a2c7995d7484ebd0e8d5c0" />
 	<File name="Classes/TradeQueryRateLimiter.lua" part="program" sha1="6fd082323d2c52cf6aaa45aa2f38ffd98b8ff4b1" />
 	<File name="Classes/TradeQueryRequests.lua" part="program" sha1="5b642513807bf117b85b247e3de02c2f93d85394" />
 	<File name="Classes/TradeStatWeightMultiplierListControl.lua" part="program" sha1="b83a9eb1dad0e363acb3ce0cd28bb5e43fe08ced" />
-	<File name="Classes/TreeTab.lua" part="program" sha1="d904b59e43d7fc2afa7305cc6c6ade2e30b6e435" />
+	<File name="Classes/TreeTab.lua" part="program" sha1="893777003d4af042de5a56a55ae91779752cfa2e" />
 	<File name="Classes/UndoHandler.lua" part="program" sha1="c7ac89ba36ba15b91e0924217c43271d34a96ac7" />
 	<File name="Data/Assets.lua" part="program" sha1="d9181fdc68c8d140dd8297404cd721015be39201" />
 	<File name="Data/Bases/amulet.lua" part="program" sha1="adc0a5cf12acf03206c328b89d881914409eca6d" />
 	<File name="Data/Bases/axe.lua" part="program" sha1="aa84f127c50de9a84024b598f9222bcbbaf0aa91" />
 	<File name="Data/Bases/belt.lua" part="program" sha1="0201f9b650cfcc1ecc0d59715726bb27a465fb1d" />
-	<File name="Data/Bases/body.lua" part="program" sha1="294a24041ab38595bcb3d4758029fbf8110b9c5a" />
+	<File name="Data/Bases/body.lua" part="program" sha1="b12fc2f7b01b28c5101ac8dce46380763e348ddf" />
 	<File name="Data/Bases/boots.lua" part="program" sha1="0710eadbbb81dbfa904486da2bf1f9a0b36c8c19" />
 	<File name="Data/Bases/bow.lua" part="program" sha1="1dc219e4b931956f5552b3cd6778b117e40bf3d8" />
 	<File name="Data/Bases/claw.lua" part="program" sha1="cb41f65fa81c60063c46410835bc112904d8300c" />
@@ -204,7 +204,7 @@
 	<File name="Data/Bases/helmet.lua" part="program" sha1="96c225e7faf178a93b3760883930dd3a453f58d7" />
 	<File name="Data/Bases/incursionlimb.lua" part="program" sha1="36b2fd65ec2614813d9ba78dc4b8fbe182af3e02" />
 	<File name="Data/Bases/jewel.lua" part="program" sha1="d6b8fe0420746f02b01b757cc50f6d9071576019" />
-	<File name="Data/Bases/mace.lua" part="program" sha1="8264de9fc9c863e67e51b1dc07e04b12cc7e411e" />
+	<File name="Data/Bases/mace.lua" part="program" sha1="0a64a992eb73896f65154128e6c796f91e057690" />
 	<File name="Data/Bases/quiver.lua" part="program" sha1="0a32367cb8b3b5d71957a8ccf03457bd66009f84" />
 	<File name="Data/Bases/ring.lua" part="program" sha1="6ae23fb9f2c82b2879c7efd5a65f4477c0bd78ff" />
 	<File name="Data/Bases/sceptre.lua" part="program" sha1="4d75f699a4f3ee7f987a5cb868223ab712caecd8" />
@@ -223,17 +223,17 @@
 	<File name="Data/CurrencyNames.lua" part="program" sha1="00bf53b852c32405a7a481a85fadbd1818138a34" />
 	<File name="Data/Essence.lua" part="program" sha1="a53e772d1e5e6ab0ada7ac5d49ea4eb7cd89436d" />
 	<File name="Data/FlavourText.lua" part="program" sha1="013e4bedfe0753651977538da435ceb6e8be7b2b" />
-	<File name="Data/Gems.lua" part="program" sha1="dd904bd097f1e5a9777126f486cb21169ad24be8" />
-	<File name="Data/Global.lua" part="program" sha1="e532b4de3a61c3475493b6f2ad6906a09fec011f" />
-	<File name="Data/InventorySlots.lua" part="program" sha1="4b8afc1a869eb12d722bad8566dfc6be6a845def" />
-	<File name="Data/Lang/ja.lua" part="program" sha1="136dcfb0c41168be3bee90afb1d6c29d4c5023e4" />
-	<File name="Data/Lang/ja_game.lua" part="program" sha1="85f170e39a6d9db2c850c3ae3d9d1a22f7f8242a" />
-	<File name="Data/Lang/ja_stats_game.lua" part="program" sha1="76eb8c8e6991d99c8d9737155c964dea660220fd" />
-	<File name="Data/Lang/ja_ui.lua" part="program" sha1="744102363ee7f3ae37e4bfa5cb3e5f6d030c14d5" />
+	<File name="Data/Gems.lua" part="program" sha1="57b3a48347a2cca2684c4649a4f4be80baf5aa3b" />
+	<File name="Data/Global.lua" part="program" sha1="27fb2bccc144521ba8621e1d7fc74b00bac908d8" />
+	<File name="Data/InventorySlots.lua" part="program" sha1="7b837723c9d257fffbc648e2e7f12b89282f74dc" />
+	<File name="Data/Lang/ja.lua" part="program" sha1="834dd0a02d6d5a75c3a168a1c40a3769df675c7d" />
+	<File name="Data/Lang/ja_game.lua" part="program" sha1="802cd9dae5bf39ff5bcc9ff0769b15aea0b51a6a" />
+	<File name="Data/Lang/ja_stats_game.lua" part="program" sha1="aef3617d827be92502af5a163ead5b12956eb870" />
+	<File name="Data/Lang/ja_ui.lua" part="program" sha1="81717b8df29bc4837ff196e2c92ee88d75b1af12" />
 	<File name="Data/LiquidEmotions.lua" part="program" sha1="dbed16fd26df054cb41e54785ca4f6584d6e0494" />
-	<File name="Data/Minions.lua" part="program" sha1="ccbcd9188fd1cd4ce8cd056bfbbcd4ae43df6aa5" />
-	<File name="Data/Misc.lua" part="program" sha1="5603f3a4a0ae96227cbe37443a09729bb5a231c2" />
-	<File name="Data/ModCache.lua" part="program" sha1="c94d69c4ec49215e309520ac3fe3fe2645260f83" />
+	<File name="Data/Minions.lua" part="program" sha1="2bdefebf598c3f2a062c9f33ed01e881f3439266" />
+	<File name="Data/Misc.lua" part="program" sha1="ff8eeaaa541b6d6ced6cc9708a89a0e431743dfa" />
+	<File name="Data/ModCache.lua" part="program" sha1="7932296470915023ee6c8b3d11f2364b30e5151a" />
 	<File name="Data/ModCharm.lua" part="program" sha1="a1de69f2b9dfaf12a4fac042b69ca271f095d9bc" />
 	<File name="Data/ModCorrupted.lua" part="program" sha1="a314d8dda148986c2799df41acdb53d910256148" />
 	<File name="Data/ModFlask.lua" part="program" sha1="3f3637e8ce683814e18f61a7f60ce34a5676f8f0" />
@@ -250,7 +250,7 @@
 	<File name="Data/QuestRewards.lua" part="program" sha1="cbf17400da177d6a7d2c0cc63a796a256b4e0308" />
 	<File name="Data/Rares.lua" part="program" sha1="0828ab87b6eb19b9a3375818b84fe06927dff27b" />
 	<File name="Data/Skills/act_dex.lua" part="program" sha1="51994dafaaa0571122f1f5c423cea0e3bff74f26" />
-	<File name="Data/Skills/act_int.lua" part="program" sha1="51df7fe0dddaa7eaa597f1492ab664544fa52346" />
+	<File name="Data/Skills/act_int.lua" part="program" sha1="75f94ed1f6e1dbe76ed3e84c65f3f5a8ceeac6e6" />
 	<File name="Data/Skills/act_str.lua" part="program" sha1="ce91023d4396a6a55771cfcddb0106673c723b9f" />
 	<File name="Data/Skills/gem-backgrounds_700_372_BC7.dds.zst" part="program" sha1="476fa88b7e02b8e5b8ed7c91bb5e1e368988e310" />
 	<File name="Data/Skills/gem-backgrounds_708_380_BC7.dds.zst" part="program" sha1="67643e11311e282fc429e48284806ab5217e38d1" />
@@ -258,14 +258,14 @@
 	<File name="Data/Skills/gem-icons_108_108_RGBA.dds.zst" part="program" sha1="4a95af64272354710b65eaf90916c837152ceb04" />
 	<File name="Data/Skills/gem-icons_200_200_BC1.dds.zst" part="program" sha1="010d9c569b6fb6fdf408c5a6e0a6093a99a420b4" />
 	<File name="Data/Skills/gem-icons_332_332_BC1.dds.zst" part="program" sha1="6b7927f363e066b20110c546ccf86cfb2590aae2" />
-	<File name="Data/Skills/minion.lua" part="program" sha1="466c4c29965fd29d63929f3877ae7258153c8a4c" />
-	<File name="Data/Skills/other.lua" part="program" sha1="0f116a85fa49ee2d79f8d395a9b80b16ed669de7" />
+	<File name="Data/Skills/minion.lua" part="program" sha1="850b49888186f188f76a19dad01be6dffad9f8c4" />
+	<File name="Data/Skills/other.lua" part="program" sha1="805e9d1832d08c36c1b4e52b311fcce8a6e9675d" />
 	<File name="Data/Skills/SkillAssets.lua" part="program" sha1="3856911732e6f5603ba63ac18fbc496414940c86" />
 	<File name="Data/Skills/spectre.lua" part="program" sha1="ed8ff514a2e4d15c53ec11915f0f6b7d1b437f41" />
-	<File name="Data/Skills/sup_dex.lua" part="program" sha1="be207716bab9342467f260fe689d95f3b9f35cc2" />
-	<File name="Data/Skills/sup_int.lua" part="program" sha1="5ede525a23d261b940cfcf5624b19309fafa904a" />
+	<File name="Data/Skills/sup_dex.lua" part="program" sha1="2c4585ee089654fd5db6bac03c486e48d404b47b" />
+	<File name="Data/Skills/sup_int.lua" part="program" sha1="2e53e2c37348c9e7fdef0e449636fd97c81a0608" />
 	<File name="Data/Skills/sup_str.lua" part="program" sha1="76ff686723bc17936b92558654476dfc699937fe" />
-	<File name="Data/SkillStatMap.lua" part="program" sha1="ae3f2c1e88866e9e622edc40769ea9cda75e7ed3" />
+	<File name="Data/SkillStatMap.lua" part="program" sha1="e020f84d1488362ff35d35492ef242f0f46c9ad6" />
 	<File name="Data/Spectres.lua" part="program" sha1="59e206bbbc5bf550cb5c2c4cb5ec882c7a98e8db" />
 	<File name="Data/StatDescriptions/active_skill_gem_stat_descriptions.lua" part="program" sha1="32e4b3988f7bfe3262e1bfaeafe5e9cb70c6e887" />
 	<File name="Data/StatDescriptions/advanced_mod_stat_descriptions.lua" part="program" sha1="47f6c418347443ff339ca09e8a1b2fc1eb20e30e" />
@@ -1034,7 +1034,7 @@
 	<File name="Data/TimelessJewelData/LegionPassives.lua" part="program" sha1="df6b913e7090b9e13b644691ccf3dce8d1f0feaf" />
 	<File name="Data/TimelessJewelData/LegionTradeIds.lua" part="program" sha1="a852a234591481dcd4c8ddf937fb0f75b69036bb" />
 	<File name="Data/TimelessJewelData/NodeIndexMapping.lua" part="program" sha1="0590786d62b135bf4a0afea8ec14c446baeda03f" />
-	<File name="Data/TradeItemNamesJa.lua" part="program" sha1="de5f797af243497f0e8a2524d86bdf3f9aa21ecb" />
+	<File name="Data/TradeItemNamesJa.lua" part="program" sha1="74865a52a6d97520a36b6ab3b967301ad8377bfa" />
 	<File name="Data/TradeSiteStats.lua" part="program" sha1="eedf695c5102796de1792abfdf485f74e05b6cf8" />
 	<File name="Data/Uniques/amulet.lua" part="program" sha1="51c5fcb3f642ecfd9b09c90b9b7a1c45d36777db" />
 	<File name="Data/Uniques/axe.lua" part="program" sha1="d6f1880693f105ccb99416fc66894972396cd8a1" />
@@ -1071,39 +1071,39 @@
 	<File name="Data/Uniques/wand.lua" part="program" sha1="4c0a7b1e29ff8f704f238d59624f880d8f5591e7" />
 	<File name="Data/VerisiumCrafts.lua" part="program" sha1="f6e3ca02038fed78b00a383888f99c10f0fdd7a1" />
 	<File name="Data/WorldAreas.lua" part="program" sha1="1910820d50ec3e630f20845206fca2a8fc10da0a" />
-	<File name="GameVersions.lua" part="program" sha1="50de0725c3137a0618111276ac3d9d1bb9d47964" />
+	<File name="GameVersions.lua" part="program" sha1="6f118426c5bd99f76b79ea8a7ac46d4a5f786fcc" />
 	<File name="Launch.lua" part="program" sha1="51a7c0a3369599b01e08913de7849a60c5df0ed4" />
 	<File name="LaunchServer.lua" part="program" sha1="bd098fdbdef8765435c35c3aceff2fcf12bd6051" />
-	<File name="Modules/Build.lua" part="program" sha1="c695b2c3b4f978b39f9a545bdbc6cd7d06ba6162" />
-	<File name="Modules/BuildDisplayStats.lua" part="program" sha1="afb9e8ddaa767d6401abae5e698ac3ab4e6325a4" />
+	<File name="Modules/Build.lua" part="program" sha1="1ddd9c7e22f306ddc4e070adbab39f7e5b1ea6ff" />
+	<File name="Modules/BuildDisplayStats.lua" part="program" sha1="7c886e75f276b5b3270d05879cf907e758cf0c6b" />
 	<File name="Modules/BuildExportPoE2.lua" part="program" sha1="8c159ce5bc35b45910ad156995519c6f54e57ec2" />
 	<File name="Modules/BuildList.lua" part="program" sha1="ef33615b89c8039bf65657bdfec3b039fea501fc" />
 	<File name="Modules/BuildListHelpers.lua" part="program" sha1="654bd1e413843d46cc87ec261bae5e4ef1b89e89" />
 	<File name="Modules/BuildSiteTools.lua" part="program" sha1="a63462275c168bfb17c1a937a08ab5c26fd15f05" />
-	<File name="Modules/CalcActiveSkill.lua" part="program" sha1="830e698b79d5536843a994fac59d2a04144fd47d" />
-	<File name="Modules/CalcBase.lua" part="program" sha1="9524e5a1efb75f5c14e381a82171ee9357be2570" />
-	<File name="Modules/CalcBreakdown.lua" part="program" sha1="86ba44f52da5c878222740fd1ca69cdbc2922ff6" />
-	<File name="Modules/CalcDefence.lua" part="program" sha1="9bc1502ba8e594e6bd469f2b76d182666f35176b" />
+	<File name="Modules/CalcActiveSkill.lua" part="program" sha1="e549202e5dd33b44fc3f0ea7ad34d1926847f4d4" />
+	<File name="Modules/CalcBase.lua" part="program" sha1="489a0b1837df4132e77edb74a661f79811a7e662" />
+	<File name="Modules/CalcBreakdown.lua" part="program" sha1="52098402d23d6b180796a7c30bac01e244e470ea" />
+	<File name="Modules/CalcDefence.lua" part="program" sha1="6240076238746e22f0e8454f3c13de488b268361" />
 	<File name="Modules/CalcFormat.lua" part="program" sha1="eacfddab6dc96067db1822b48d906d20d25708dc" />
-	<File name="Modules/CalcOffence.lua" part="program" sha1="a18c320d0bd461d01789b5de36da95e71fc5ea06" />
-	<File name="Modules/CalcPerform.lua" part="program" sha1="599ed28b6c0a5a0266dd0330a8422364218a6a7f" />
-	<File name="Modules/Calcs.lua" part="program" sha1="32218f5ebc2a4c9ef9a5ae6089bbb73f0c2c1b7f" />
-	<File name="Modules/CalcSections.lua" part="program" sha1="ef34374be659efb6afbe8034b732b2688dad1413" />
-	<File name="Modules/CalcSetup.lua" part="program" sha1="c2fb64fc7ff82d4957d53679694a4924238c12a7" />
+	<File name="Modules/CalcOffence.lua" part="program" sha1="f6dccad244bb1bfa640bf97314b063929a886dc0" />
+	<File name="Modules/CalcPerform.lua" part="program" sha1="075141c045285d33f87786b9210146ffc39ecb2d" />
+	<File name="Modules/Calcs.lua" part="program" sha1="fcb809453300c072033790eb8959d12077844669" />
+	<File name="Modules/CalcSections.lua" part="program" sha1="a46eed2fb919115c700fe805a1c76b4a8e3b7068" />
+	<File name="Modules/CalcSetup.lua" part="program" sha1="3ac96a03f2a9e59e3c1c36d6c5dab189df2694df" />
 	<File name="Modules/CalcTools.lua" part="program" sha1="1a2452220c960e2bf3dc3182ea8c778829366eb3" />
-	<File name="Modules/CalcTriggers.lua" part="program" sha1="0331a74c1ab67974a740e808a017ac0c49b962e9" />
-	<File name="Modules/Common.lua" part="program" sha1="d34af0e3926ae8e5b8cffa35fa3be39f57b552ed" />
+	<File name="Modules/CalcTriggers.lua" part="program" sha1="97988612b1c9541ac676b7e3d6a3c9c0d8b8217d" />
+	<File name="Modules/Common.lua" part="program" sha1="b89520ed5b278d1eecf41b13217c49f319178741" />
 	<File name="Modules/ConfigModBrowser.lua" part="program" sha1="7f6fbbbe76b9491cd8b7798df0ec87658146e787" />
-	<File name="Modules/ConfigOptions.lua" part="program" sha1="6fc3362e4fe4e75caf0641f9adabc9b8ae398660" />
-	<File name="Modules/Data.lua" part="program" sha1="a98901e6bff715fa617735ed9721bcf199cfcc08" />
+	<File name="Modules/ConfigOptions.lua" part="program" sha1="89940f0426688f739a797abbe8672472fef6324c" />
+	<File name="Modules/Data.lua" part="program" sha1="ee30ee24e1fcc3a6a697e02191ab58f488e64ad6" />
 	<File name="Modules/DataLegionLookUpTableHelper.lua" part="program" sha1="170699925a438275137ba621206800e29f453eb3" />
 	<File name="Modules/GzipCompat.lua" part="program" sha1="e7f5d0a05a4ba9154790ee84312b8ee29d2f2528" />
 	<File name="Modules/ItemSlotHelper.lua" part="program" sha1="72d614f0cdaf15826d86d1096e8121f182142074" />
 	<File name="Modules/ItemTools.lua" part="program" sha1="63b5348441a449aff71f209189cfa8ba0ec5b820" />
-	<File name="Modules/Localization.lua" part="program" sha1="498982dd9d52b537f14d396207896ef31b0ce7b4" />
+	<File name="Modules/Localization.lua" part="program" sha1="efa7f943fbc60e7b6ad214364a10f9a87caa3382" />
 	<File name="Modules/LocalizationItemText.lua" part="program" sha1="c7818226fabdc2f1f4b6c0c155c9f761b9bfb46f" />
 	<File name="Modules/Main.lua" part="program" sha1="fc396d0cf84560354bc75fd6a436501f86237d81" />
-	<File name="Modules/ModParser.lua" part="program" sha1="4958d89346b1a1838eb543626a94d174544e84d9" />
+	<File name="Modules/ModParser.lua" part="program" sha1="5bc3992f451ac3d2310da8cd518eb579986a1f0d" />
 	<File name="Modules/ModTools.lua" part="program" sha1="792ec7e1870495f9c13e157a974fa750a20569b0" />
 	<File name="Modules/StatDescriber.lua" part="program" sha1="c68300bef8be5114e57edf7c3933c4f37b2d1319" />
 	<File name="Modules/Utils.lua" part="program" sha1="faa38c133d65764ca355bf9783b93898dda94c38" />
@@ -1261,29 +1261,29 @@
 	<File name="SimpleGraphic/Fonts/backup/Liberation Sans.56.tga" part="runtime" sha1="4fe2ce621b23324a134957473c788a52fdd017e3" />
 	<File name="SimpleGraphic/Fonts/backup/Liberation Sans.64.tga" part="runtime" sha1="301ad24fae1b872d28632b9bfcb9f3e0889a0925" />
 	<File name="SimpleGraphic/Fonts/backup/Liberation Sans.tgf" part="runtime" sha1="4048906c89ff0fd7f8799d038978b96e5e7b40b9" />
-	<File name="SimpleGraphic/Fonts/Bitstream Vera Sans Mono.tgf" part="runtime" sha1="4d3d09c1def50ff2cfaee6a8f0a63cabf7a8bfea" />
-	<File name="SimpleGraphic/Fonts/Fontin Italic.tgf" part="runtime" sha1="4d3d09c1def50ff2cfaee6a8f0a63cabf7a8bfea" />
-	<File name="SimpleGraphic/Fonts/Fontin SmallCaps Italic.tgf" part="runtime" sha1="4d3d09c1def50ff2cfaee6a8f0a63cabf7a8bfea" />
-	<File name="SimpleGraphic/Fonts/Fontin SmallCaps.tgf" part="runtime" sha1="4d3d09c1def50ff2cfaee6a8f0a63cabf7a8bfea" />
-	<File name="SimpleGraphic/Fonts/Fontin.tgf" part="runtime" sha1="4d3d09c1def50ff2cfaee6a8f0a63cabf7a8bfea" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans Bold.tgf" part="runtime" sha1="4d3d09c1def50ff2cfaee6a8f0a63cabf7a8bfea" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.10.tga" part="runtime" sha1="fc647f1ef8159780fd823abea3b378dafa999046" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.12.tga" part="runtime" sha1="00190645b658b8a4f6f29d9de230160c03ff06fa" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.14.tga" part="runtime" sha1="0c2bac5365adacf4b3c6cb492a95b267b2cd2fd1" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.16.tga" part="runtime" sha1="5a55a518c29baa3b7621a4e94f01d212248fb261" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.18.tga" part="runtime" sha1="f7a6dc8ab2af71409f51f71d56bddfb247899885" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.20.tga" part="runtime" sha1="432e3e0dfa2fccc2855d74192f61fd16b6400585" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.22.tga" part="runtime" sha1="54278ebff0780e3104df59fca766fede550034a2" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.24.tga" part="runtime" sha1="bdfb47ab97e01cb7917c69678096b3f063313b3b" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.26.tga" part="runtime" sha1="89847bc3e37fe4113f612d6a6e9d7739c3d803f8" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.28.tga" part="runtime" sha1="1a91b204549967b46f2ee15622ff809096a75d38" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.32.tga" part="runtime" sha1="e1af268ad82bc9ad6e494abbb612853ec4ea241d" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.36.tga" part="runtime" sha1="9e2e1a5cff393d0e91d3494ad8f9c9ec73d64fe1" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.40.tga" part="runtime" sha1="b6e4adc480dbeae66d8d2af0d735f5a0d21b0f4d" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.48.tga" part="runtime" sha1="8aaf1d0572203a52322ac751a1dcffbc874e8e60" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.56.tga" part="runtime" sha1="9f663ded270baf2e73ef4c846027b5b3249391c6" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.64.tga" part="runtime" sha1="7ad7c529bba73618f37cc17d8c9067790887bb5c" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.tgf" part="runtime" sha1="2df922cda9eef96671a019b5fb26c03899edc08a" />
+	<File name="SimpleGraphic/Fonts/Bitstream Vera Sans Mono.tgf" part="runtime" sha1="7980a632f72a2bfa5c9cbf8df8d7576c27ea0780" />
+	<File name="SimpleGraphic/Fonts/Fontin Italic.tgf" part="runtime" sha1="7980a632f72a2bfa5c9cbf8df8d7576c27ea0780" />
+	<File name="SimpleGraphic/Fonts/Fontin SmallCaps Italic.tgf" part="runtime" sha1="7980a632f72a2bfa5c9cbf8df8d7576c27ea0780" />
+	<File name="SimpleGraphic/Fonts/Fontin SmallCaps.tgf" part="runtime" sha1="7980a632f72a2bfa5c9cbf8df8d7576c27ea0780" />
+	<File name="SimpleGraphic/Fonts/Fontin.tgf" part="runtime" sha1="7980a632f72a2bfa5c9cbf8df8d7576c27ea0780" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans Bold.tgf" part="runtime" sha1="7980a632f72a2bfa5c9cbf8df8d7576c27ea0780" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.10.tga" part="runtime" sha1="5613b6341e4767afe83a693f8125407f3c838670" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.12.tga" part="runtime" sha1="b47fbb4649f551c54f8a2d305d4ec76ec2a4af44" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.14.tga" part="runtime" sha1="ac733d97c90b7f20e7efaec91e9031d678d6e5c2" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.16.tga" part="runtime" sha1="6d91f62b4f912ef55c2657183cc3dfbf5833df5c" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.18.tga" part="runtime" sha1="d73fe31c6f80e24480377d5a3308ae17205f1a06" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.20.tga" part="runtime" sha1="2783f88806f3facad9078714cf2d22efc2f4f780" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.22.tga" part="runtime" sha1="73476310bf127a7cf06e802e61a6cce3401c0ade" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.24.tga" part="runtime" sha1="cbdf53dbc46239023f76a5a98931d67e4d13cccc" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.26.tga" part="runtime" sha1="4b320e33d411bc00bb0ada7848aec442e6586082" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.28.tga" part="runtime" sha1="ca31917073c7e3b09da958a4c1612ead64a65e48" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.32.tga" part="runtime" sha1="9b4f755bcdd5d590b5d58b81c33e631fce10a75b" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.36.tga" part="runtime" sha1="7aef33ef808ab7c3723e82cff1b58eefd393b03c" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.40.tga" part="runtime" sha1="e49362931ed8b1de0e939cf6e01b9d94bc46d209" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.48.tga" part="runtime" sha1="995c763c9d5f01840a9ce501ccb402122a91d113" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.56.tga" part="runtime" sha1="6b0f40128e19e8e03eb898323c6f5fdff4b7d1dd" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.64.tga" part="runtime" sha1="f00d733ba49c45f47306b64b2745283eb6885a9c" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.tgf" part="runtime" sha1="9b5ed140a61d831d969a1a1010ea05e54bb4cc7b" />
 	<File name="socket.dll" part="runtime" runtime="win32" sha1="927a3e6561385711aa563f70bdccdedf757d50ba" />
 	<File name="vcruntime140.dll" part="runtime" runtime="win32" sha1="ddd96f94427ec7a1a43b1ce2eca79a8383ca2457" />
 	<File name="vcruntime140_1.dll" part="runtime" runtime="win32" sha1="6359a51dd137998b579dc66876ff4e7abaf0cd7a" />
