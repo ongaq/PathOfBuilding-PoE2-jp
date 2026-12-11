@@ -9540,4 +9540,23 @@ return {
 	["Shadow"] = "シャドウ",
 	["Duelist"] = "デュエリスト",
 	["Abyssal Lich"] = "アビサルリッチ",
+
+	-- 画面での確認で見つかった未訳
+	["Minion Physical Max Hit"] = "ミニオンの物理最大ヒット",
+	["Minion Lightning Max Hit"] = "ミニオンの雷最大ヒット",
+	["Minion Cold Max Hit"] = "ミニオンの冷気最大ヒット",
+	["Minion Fire Max Hit"] = "ミニオンの火最大ヒット",
+	["Minion Chaos Max Hit"] = "ミニオンの混沌最大ヒット",
+	["ArmourBreak"] = "アーマー破壊",
+	["Switching to this tree will give you:"] = "このツリーに切り替えると以下が得られます:",
+	["Cannot fork"] = "分岐できない",
+
+	-- サイドバーの警告
+	["Full Dot DPS exceeds in game limit"] = "総DoT DPSがゲーム内の上限を超えています",
+	["You have too many passive points allocated"] = "パッシブポイントを割り当てすぎています",
+	["You have too many ascendancy points allocated"] = "アセンダンシーポイントを割り当てすぎています",
+	["You have too many secondary ascendancy points allocated"] = "2つ目のアセンダンシーのポイントを割り当てすぎています",
+	["You cannot pay Life costs of skills while You have Energy Shield and have Eternal Life allocated"] = "エナジーシールドがあり、エターナルライフを割り当てている間は、スキルのライフコストを支払えません",
+	["Energy Shield and Mana"] = "エナジーシールドとマナ",
+	["Unreserved life"] = "未リザーブライフ",
 }

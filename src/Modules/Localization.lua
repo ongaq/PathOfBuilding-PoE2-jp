@@ -537,9 +537,24 @@ local function lookupItemName(tbl, text)
 		end
 		-- 列挙の先頭に見出しが付く形 ("Aura/Buff Skills: スキル名, スキル名") は、先頭の要素を見出しごと訳す
 		if not titleJa and title:find(": ", 1, true) then
+			-- 見出しが訳せないもの ("You do not have enough Mana to use: スキル名, …" のような文) は列挙ではないので、
+			-- ここでは訳さず、後の文のパターンに任せる
+			local heading = title:match("^(.-): ")
+			if heading and lookup(heading) == heading then
+				return nil
+			end
 			local tr = lookup(title)
 			if tr ~= title then
 				titleJa = tr
+			end
+		end
+		-- 名前が訳せず、全体が PoB 独自の文のパターン ("You do not meet the Strength requirement of @") に
+		-- 当たるときは、アイテム名ではなく文として後の規則に任せる
+		if not titleJa then
+			for _, p in ipairs(localization.stringPatterns[localization.currentLang] or {}) do
+				if text:match(p.pat) then
+					return nil
+				end
 			end
 		end
 		return head .. (titleJa or title) .. ", " .. (tbl[baseName] or names.type[baseName])

@@ -2161,4 +2161,17 @@ return {
 	-- 1.0 のパッシブツリーの選択肢・クラス名
 	{ en = "Deflect Hits you take if you haven't Deflected Recently", ja = "直近受け流ししていなければ、受けるヒットを受け流す" },
 	{ en = "Grants Item: @", ja = "アイテムを付与: {1}" },
+
+	-- サイドバーの警告
+	{ en = "You do not meet the Strength requirement of @", ja = "{1}の筋力の要求値を満たしていません" },
+	{ en = "You do not meet the Dexterity requirement of @", ja = "{1}の器用さの要求値を満たしていません" },
+	{ en = "You do not meet the Intelligence requirement of @", ja = "{1}の知性の要求値を満たしていません" },
+	{ en = "You are exceeding jewel limit with the jewel @", ja = "ジュエル「{1}」の装着数の上限を超えています" },
+	{ en = "You are exceeding augment limit with: @", ja = "オーグメントの上限を超えています: {1}" },
+	{ en = "You have too many gems in your @ socket group", ja = "ソケットグループ「{1}」のジェムが多すぎます" },
+	{ en = "You do not have enough @% to use: @", ja = "{2}を使うための{1}%が足りません" },
+	{ en = "You do not have enough @ to use: @", ja = "{2}を使うための{1}が足りません" },
+	{ en = "You have too many @ lineage support gems allocated. Max allowed is #. Locations: @", ja = "{1}の系譜サポートジェムを割り当てすぎています。上限は{2}です。場所: {3}" },
+	{ en = "You have too many @ lineage support gems allocated. Max allowed is #.", ja = "{1}の系譜サポートジェムを割り当てすぎています。上限は{2}です。" },
+	{ en = "You have too many gem groups allocated. Max allowed is #. You have # non-item/non-granted gem groups allocated.", ja = "ジェムグループを割り当てすぎています。上限は{1}で、アイテムやスキル付与によらないジェムグループが{2}個あります。" },
 }
