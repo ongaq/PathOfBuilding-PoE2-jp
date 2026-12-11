@@ -86,6 +86,15 @@ def lua_str(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
 
 
+def translated(e: str, j: str) -> bool:
+    """英語 e に対する日本語 j が訳として使えるか。
+
+    クライアントの日本語データには、まだ訳されていない行が "[DNT] Caged Mammoth" や
+    "[DNT-UNUSED] Todo" のような仮の文字列で入っている。英語のままより悪いので使わない。
+    """
+    return bool(e and j and e != j and "DNT" not in j.upper())
+
+
 def read_existing_names() -> tuple[dict, dict]:
     """既存の TradeItemNamesJa.lua を読む（今のクライアントに無い旧ユニークの訳を引き継ぐため）。"""
     if not NAMES_OUT.exists():
@@ -102,7 +111,8 @@ def read_existing_names() -> tuple[dict, dict]:
         return re.sub(r"\\(.)", lambda m: "\n" if m.group(1) == "n" else m.group(1), s)
 
     def read(part: str) -> dict:
-        return {unescape(k): unescape(v) for k, v in re.findall(pat, part)}
+        pairs = ((unescape(k), unescape(v)) for k, v in re.findall(pat, part))
+        return {k: v for k, v in pairs if translated(k, v)}
 
     return read(text[:i]), read(text[i:j])
 
@@ -128,7 +138,7 @@ def gen_affixes(cache: Path) -> tuple[dict[str, str], dict[str, str]]:
     for i in range(en.row_count):
         e, j = en.string(i, "Name").strip(), ja.string(i, "Name").strip()
         # 作りかけのモッドは名前に "FIX ME" が入っている
-        if e and j and e != j and "FIX ME" not in e and "FIX ME" not in j:
+        if translated(e, j) and "FIX ME" not in e and "FIX ME" not in j:
             by_id[en.string(i, "Id")] = (e, j)
     used: dict[str, tuple[str, str]] = {}
     votes: dict[str, Counter] = {}
@@ -169,7 +179,7 @@ def gen_names(cache: Path) -> tuple[int, int, int, int, int]:
         if en.int(i, "Wordlist") != UNIQUE_WORDLIST:
             continue
         e, j = en.string(i, "Text"), ja.string(i, "Text2")
-        if e and j and e != j:
+        if translated(e, j):
             names.setdefault(e, j)
     # レア名の単語。レア名の日本語表示と、日本語のアイテム文を取り込むときに名前を英語へ戻すのに使う
     rare: dict[int, dict[str, str]] = {RARE_PREFIX_WORDLIST: {}, RARE_SUFFIX_WORDLIST: {}}
@@ -178,13 +188,13 @@ def gen_names(cache: Path) -> tuple[int, int, int, int, int]:
         if words is None:
             continue
         e, j = en.string(i, "Text").strip(), ja.string(i, "Text2").strip()
-        if e and j and e != j:
+        if translated(e, j):
             words.setdefault(e, j)
     types: dict[str, str] = {}
     en, ja = load_pair(cache, "baseitemtypes")
     for i in range(en.row_count):
         e, j = en.string(i, "Name"), ja.string(i, "Name")
-        if e and j and e != j:
+        if translated(e, j):
             types.setdefault(e, j)
     affix_ja, affix_by_mod = gen_affixes(cache)
     quality_types = gen_quality_types(cache)
@@ -234,7 +244,7 @@ def gen_game(cache: Path) -> tuple[int, int, int, int, int, int]:
     en, ja = load_pair(cache, "flavourtext")
     for i in range(en.row_count):
         fid, e, j = en.string(i, "Id"), en.string(i, "Text"), ja.string(i, "Text")
-        if fid and j and e != j:
+        if fid and translated(e, j):
             flavour[fid] = [l for l in j.replace("\r\n", "\n").split("\n")]
             flavour_id_by_text.setdefault(e.replace("\r\n", "\n").strip(), fid)
     # ジェムのフレーバーテキスト: PoB の Data/Skills は英語の行だけを持ち id が無いので、英語の全文から id を引けるようにする
@@ -253,13 +263,13 @@ def gen_game(cache: Path) -> tuple[int, int, int, int, int, int]:
     en, ja = load_pair(cache, "activeskills")
     for i in range(en.row_count):
         e, j = en.string(i, "DisplayName"), ja.string(i, "DisplayName")
-        if e and j and e != j:
+        if translated(e, j):
             skills.setdefault(e, j)
     passives: dict[str, str] = {}
     en, ja = load_pair(cache, "passiveskills")
     for i in range(en.row_count):
         e, j = en.string(i, "Name"), ja.string(i, "Name")
-        if e and j and e != j:
+        if translated(e, j):
             passives.setdefault(e, j)
     # ジェムのツールチップに出る文字列 (説明文・タグ・サポートの分類)。[A|B] のマークアップは PoB と同じく外す
     strings: dict[str, str] = {}
@@ -270,7 +280,7 @@ def gen_game(cache: Path) -> tuple[int, int, int, int, int, int]:
         k = req.key(i, "String")
         if k is not None and k < cs_en.row_count:
             e, j = cs_en.string(k, "Text"), cs_ja.string(k, "Text")
-            if e and j and e != j:
+            if translated(e, j):
                 strings.setdefault(statdesc.strip_markup(e), statdesc.strip_markup(j))
     for table, cols in (("gemeffects", ("Description",)), ("activeskills", ("Description",)),
                         ("gemtags", ("Name",)), ("supportgemfamily", ("Name",)),
@@ -280,14 +290,14 @@ def gen_game(cache: Path) -> tuple[int, int, int, int, int, int]:
             for col in cols:
                 e = statdesc.strip_markup(en.string(i, col)).replace("\r", "")
                 j = statdesc.strip_markup(ja.string(i, col)).replace("\r", "")
-                if e and j and e != j:
+                if translated(e, j):
                     strings.setdefault(e, j)
     # モッドのタグ (Mods の ImplicitTags) の表示名。表示名の無いタグ (physical_damage など) は内部用で載せない
     mod_tags: dict[str, str] = {}
     en, ja = load_pair(cache, "tags")
     for i in range(en.row_count):
         tid, j = en.string(i, "Id"), ja.string(i, "DisplayText")
-        if tid and j:
+        if tid and j and "DNT" not in j.upper():
             mod_tags[tid] = j
 
     lines = [
@@ -342,7 +352,7 @@ def skill_level_patterns(cache: Path) -> dict[str, str]:
     # PoB のデータに残る旧スキル名（今のクライアントでは Bind Spectre / Summon Companion に改名済み）
     names += [("Summon Spectre", "スペクター召喚"), ("Tamed Companion", "テイムコンパニオン")]
     for e, j in names:
-        if e and j and e != j:
+        if translated(e, j):
             out.setdefault(f"# to Level of all {e} Skills", f"全ての{j}スキルのレベル {{1}}")
     return out
 
