@@ -202,6 +202,16 @@ def generate(csd_paths: list[Path], out: Path = OUT, extra: dict[str, str] | Non
                     pairs[e] = j
                     stats["pairs"] += 1
 
+    # 複数行の効果文の箇条書きの行 ("•First Trap: ...", "• 1 Helmet socket") は、パッシブツリーのデータでは
+    # 行頭の "•" が無い形で 1 行ずつ入っている。"•" を外した形も入れる (訳の "•" も外す)
+    for e, j in list(pairs.items()):
+        if e.startswith("•") and j:
+            e2 = e.lstrip("•").lstrip()
+            j2 = j.lstrip("•").lstrip()
+            if e2 and e2 not in pairs:
+                pairs[e2] = j2
+                stats["bullet"] = stats.get("bullet", 0) + 1
+
     for e, j in (extra or {}).items():
         if e not in pairs:
             pairs[e] = j

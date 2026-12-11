@@ -329,6 +329,11 @@ local function lookupGrantsSkill(text)
 	end
 	local level, skill = name:match("^Level (%d+) (.+)$")
 	local ja = game.skills[skill or name]
+	-- ActiveSkills に訳が無いスキル (1.0 で増えた "Demon Magus" など) は、ジェムのベースアイテム名の訳で補う
+	local names = localization.itemNames[localization.currentLang]
+	if not ja and names and names.type then
+		ja = names.type[skill or name]
+	end
 	if not ja then
 		return nil
 	end
