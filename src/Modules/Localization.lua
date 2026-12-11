@@ -890,6 +890,34 @@ function lookup(text)
 			return result
 		end
 	end
+	-- フォーク: 選択肢が複数あるノードの切り替えのプルダウンは、同じ名前の選択肢を "名前: 効果文; 効果文" の形で並べる
+	-- (名前にも ": " が入ることがある: "Target: Cadigan's Forge: ...")。名前と全ての効果文が訳せるときだけ訳す
+	local colonPos = 1
+	while true do
+		local s, e = body:find(": ", colonPos, true)
+		if not s then
+			break
+		end
+		local optName, optStats = body:sub(1, s - 1), body:sub(e + 1)
+		local nameJa = lookup(optName)
+		if nameJa ~= optName and optStats ~= "" then
+			local parts = {}
+			for part in (optStats .. "; "):gmatch("(.-); ") do
+				local tr = part ~= "" and lookup(part) or part
+				if tr == part then
+					parts = nil
+					break
+				end
+				parts[#parts + 1] = tr
+			end
+			if parts then
+				local result = (prefix or "") .. nameJa .. ": " .. table.concat(parts, "; ") .. (suffix or "")
+				memo[text] = result
+				return result
+			end
+		end
+		colonPos = e + 1
+	end
 	-- ノーヒット記録: 次回以降同じ text で照合し直さないよう false を残す
 	if index then
 		memo[text] = false

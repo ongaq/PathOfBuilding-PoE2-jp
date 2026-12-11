@@ -238,6 +238,36 @@ def gen_names(cache: Path) -> tuple[int, int, int, int, int]:
     return len(names), len(types), legacy, len(affix_ja), len(affix_by_mod)
 
 
+def read_existing_game() -> dict:
+    """既存の ja_game.lua の skills / passives / strings / flavour を読む（今のクライアントに無い訳を引き継ぐため）。"""
+    if not GAME_OUT.exists():
+        return {}
+    lstr = r'"((?:[^"\\]|\\.)*)"'
+
+    def unescape(s: str) -> str:
+        return re.sub(r"\\(.)", lambda m: "\n" if m.group(1) == "n" else m.group(1), s)
+
+    out: dict = {}
+    section = None
+    for line in GAME_OUT.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^\t(\w+) = \{$", line)
+        if m:
+            section = m.group(1)
+            out[section] = {}
+            continue
+        if section is None:
+            continue
+        if section == "flavour":
+            m = re.match(r"^\t\t\[" + lstr + r"\] = \{ (.*) \},$", line)
+            if m:
+                out[section][unescape(m.group(1))] = [unescape(s) for s in re.findall(lstr, m.group(2))]
+        else:
+            m = re.match(r"^\t\t\[" + lstr + r"\] = " + lstr + r",$", line)
+            if m:
+                out[section][unescape(m.group(1))] = unescape(m.group(2))
+    return out
+
+
 def gen_game(cache: Path) -> tuple[int, int, int, int, int, int]:
     flavour: dict[str, list[str]] = {}
     flavour_id_by_text: dict[str, str] = {}
@@ -299,6 +329,17 @@ def gen_game(cache: Path) -> tuple[int, int, int, int, int, int]:
         tid, j = en.string(i, "Id"), ja.string(i, "DisplayText")
         if tid and j and "DNT" not in j.upper():
             mod_tags[tid] = j
+
+    # 今のクライアントから消えたスキル名・パッシブ名・文字列・フレーバーテキストの訳は、既存の出力から引き継ぐ。
+    # PoB は旧版のツリー (TreeData/0_4 など) や旧ユニークも扱うので、消すとそれらが英語に戻る
+    old = read_existing_game()
+    for name, cur in (("skills", skills), ("passives", passives), ("strings", strings)):
+        for k, v in old.get(name, {}).items():
+            if k not in cur and translated(k, v):
+                cur[k] = v
+    for k, v in old.get("flavour", {}).items():
+        if k not in flavour and v and not any("DNT" in l.upper() for l in v):
+            flavour[k] = v
 
     lines = [
         "-- Path of Building",

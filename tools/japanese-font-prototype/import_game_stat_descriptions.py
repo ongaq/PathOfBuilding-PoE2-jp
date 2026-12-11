@@ -150,6 +150,21 @@ def _split_by_line(en_lines: list[str], ja_lines: list[str]):
     return out
 
 
+def read_existing(path: Path) -> dict[str, str]:
+    """既存の ja_stats_game.lua の en → ja を読む。"""
+    if not path.exists():
+        return {}
+    lstr = r'"((?:[^"\\]|\\.)*)"'
+
+    def unescape(s: str) -> str:
+        return re.sub(r"\\(.)", lambda m: "\n" if m.group(1) == "n" else m.group(1), s)
+
+    out = {}
+    for m in re.finditer(r"\{ en = " + lstr + r", ja = " + lstr + r" \}", path.read_text(encoding="utf-8")):
+        out[unescape(m.group(1))] = unescape(m.group(2))
+    return out
+
+
 def lua_escape(s: str) -> str:
     return s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
 
@@ -216,6 +231,13 @@ def generate(csd_paths: list[Path], out: Path = OUT, extra: dict[str, str] | Non
         if e not in pairs:
             pairs[e] = j
             stats["extra"] += 1
+
+    # 今のクライアントから消えた効果文 (旧リーグのツリー・旧ユニークなど) の訳は、既存の出力から引き継ぐ。
+    # PoB は旧版のツリー (TreeData/0_4 など) も読むので、消すとそのツリーのビルドが英語に戻る
+    for e, j in read_existing(out).items():
+        if e not in pairs and j and e != j and "DNT" not in j.upper():
+            pairs[e] = j
+            stats["legacy"] = stats.get("legacy", 0) + 1
 
     lines = [
         "-- Path of Building",

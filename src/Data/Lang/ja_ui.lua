@@ -2140,7 +2140,7 @@ return {
 	{ en = "You have # Weapon set # passives available", ja = "武器セット{2}のパッシブをあと{1}個割り当てられます" },
 	{ en = "Building Report Paths...", ja = "レポートの経路を作成中..." },
 	{ en = "Building Report Paths... (#%)", ja = "レポートの経路を作成中... ({1}%)" },
-	{ en = "Choose @", ja = "{1}を選択" },
+	{ en = "Choose @", ja = "{1}を選択", strict = true },
 	{ en = "#% chance to Pierce an Enemy", ja = "{1}%の確率で敵を貫通する" },
 	{ en = "Base Maximum Nightguard is #", ja = "基礎最大ナイトガードは{1}" },
 	{ en = "# to Maximum Nightguard per Level", ja = "レベルごとに最大ナイトガード{1}" },
@@ -2157,4 +2157,8 @@ return {
 	{ en = "#% increased Movement Speed Penalty while Blocking", ja = "ブロック中の移動スピードペナルティが{1}%増加する" },
 	{ en = "#% Increased Blind Effect per Darkness spent in the last # seconds up to #%", ja = "過去{2}秒間に消費したダークネスごとに盲目の効果が{1}%増加する、最大{3}%" },
 	{ en = "#% Increased Chaos Damage per Darkness spent in the last # seconds up to #%", ja = "過去{2}秒間に消費したダークネスごとに混沌ダメージが{1}%増加する、最大{3}%" },
+
+	-- 1.0 のパッシブツリーの選択肢・クラス名
+	{ en = "Deflect Hits you take if you haven't Deflected Recently", ja = "直近受け流ししていなければ、受けるヒットを受け流す" },
+	{ en = "Grants Item: @", ja = "アイテムを付与: {1}" },
 }
