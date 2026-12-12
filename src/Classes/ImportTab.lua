@@ -1158,14 +1158,15 @@ function ImportTabClass:ImportItemsAndSkills(charData)
 				or mainItem and mainItem.base.type == "Two Hand Mace" and mainItem.base.type or "One Hand Mace"
 			local offType = requiredWeaponType ~= "Two Hand Mace" and offItem and offItem.base.type or "Unarmed"
 			local maceSkills = self.build.data.characterMeleeSkills[mainType]
-			gemId = (maceSkills[offType] or maceSkills.Unarmed)[1].id
+			gemId = (maceSkills[offType] or maceSkills.Unarmed or maceSkills.Any)[1].id -- フォーク: 1.0 のデータは逆手の既定を Any に持つ
 		elseif typeLine:match("Spear Stab") then
 			local mainItem = self.build.itemsTab.items[self.build.itemsTab.activeItemSet["Weapon 1"].selItemId]
 			local swapItem = self.build.itemsTab.items[self.build.itemsTab.activeItemSet["Weapon 1 Swap"].selItemId]
 			local slot = (not mainItem or mainItem.base.type ~= "Spear") and swapItem and swapItem.base.type == "Spear" and "Weapon 2 Swap" or "Weapon 2"
 			local offItem = self.build.itemsTab.items[self.build.itemsTab.activeItemSet[slot].selItemId]
 			local offType = offItem and offItem.base.tags.buckler and "Buckler" or "Unarmed"
-			gemId = self.build.data.characterMeleeSkills.Spear[offType][1].id
+			local spearSkills = self.build.data.characterMeleeSkills.Spear
+			gemId = (spearSkills[offType] or spearSkills.Any)[1].id -- フォーク: 1.0 のデータは逆手の既定を Any に持つ
 		end
 
 		if gemId then
