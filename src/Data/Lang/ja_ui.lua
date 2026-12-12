@@ -2174,4 +2174,17 @@ return {
 	{ en = "You have too many @ lineage support gems allocated. Max allowed is #. Locations: @", ja = "{1}の系譜サポートジェムを割り当てすぎています。上限は{2}です。場所: {3}" },
 	{ en = "You have too many @ lineage support gems allocated. Max allowed is #.", ja = "{1}の系譜サポートジェムを割り当てすぎています。上限は{2}です。" },
 	{ en = "You have too many gem groups allocated. Max allowed is #. You have # non-item/non-granted gem groups allocated.", ja = "ジェムグループを割り当てすぎています。上限は{1}で、アイテムやスキル付与によらないジェムグループが{2}個あります。" },
+
+	-- 1.0 の取り込み (腐敗のデバフ・ガード・プロスペロのコイン)
+	{ en = "(base damage)", ja = "(基本ダメージ)" },
+	{ en = "(extra damage while target has Decay)", ja = "(対象が腐敗を持つ間の追加ダメージ)" },
+	{ en = "(Decay uptime)", ja = "(腐敗の稼働率)" },
+	{ en = "(from other sources)", ja = "(その他の発生源から)" },
+	{ en = "(enemy is always Decayed)", ja = "(敵は常に腐敗を付与されている)" },
+	{ en = "(Decay inflicted per second)", ja = "(毎秒付与する腐敗)" },
+	{ en = "(Decay removed per second)", ja = "(毎秒取り除く腐敗)" },
+	{ en = "(guard)", ja = "(ガード)" },
+	{ en = "(maximum guard: 200% of maximum energy shield)", ja = "(ガードの最大値: 最大エナジーシールドの200%)" },
+	{ en = "(maximum guard: 200% of maximum life)", ja = "(ガードの最大値: 最大ライフの200%)" },
+	{ en = "#% uptime", ja = "稼働率 {1}%" },
 }
