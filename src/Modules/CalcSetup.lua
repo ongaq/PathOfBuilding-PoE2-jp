@@ -1002,8 +1002,8 @@ function calcs.initEnv(build, mode, override, specEnv)
 		modDB:NewMod("MovementSpeed", "INC", data.characterConstants["movement_velocity_+%_per_10_rampage_stacks"], "Base", { type = "Multiplier", var = "Rampage", limit = data.characterConstants["max_rampage_stacks"] / 20, div = 20 })
 		modDB:NewMod("Speed", "INC", 5, "Base", ModFlag.Attack, { type = "Multiplier", var = "SoulEater"})
 		modDB:NewMod("Speed", "INC", 5, "Base", ModFlag.Cast, { type = "Multiplier", var = "SoulEater" })
-		modDB:NewMod("ActiveTrapLimit", "BASE", data.characterConstants["base_number_of_traps_allowed"], "Base")
-		modDB:NewMod("ActiveMineLimit", "BASE", data.characterConstants["base_number_of_remote_mines_allowed"], "Base")
+		modDB:NewMod("ActiveTrapLimit", "BASE", data.characterConstants["base_number_of_traps_allowed"] or data.characterConstants["TrapBaseLimit"] or 0, "Base")
+		modDB:NewMod("ActiveMineLimit", "BASE", data.characterConstants["base_number_of_remote_mines_allowed"] or 0, "Base")
 		modDB:NewMod("MineThrowCount", "BASE", 1, "Base")
 		modDB:NewMod("TrapThrowCount", "BASE", 1, "Base")
 		modDB:NewMod("ActiveBrandLimit", "BASE", 3, "Base")
@@ -1240,6 +1240,9 @@ function calcs.initEnv(build, mode, override, specEnv)
 			end
 			-- ignore item in Ring 3 if The Unseen Hand is not allocated
 			if slotName == "Ring 3" and not nodesModsList:Flag(nil, "AdditionalRingSlot") then
+				goto continue
+			end
+			if slotName:match("Prospero's Coin") and not nodesModsList:Flag(nil, "EnableProsperosCoins") then
 				goto continue
 			end
 			local item
@@ -1744,7 +1747,7 @@ function calcs.initEnv(build, mode, override, specEnv)
 					env.itemModDB.conditions[item.title:gsub(" ", "")] = item.classRestriction
 				end
 				if item.charmLimit then
-					env.modDB:NewMod("CharmLimit", "BASE", item.charmLimit, item.title)
+					env.modDB:NewMod("CharmLimit", "BASE", item.charmLimit, item.modSource)
 				end
 				if item.spiritValue and not nodesModsList:Flag(nil, "CannotGainSpiritFromEquipment") then
 					env.modDB:NewMod("Spirit", "BASE", item.spiritValue, item.title)
@@ -2329,7 +2332,9 @@ function calcs.initEnv(build, mode, override, specEnv)
 					if gemInstance.enabled and (gemInstance.gemData or gemInstance.grantedEffect) then
 						local grantedEffectList = gemInstance.gemData and gemInstance.gemData.grantedEffectList or { gemInstance.grantedEffect }
 						for index, grantedEffect in ipairs(grantedEffectList) do
-							if not grantedEffect.support and not grantedEffect.hideFromSideBar and (not grantedEffect.hasGlobalEffect or gemInstance["enableGlobal"..index]) then
+							-- Some command gems have no stat sets to calculate.
+							if not grantedEffect.support and not grantedEffect.hideFromSideBar and grantedEffect.statSets[1]
+								and (not grantedEffect.hasGlobalEffect or gemInstance["enableGlobal"..index]) then
 								slotHasActiveSkill = true
 								if gemInstance.gemData and not virtuousMoteSkillCounted[gemInstance] and not (group.gemList[gemIndex].fromNode or group.gemList[gemIndex].fromTree or group.gemList[gemIndex].fromItem) then
 									virtuousMoteSkillCounted[gemInstance] = true
@@ -2425,6 +2430,52 @@ function calcs.initEnv(build, mode, override, specEnv)
 								Dex = gemInstance.reqDex,
 								Int = gemInstance.reqInt,
 							})
+						end
+					end
+				end
+
+				-- Supports with Attack and Spell versions of their skill only grant the versions matching the skills they support,
+				-- or the first version if they support neither
+				local supportedContexts = { }
+				for _, activeSkill in ipairs(socketGroupSkillList) do
+					if not activeSkill.activeEffect.grantedEffect.supportContext then
+						for _, effect in ipairs(activeSkill.effectList) do
+							if effect.srcInstance and effect.grantedEffect.support then
+								local contexts = supportedContexts[effect.srcInstance] or { }
+								supportedContexts[effect.srcInstance] = contexts
+								contexts.attack = contexts.attack or activeSkill.skillTypes[SkillType.Attack]
+								contexts.spell = contexts.spell or activeSkill.skillTypes[SkillType.Spell]
+							end
+						end
+					end
+				end
+				local removedSkills
+				local hasContextSkill = { }
+				for i = 1, #socketGroupSkillList do
+					local activeSkill = socketGroupSkillList[i]
+					local context = activeSkill.activeEffect.grantedEffect.supportContext
+					if context then
+						local gem = activeSkill.activeEffect.srcInstance
+						local contexts = supportedContexts[gem]
+						local keep
+						if contexts and (contexts.attack or contexts.spell) then
+							keep = contexts[context]
+						else
+							keep = not hasContextSkill[gem]
+						end
+						hasContextSkill[gem] = true
+						if not keep then
+							removedSkills = removedSkills or { }
+							removedSkills[activeSkill] = true
+						end
+					end
+				end
+				if removedSkills then
+					for _, list in ipairs({ socketGroupSkillList, env.player.activeSkillList }) do
+						for i = #list, 1, -1 do
+							if removedSkills[list[i]] then
+								t_remove(list, i)
+							end
 						end
 					end
 				end
@@ -2672,12 +2723,11 @@ function calcs.initEnv(build, mode, override, specEnv)
 	end
 
 	-- Gem Studded, Gemling notable support
-	if (slotSupportGemSocketsCount.R >= slotSupportGemSocketsCount.G) and (slotSupportGemSocketsCount.R >= slotSupportGemSocketsCount.B) then
-		env.modDB.conditions["MostNumerousRedSocketedSupports"] = true;
-	elseif (slotSupportGemSocketsCount.G >= slotSupportGemSocketsCount.R) and (slotSupportGemSocketsCount.G >= slotSupportGemSocketsCount.B) then
-		env.modDB.conditions["MostNumerousGreenSocketedSupports"] = true;
-	elseif (slotSupportGemSocketsCount.B >= slotSupportGemSocketsCount.R) and (slotSupportGemSocketsCount.B >= slotSupportGemSocketsCount.G) then
-		env.modDB.conditions["MostNumerousBlueSocketedSupports"] = true;
+	local mostNumerousSupportCount = m_max(slotSupportGemSocketsCount.R, slotSupportGemSocketsCount.G, slotSupportGemSocketsCount.B)
+	if mostNumerousSupportCount > 0 then
+		env.modDB.conditions["MostNumerousRedSocketedSupports"] = slotSupportGemSocketsCount.R == mostNumerousSupportCount
+		env.modDB.conditions["MostNumerousGreenSocketedSupports"] = slotSupportGemSocketsCount.G == mostNumerousSupportCount
+		env.modDB.conditions["MostNumerousBlueSocketedSupports"] = slotSupportGemSocketsCount.B == mostNumerousSupportCount
 	end
 
 	return env, cachedPlayerDB, cachedEnemyDB, cachedMinionDB

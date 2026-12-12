@@ -129,6 +129,22 @@ local function baseHasImplicitLine(item, line)
 	return false
 end
 
+-- Copied items list granted skills in their own section, without an "(implicit)" tag
+local function isGrantedSkillSection(rawLines, l)
+	local foundSkill = false
+	while rawLines[l] and rawLines[l] ~= "--------" do
+		local line = rawLines[l]:gsub("%b{}", "")
+		if line ~= "" then
+			if not line:match("^Grants Skill:") then
+				return false
+			end
+			foundSkill = true
+		end
+		l = l + 1
+	end
+	return foundSkill
+end
+
 -- Special function to store unique instances of modifier on specific item slots
 -- that require special handling for ItemConditions. Only called if line #224 is
 -- uncommented
@@ -547,7 +563,7 @@ function ItemClass:ParseRaw(raw, rarity, highQuality, forcedBaseId)
 			if unidentifiedBase and not identifiedBase then
 				unidentified = true
 				self.name = "Unidentified item"
-				self.baseName = self.rawLines[l]
+				self.baseName = unidentifiedBase.name
 				self.base = unidentifiedBase
 			else
 				self.name = self.rawLines[l]
@@ -696,6 +712,7 @@ function ItemClass:ParseRaw(raw, rarity, highQuality, forcedBaseId)
 	local hasSerializedCraftedAffixes
 	local gameModeStage = "FINDIMPLICIT"
 	local foundExplicit, foundImplicit
+	local inGrantedSkillSection = false
 	local linePrefix = ""
 	local linePostfix = ""
 	while self.rawLines[l] do
@@ -708,6 +725,7 @@ function ItemClass:ParseRaw(raw, rarity, highQuality, forcedBaseId)
 			linePrefix = ""
 			linePostfix = ""
 			self.checkSection = true
+			inGrantedSkillSection = false
 		elseif line == "Sanctified" then
 			self.sanctified = true
 			self.corruptible = false
@@ -798,7 +816,12 @@ function ItemClass:ParseRaw(raw, rarity, highQuality, forcedBaseId)
 			line = linePrefix .. line .. linePostfix
 			local lineIsBaseImplicit = mode == "GAME" and not self.crafted and baseHasImplicitLine(self, line)
 			if self.checkSection then
-				if gameModeStage == "IMPLICIT" then
+				if mode == "GAME" and gameModeStage ~= "EXPLICIT" and gameModeStage ~= "DONE" and isGrantedSkillSection(self.rawLines, l) then
+					-- Granted skills are implicits, so the explicits are still to come
+					gameModeStage = "IMPLICIT"
+					foundImplicit = true
+					inGrantedSkillSection = true
+				elseif gameModeStage == "IMPLICIT" then
 					if foundImplicit and not lineIsBaseImplicit then
 						-- There were definitely implicits, so any following non-base-implicit modifiers must be explicits
 						gameModeStage = "EXPLICIT"
@@ -1006,7 +1029,7 @@ function ItemClass:ParseRaw(raw, rarity, highQuality, forcedBaseId)
 						reportedWeaponStats.PhysicalMin, reportedWeaponStats.PhysicalMax = tonumber(min), tonumber(max)
 					end
 				-- Anything else is an explicit with a colon in it (Fortress Covenant, Pure Talent, etc) unless it's part of the custom name
-				elseif not lineIsBaseImplicit and not (self.name:match(specName) and self.name:match(specVal)) then
+				elseif not lineIsBaseImplicit and not inGrantedSkillSection and not (self.name:match(specName) and self.name:match(specVal)) then
 					foundExplicit = true
 					gameModeStage = "EXPLICIT"
 				end
@@ -1106,6 +1129,8 @@ function ItemClass:ParseRaw(raw, rarity, highQuality, forcedBaseId)
 				end
 				local baseCandidates = data.itemBasesByName[baseName]
 				if baseCandidates then
+					-- Old base names resolve to the renamed base
+					baseName = baseCandidates[1].name
 					-- Items with variants can have multiple bases
 					self.baseLines[baseName] = {
 						line = baseName,
@@ -2524,7 +2549,10 @@ function ItemClass:GetSocketedAugmentTypes()
 	local baseType = self.base.weapon and "weapon" or self.base.armour and "armour" or (self.base.tags.wand or self.base.tags.staff or self.base.tags.sceptre) and "caster"
 	local specificType =
 		(subType == "warstaff" and "quarterstaff") or
+		(itemType == "shield" and subType == "armour" and "tower shield") or
 		(itemType == "shield" and subType == "evasion" and "buckler") or
+		(itemType == "shield" and subType == "armour/evasion" and "targe") or
+		(itemType == "shield" and subType == "armour/energy shield" and "crest shield") or
 		itemType
 
 	if self.socketedAugmentTypeOverride then
