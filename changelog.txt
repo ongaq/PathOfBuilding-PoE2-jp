@@ -1,60 +1,60 @@
 VERSION[0.26.0][2026/12/14]
 
---- New to Path of Building ---
-* Update new base types, modifiers, and skills (vaisest, Wires77, TPlant)
-* Add support for updated 1.0 passive wording (soukipedia)
-* Show only the selected Warband's passives on Master at Arms (AdamZ-8113)
-* Add support for Companion Revival Time (Blitz54)
-* Add support for `attack area of effect` and `movement speed penalty per skill type` (Blitz54)
-* Add support for 1.0 capped scaling and 8-second hazard trigger passives (soukipedia)
-* Add support for new Keystone "Withering Disintegration" (AdamZ-8113)
-* Add support for Cat O' Nine Tails thorns damage percent of life parsing (NavroO)
-* Add support for Prospero's Blade and Coins (Wires77)
-* Add support for Guard (cupkax)
-* Add support for flask-based Guard gain sources (cupkax)
-* Add the 1.0 Decay debuff (poikende)
-* Add support for trap crafting and import (Wires77)
-* Fix trade categories for 1.0 (vaisest)
-* Add support for Hand Wraps defences per 2 player levels (juddisjudd)
-* Add support for Knight and Master at Arms ascendancy wording (filipecavalc)
-* Add support for 1.0 Brutality (g3kster)
+--- 新機能 ---
+* 新しいベースタイプ・mod・スキルを更新（vaisest、Wires77、TPlant）
+* 1.0 で更新されたパッシブの文言に対応（soukipedia）
+* 武具マスターで、選んだウォバンドのパッシブだけを表示（AdamZ-8113）
+* コンパニオンの復活時間に対応（Blitz54）
+* 「アタックの効果範囲」と「スキルの種類ごとの移動速度ペナルティ」に対応（Blitz54）
+* 1.0 の上限のある「〜ごとに」の効果と、8 秒ごとにハザードをトリガーするパッシブに対応（soukipedia）
+* 新しいキーストーン「ウィザリングディスインテグレーション」に対応（AdamZ-8113）
+* 九尾の猫の、ライフの%に等しい棘ダメージのmodの読み取りに対応（NavroO）
+* プロスペロの刃とコインに対応（Wires77）
+* ガードに対応（cupkax）
+* フラスコからガードを得る効果に対応（cupkax）
+* 1.0 の腐敗のデバフを追加（poikende）
+* トラップのクラフトと取り込みに対応（Wires77）
+* 1.0 のトレードのカテゴリを修正（vaisest）
+* ラップ（グローブ）の、プレイヤーのレベル 2 ごとに得る防御力に対応（juddisjudd）
+* ナイトと武具マスターのアセンダンシーの文言に対応（filipecavalc）
+* 1.0 のブルータリティに対応（g3kster）
 
---- Fixed Crashes ---
-* Fix Bone Shrapnel and Frozen Spite crashing Full DPS calculations (AdamZ-8113)
-* Fix several crashes involving skill gems, searches and Charm Limit (AdamZ-8113)
-* Fix modifiers without sources in breakdowns (AdamZ-8113)
-* Fix crash when loading builds with removed skill stat sets (AdamZ-8113)
+--- クラッシュの修正 ---
+* ボーンシュラプネルとフローズンスパイトで、フルDPSの計算が落ちる不具合を修正（AdamZ-8113）
+* スキルジェム・検索・チャーム上限にかかわる、いくつかのクラッシュを修正（AdamZ-8113）
+* 内訳で、発生元の無いmodがあると落ちる不具合を修正（AdamZ-8113）
+* 削除されたスキルのステータスセットを持つビルドを読み込むと落ちる不具合を修正（AdamZ-8113）
 
---- User Interface ---
-* Report unrecognised skills and supports on character import (Popcorn8493)
-* Show multiple choice description when nothing is selected (vaisest)
+--- 画面 ---
+* キャラクターの取り込みで、認識できないスキルとサポートを知らせるように変更（Popcorn8493）
+* 複数の選択肢から選ぶノードで、何も選んでいないときも説明を表示（vaisest）
 
---- Fixed Calculations ---
-* Update Twister hit rate to not scale with attack speed (Alzucard)
-* Fix Gem Studded not accepting equally numerous gems and only affecting mana cost (vaisest)
-* Apply additional base attack time to several skills (g3kster)
+--- 計算の修正 ---
+* ツイスターのヒットの頻度が、アタック速度で増えないように変更（Alzucard）
+* ジェムの嵌め込みが、同じ数のジェムを受け付けず、マナコストにしか効かなかった不具合を修正（vaisest）
+* いくつかのスキルに、追加の基礎アタック時間を適用（g3kster）
 
---- Fixed Behaviours ---
-* Fix support granted skills gaining corruption level of the supported gem (Celteron)
-* Fix Flicker Strike granting attack speed to the first hit (vaisest)
-* Fix charged staff not being limited to quarterstaff attacks (vaisest)
-* Fix runes for new shield types (Blitz54)
-* Fix Living Bomb being an item skill (vaisest)
-* Fix import of multiple choice variant nodes (Wires77)
+--- 動作の修正 ---
+* サポートが付与するスキルが、サポートされたジェムのコラプトのレベルを受け継いでいた不具合を修正（Celteron）
+* フリッカーストライクが、最初のヒットにアタック速度を与えていた不具合を修正（vaisest）
+* チャージドスタッフが、クォータースタッフのアタックに限られていなかった不具合を修正（vaisest）
+* 新しい種類の盾のルーンを修正（Blitz54）
+* リビングボムがアイテムのスキルとして扱われていた不具合を修正（vaisest）
+* 複数の選択肢から選ぶノードの取り込みを修正（Wires77）
 
---- Accuracy Improvements ---
-* Rename Darkness to Nightguard (vaisest)
+--- 精度の向上 ---
+* ダークネスの名前をナイトガードに変更（vaisest）
 
---- Fixed Bugs ---
-* Fix nil index for gems with Vaal in their id but no secondary effect (tony-stark-eth)
-* Fix .build export using wrong passive IDs (Wires77)
-* Fix `tracePath` being lost when allocating attributes via popup (majochem)
-* Fix calculation failing when trap or remote mine limit constants are missing (tony-stark-eth)
-* Fix unsupported mods being dropped when pasting items with a granted skill section (Jetttyy777)
-* Fix Abyssal Lich nodes missing (vaisest)
-* Fix hyphenated gem names being dropped when pasting (YayFeminism)
-* Keep mod rolls on items with runes when loading a build (Jetttyy777)
-* Fix equipment and character import issues following the 1.0 data export (AdamZ-8113)
+--- 不具合の修正 ---
+* ID に Vaal を含むが二次効果の無いジェムで、nil を参照する不具合を修正（tony-stark-eth）
+* .build の書き出しで、間違ったパッシブの ID を使っていた不具合を修正（Wires77）
+* ポップアップで能力値を振り分けたときに、経路（tracePath）が失われる不具合を修正（majochem）
+* トラップやリモートマインの上限の定数が無いときに、計算が失敗する不具合を修正（tony-stark-eth）
+* 付与されるスキルの欄があるアイテムを貼り付けたときに、対応していないmodが消える不具合を修正（Jetttyy777）
+* アビサルリッチのノードが抜けていた不具合を修正（vaisest）
+* ハイフンを含むジェムの名前が、貼り付けで消える不具合を修正（YayFeminism）
+* ビルドを読み込んだときに、ルーンを付けたアイテムのmodのロールを保つように変更（Jetttyy777）
+* 1.0 のデータの書き出し後に起きた、装備とキャラクターの取り込みの不具合を修正（AdamZ-8113）
 
 VERSION[0.25.0-jp.2][2026/12/12]
 

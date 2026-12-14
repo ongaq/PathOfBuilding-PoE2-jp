@@ -2187,4 +2187,10 @@ return {
 	{ en = "(maximum guard: 200% of maximum energy shield)", ja = "(ガードの最大値: 最大エナジーシールドの200%)" },
 	{ en = "(maximum guard: 200% of maximum life)", ja = "(ガードの最大値: 最大ライフの200%)" },
 	{ en = "#% uptime", ja = "稼働率 {1}%" },
+
+	-- 0.26.0 の取り込み
+	{ en = "Items and skills imported, but # unrecognised gem was skipped.", ja = "アイテムとスキルを取り込みましたが、認識できないジェム {1} 個を飛ばしました。" },
+	{ en = "Items and skills imported, but # unrecognised gems were skipped.", ja = "アイテムとスキルを取り込みましたが、認識できないジェム {1} 個を飛ばしました。" },
+	{ en = "@ (and # socketed support)", ja = "{1}（ソケットしたサポート {2} 個を含む）" },
+	{ en = "@ (and # socketed supports)", ja = "{1}（ソケットしたサポート {2} 個を含む）" },
 }

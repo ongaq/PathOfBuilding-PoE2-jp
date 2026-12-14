@@ -9591,4 +9591,20 @@ return {
 	["Use this for burst damage against an enemy that is already fully Decayed."] = "すでに腐敗が最大まで付与された敵へのバーストダメージを見るときに使う。",
 	["Living Bolt (Attack)"] = "リビングボルト (アタック)",
 	["Living Bolt (Spell)"] = "リビングボルト (スペル)",
+
+	-- 0.26.0 の取り込み
+	["Unrecognised Gems"] = "認識できないジェム",
+	["These gems are not recognised by this version of Path of Building and were not imported:"] = "次のジェムはこのバージョンの Path of Building では認識できないため、取り込みませんでした:",
+	["Available node options are:"] = "選べるノードの選択肢:",
+	["Nightguard"] = "ナイトガード",
+	["Nightguard:"] = "ナイトガード:",
+	["Total Nightguard"] = "総ナイトガード",
+	["Total Nightguard:"] = "総ナイトガード:",
+	["Reserved Nightguard"] = "リザーブ済ナイトガード",
+	["Reserved Nightguard:"] = "リザーブ済ナイトガード:",
+	["Unreserved Nightguard"] = "未リザーブのナイトガード",
+	["ES % Cost"] = "ES%コスト",
+	["ES % Cost:"] = "ES%コスト:",
+	["# of seconds stationary:"] = "静止していた秒数:",
+	["The number of seconds grenades have been stationary, which is used to determine the damage bonus from Adhesive Grenades."] = "グレネードが静止していた秒数。粘着グレネードのダメージボーナスを決めるのに使う。",
 }
