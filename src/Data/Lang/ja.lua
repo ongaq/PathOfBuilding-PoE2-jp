@@ -9764,6 +9764,14 @@ return {
 	["Spell Damage per 100 Maximum Mana"] = "最大マナ100ごとのスペルダメージ",
 	["Spell Mana Cost Converted to Life Cost"] = "スペルのマナコストをライフコストに変換",
 	["Spell Physical Damage and Pin Buildup"] = "スペルの物理ダメージと足止め蓄積",
+	-- クエスト報酬の選択ノード (選ぶ前の名前)
+	["Clan Relics"] = "部族の遺物",
+	["Karui Lesson"] = "カルイの教え",
+	["Tattoo of Ngamahu"] = "ナマフのタトゥー",
+	["Tattoo of Tasalio"] = "タサリオのタトゥー",
+	["Tattoo of Tawhoa"] = "タウホアのタトゥー",
+	["Venom Draught"] = "毒の霊薬",
+	["Venom Draught of Clarity"] = "明晰の毒の霊薬",
 	-- 地域名と説明
 	["Cabaret"] = "キャバレー",
 	["Cloister"] = "回廊",

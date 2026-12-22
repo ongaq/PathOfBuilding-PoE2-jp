@@ -288,6 +288,21 @@ function TooltipClass:AddBuildPlannerNote(size, text, prefix)
 	end
 end
 
+-- Name shown next to the recipe icons in the title line.
+-- フォーク: "Despair" のような 1 語だけの名前は同名のスキルの訳が当たるので、材料名 ("Distilled Despair") の訳から引く。
+local function getRecipeLabel(name)
+	local material = "Distilled " .. name
+	local label = T(material)
+	if label ~= material then
+		return (label:gsub("^液化した", ""))
+	end
+	-- Trim "Oil" from the recipe name, which normally looks like "GoldenOil"
+	if #name > 3 and name:sub(-3) == "Oil" then
+		return name:sub(1, #name - 3)
+	end
+	return name
+end
+
 function TooltipClass:SetRecipe(recipe)
 	self.recipe = recipe
 end
@@ -334,12 +349,7 @@ function TooltipClass:GetSize()
 		local imageX = DrawStringWidth(title.size, font, title.text) + title.size
 		local recipeTextSize = (title.size * 3) / 4
 		for _, recipeInfo in ipairs(self.recipe) do
-			local recipeName = recipeInfo.name
-			-- Trim "Oil" from the recipe name, which normally looks like "GoldenOil"
-			local recipeNameShort = recipeName
-			if #recipeNameShort > 3 and recipeNameShort:sub(-3) == "Oil" then
-				recipeNameShort = recipeNameShort:sub(1, #recipeNameShort - 3)
-			end
+			local recipeNameShort = getRecipeLabel(recipeInfo.name)
 			imageX = imageX + DrawStringWidth(recipeTextSize, font, recipeNameShort) + title.size * 1.25
 		end
 		ttW = m_max(ttW, imageX)
@@ -418,10 +428,7 @@ function TooltipClass:CalculateColumns(ttY, ttX, ttH, ttW, viewPort)
 			local totalWidth = DrawStringWidth(titleSize, font, title.text)
 			local oilWidths = {}
 			for _, r in ipairs(self.recipe) do
-				local rn = r.name
-				if #rn > 3 and rn:sub(-3) == "Oil" then
-					rn = rn:sub(1, #rn - 3)
-				end
+				local rn = getRecipeLabel(r.name)
 				local textW = DrawStringWidth(recipeTextSize, font, rn)
 				local iconW = titleSize
 				table.insert(oilWidths, {rn, r.sprite, textW, iconW})
