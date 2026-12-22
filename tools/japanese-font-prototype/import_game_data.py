@@ -171,6 +171,17 @@ def gen_quality_types(cache: Path) -> dict[str, str]:
     return out
 
 
+def renamed_uniques() -> dict[str, str]:
+    """クライアントのデータの版より後に改名されたユニーク (旧英語名 → 新英語名)。PoB の data.renamedUniques から読む。"""
+    text = (ROOT / "src" / "Modules" / "Data.lua").read_text(encoding="utf-8")
+    m = re.search(r"data\.renamedUniques = \{(.*?)\n\}", text, re.S)
+    return dict(re.findall(r'\["([^"]+)"\] = "([^"]+)"', m.group(1))) if m else {}
+
+
+# 手元のクライアントのデータではまだ "[DNT] …" のままで、日本語版トレードサイトには訳があるユニーク
+TRADE_SITE_NAMES = {"Caged Mammoth": "檻に入れられたマンモス"}
+
+
 def gen_names(cache: Path) -> tuple[int, int, int, int, int]:
     old_name, old_type = read_existing_names()
     names: dict[str, str] = {}
@@ -203,6 +214,13 @@ def gen_names(cache: Path) -> tuple[int, int, int, int, int]:
         if k not in names:
             names[k] = v
             legacy += 1
+    # 改名されたユニークは新しい英語名で持つ。両方残すと、日本語名から英語名へ一意に戻せなくなる
+    for old, new in renamed_uniques().items():
+        if old in names:
+            names.setdefault(new, names[old])
+            del names[old]
+    for k, v in TRADE_SITE_NAMES.items():
+        names.setdefault(k, v)
     for k, v in old_type.items():
         if k not in types:
             types[k] = v

@@ -1,76 +1,76 @@
 VERSION[0.27.0][2026/12/20]
 
---- New to Path of Building ---
-* Quest nodes can now be found on the tree instead of the Config tab (trompetin17, vaisest)
-* Add and improve skill support (vaisest, TPlant, Blitz54, 515k4, JoeMarsh, Jetttyy777, filipecavalc, APXEOLOG)
-  * Imminent Doom
-  * Necrotic Poison
-  * Toxic Growth
-  * Plague Bearer
-  * Surpassing aftershock chance for Slam skills
-  * Searing Flame hit damage and ignite magnitude modifiers 
-  * Glacial Cascade Final Burst
-  * Trap modifiers
-  * Jagged Edge Shards
-  * Kurgal's Leash Support
-  * Parry damage per ev/armour on shield
-  * Inspiring Leader banner elemental resistances
-  * Trap Limit, Shield Skills, Channelling cost, and totem max resistance wording
-  * And many more!
-* Update unique item templates for PoE2 1.0 (AdamZ-8113, dzikidziki, Fakebl0cks, YayFeminism, generalct83, juddisjudd, JoeMarsh, kylande01)
-* Add support for several 1.0 uniques (vaisest)
-* Add support for multiple unique mods (Blitz54)
-* Add support for Pale Sovereign's Demand (vaisest)
-* Add minimal support for Corrupting Blood (TPlant)
-* Add 1.0 Bloodmarked mods (vaisest)
-* Track Blazing Critical separately from recent critical hits (JoeMarsh)
-* Add mod parsing for "enemies you <verb> have ..." (moxaj)
-* Add support for up to six charm slots (AdamZ-8113)
-* Add support for totem Cost Efficiency and Unaffected by Bleeding wording (filipecavalc)
-* Add option to import .build files (vaisest)
-* Show selected travel attributes in build planner notes (JoeMarsh)
+--- 新機能 ---
+* クエストのノードを、設定タブの代わりにツリー上に表示（trompetin17、vaisest）
+* スキルへの対応を追加・改善（vaisest、TPlant、Blitz54、515k4、JoeMarsh、Jetttyy777、filipecavalc、APXEOLOG）
+  * イミネントドゥーム
+  * 壊死毒
+  * トキシックグロース
+  * プレイグベアラー
+  * スラムスキルの余震の超過可能確率
+  * 灼熱の炎のヒットダメージと発火の強度のmod
+  * グレイシャルカスケードの最後の爆発
+  * トラップのmod
+  * ジャグドエッジの破片
+  * クルガルの鎖サポート
+  * 盾の回避力・アーマーごとのパリィのダメージ
+  * 鼓舞するリーダーの旗の元素耐性
+  * トラップの上限、盾スキル、チャネリングのコスト、トーテムの最大耐性の文言
+  * その他多数
+* ユニークアイテムのひな型を PoE2 1.0 に合わせて更新（AdamZ-8113、dzikidziki、Fakebl0cks、YayFeminism、generalct83、juddisjudd、JoeMarsh、kylande01）
+* 1.0 のユニークのいくつかに対応（vaisest）
+* ユニークの複数のmodに対応（Blitz54）
+* 青白い君主の要求に対応（vaisest）
+* 穢れた血の付与に最低限の対応（TPlant）
+* 1.0 のブラッドマークのmodを追加（vaisest）
+* 灼熱のクリティカルを、直近のクリティカルヒットとは別に扱うように変更（JoeMarsh）
+* 「プレイヤーが〜した敵は…」の形のmodの読み取りに対応（moxaj）
+* 最大 6 個のチャームスロットに対応（AdamZ-8113）
+* トーテムのコスト効率と、「出血の影響を受けない」の文言に対応（filipecavalc）
+* .build ファイルを取り込む機能を追加（vaisest）
+* ビルドプランナーのメモに、選んだ通り道の能力値を表示（JoeMarsh）
 
---- User Interface ---
-* Jump to node when clicking calcs breakdown tree cell (vaisest)
-* Fix nodes keeping weapon set colour after undo (Blitz54)
-* Search item bases by modifier and sort alphabetically in Craft Item menu (AdamZ-8113)
-* Add user experience improvements around build saving, item sorting, catalysts, and damage restrictions (AdamZ-8113)
-* Highlight sections on calcs tab if they contain a search result (vaisest)
-* Fix dropped item sets always going to the end of the shared item set list (filipecavalc)
-* Save PoE login tokens refreshed during a character download (filipecavalc)
-* Show element name on weapon tooltip with one elemental damage type (Blitz54)
-* Add item type icons and (equipped) text to items tab (vaisest)
-* Include node ID in Ctrl+C copy text (BaoAL31)
+--- 画面 ---
+* 計算の内訳のツリーのセルをクリックすると、そのノードへ移動（vaisest）
+* 元に戻したあとも、ノードに武器セットの色が残っていた不具合を修正（Blitz54）
+* アイテムのクラフト画面で、ベースをmodで検索し、アルファベット順に並べるように変更（AdamZ-8113）
+* ビルドの保存、アイテムの並べ替え、カタリスト、ダメージの制限まわりの使い勝手を改善（AdamZ-8113）
+* 計算タブで、検索に一致した項目を含む区画を強調表示（vaisest）
+* ドロップしたアイテムセットが、必ず共有アイテムセットの一覧の末尾に入っていた不具合を修正（filipecavalc）
+* キャラクターのダウンロード中に更新された PoE のログイントークンを保存（filipecavalc）
+* 元素ダメージが 1 種類の武器のツールチップに、元素の名前を表示（Blitz54）
+* アイテムタブに、アイテムの種類のアイコンと「(装備中)」の表示を追加（vaisest）
+* Ctrl+C でコピーする文にノードの ID を追加（BaoAL31）
 
---- Fixed Calculations ---
-* Update Soul Eater to PoE2 value (vaisest)
-* Fix Enfeeble not working (vaisest)
-* Fix stat differences for Shock and Awe, Scrap Collector, and Mud Burrower spectres (filipecavalc)
-* Fix minimum light stun chance being too high (OrsusGames)
-* Fix Flameblast hit rate calculation (AdamZ-8113)
-* Fix Loyalty stacking additively (vaisest)
-* Fix getting Low Life applied with Chaos Inoculation (JoeMarsh)
-* Fix inactive charms counting as unequipped (JoeMarsh)
-* Fix leech breakdown for `useAverage` skills (majochem)
-* Fix channel timing for Snipe, Perfect Strike, and Gathering Storm (JoeMarsh)
-* Fix the base projectile count on skills with a fixed count (JoeMarsh)
+--- 計算の修正 ---
+* ソウルイーターを PoE2 の値に更新（vaisest）
+* エンフィーブルが効いていなかった不具合を修正（vaisest）
+* スペクターのショックアンドオウ・スクラップコレクター・Mud Burrower のステータスの違いを修正（filipecavalc）
+* ライトスタンの最低確率が高すぎた不具合を修正（OrsusGames）
+* フレイムブラストのヒットの頻度の計算を修正（AdamZ-8113）
+* 「忠誠」が加算で重なっていた不具合を修正（vaisest）
+* カオスイノキュレイションで低ライフの効果が付いていた不具合を修正（JoeMarsh）
+* 有効でないチャームが、装備していないものとして数えられていた不具合を修正（JoeMarsh）
+* `useAverage` のスキルのリーチの内訳を修正（majochem）
+* スナイプ・パーフェクトストライク・ギャザリングストームのチャネリングの時間を修正（JoeMarsh）
+* 投射物の数が固定のスキルの、基本の投射物の数を修正（JoeMarsh）
 
---- Fixed Behaviours ---
-* Fix Fox Idol affecting itself and Flame Breath attack speed (Popcorn8493)
-* Fix Presence and aura effects applying to the Artillery Squad (APXEOLOG)
-* Fix banner auras not reaching minions and party members (515k4)
+--- 動作の修正 ---
+* キツネのアイドルが自身に影響していた不具合と、フレイムブレスのアタック速度を修正（Popcorn8493）
+* 存在下とオーラの効果が Artillery Squad に適用されていた不具合を修正（APXEOLOG）
+* 旗のオーラが、ミニオンとパーティーメンバーに届いていなかった不具合を修正（515k4）
 
---- Accuracy Improvements ---
-* Fix Perforate, Pestilent Volley, and Ice Nova descriptions (Blitz54)
-* Add source league to new uniques (Blitz54)
+--- 精度の向上 ---
+* パーフォレイト・ぺシティレントボレー・アイスノヴァの説明を修正（Blitz54）
+* 新しいユニークに、入手できるリーグを追加（Blitz54）
 
---- Fixed Bugs ---
-* Fix several tree-related bugs by exporting from the game data (trompetin17)
-* Fix offhand modifier sorting and previews across item and weapon sets (AdamZ-8113)
-* Export anoint recipes for preview passive tree (APXEOLOG)
-* Fix OAuth callback server failing on requests without code or error_description (filipecavalc)
-* Fix nil in Calcs load and Party import error messages (filipecavalc)
-* Fix incorrect number of augment sockets in certain cases (JoeMarsh)
+--- 不具合の修正 ---
+* ゲームのデータから書き出すようにして、ツリーにかかわるいくつかの不具合を修正（trompetin17）
+* アイテムセットと武器セットをまたいだ、オフハンドのmodの並べ替えとプレビューを修正（AdamZ-8113）
+* プレビュー用のパッシブツリーで、塗油のレシピを書き出すように変更（APXEOLOG）
+* コードや error_description の無い要求で、OAuth のコールバックサーバーが失敗していた不具合を修正（filipecavalc）
+* 計算の読み込みとパーティーの取り込みのエラーメッセージで、nil を参照する不具合を修正（filipecavalc）
+* 特定の場合に、オーグメントソケットの数が正しくなかった不具合を修正（JoeMarsh）
 
 VERSION[0.26.0-jp.1][2026/12/14]
 

@@ -239,6 +239,14 @@ def generate(csd_paths: list[Path], out: Path = OUT, extra: dict[str, str] | Non
             pairs[e] = j
             stats["legacy"] = stats.get("legacy", 0) + 1
 
+    # 複数行の効果文は、2 行目以降の行頭や行末に空白が付いていることがある (" Physical damage taken this way ...")。
+    # PoB はアイテムの行を前後の空白を除いて描くので、除いた形も入れる
+    for e, j in list(pairs.items()):
+        e2 = e.strip()
+        if j and e2 != e and "\n" not in e and e2 not in pairs:
+            pairs[e2] = j.strip()
+            stats["trimmed"] = stats.get("trimmed", 0) + 1
+
     lines = [
         "-- Path of Building",
         "--",
