@@ -168,15 +168,17 @@ end
 -- Finds which keywords from self.keywords (displayed word -> keyword id) appear in a line.
 -- For one row of a wrapped line, pass the whole line and which part of it the row covers,
 -- so a keyword split over two rows is found on both
-function TooltipClass:FindKeywords(text, rowStart, rowLength)
+-- (フォーク: text は訳した後の文、line は訳す前の文。日本語では下線を引く語を line から決める)
+function TooltipClass:FindKeywords(text, line, rowStart, rowLength)
 	if not self.keywords then
 		return
 	end
+	local keywords = localization and localization:KeywordsForLine(self.keywords, line) or self.keywords
 	local plain = StripEscapes(text)
 	rowStart = rowStart or 1
 	local rowEnd = rowStart + (rowLength or #plain) - 1
 	local spans = { }
-	for word, id in pairs(self.keywords) do
+	for word, id in pairs(keywords) do
 		local popup = data.keywordPopups[id]
 		if popup and popup.description ~= "" then
 			local s, e = plain:find(word, 1, true)
@@ -235,11 +237,11 @@ function TooltipClass:AddLine(size, text, font, background, modLine)
 						end
 					end
 					if activeColour then wrappedLine = wrappedLine .. "^7" end
-					t_insert(self.lines, { size = size, text = wrappedLine, block = #self.blocks, font = fontToUse, center = self.center, background = background, modLine = modLine, keywords = self:FindKeywords(wrapSource, rowStart, rowLength) })
+					t_insert(self.lines, { size = size, text = wrappedLine, block = #self.blocks, font = fontToUse, center = self.center, background = background, modLine = modLine, keywords = self:FindKeywords(wrapSource, line, rowStart, rowLength) })
 					rowStart = rowStart + rowLength
 				end
 			else
-				t_insert(self.lines, { size = size, text = line, block = #self.blocks, font = fontToUse, center = self.center, background = background, modLine = modLine, keywords = self:FindKeywords(T and T(line) or line) })
+				t_insert(self.lines, { size = size, text = line, block = #self.blocks, font = fontToUse, center = self.center, background = background, modLine = modLine, keywords = self:FindKeywords(T and T(line) or line, line) })
 			end
 		end
 	end

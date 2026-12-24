@@ -24,7 +24,8 @@ local JEWEL_RADIUS_TINT_PRIMARY_ONLY = { 1, 0, 0, 0.7 }
 local JEWEL_RADIUS_TINT_COMPARE_ONLY = { 0, 1, 0, 0.7 }
 
 local function newKeywordTooltip(anchor)
-	local popup = data.keywordPopups[anchor.id]
+	-- フォーク: 日本語表示では公式の日本語の説明を使う
+	local popup = localization and localization:KeywordPopup(anchor.id) or data.keywordPopups[anchor.id]
 	local tooltip = new("Tooltip"):Tooltip()
 	tooltip.keywordId = anchor.id
 	tooltip.anchor = anchor

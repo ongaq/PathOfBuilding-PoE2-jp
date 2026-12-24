@@ -38,6 +38,8 @@ local localization = {
 	memo = {},
 	-- ゲームクライアント由来のデータ (<lang>_game.lua): game[lang] = { flavour = {...}, skills = {...} } または false
 	game = {},
+	-- パッシブツリーのキーワード (<lang>_keywords.lua): keywords[lang] = { popups = {...}, lines = {...} } または false。使うときに読む
+	keywords = {},
 	hooked = false,
 }
 
@@ -1062,6 +1064,48 @@ function TAffix(mod)
 	end
 	local index = getAffixIndex()
 	return index and (index.byMod[mod] or index.names[mod.affix]) or mod.affix
+end
+
+local function getKeywords()
+	local lang = localization.currentLang
+	if localization.keywords[lang] == nil then
+		local ok, tbl = false, nil
+		if lang ~= "en" then
+			ok, tbl = pcall(LoadModule, "Data/Lang/" .. lang .. "_keywords")
+		end
+		localization.keywords[lang] = ok and type(tbl) == "table" and tbl or false
+	end
+	return localization.keywords[lang]
+end
+
+-- フォーク: キーワードの見出しと説明 (data.keywordPopups と同じ形)。訳が無ければ英語のものを返す
+function localization:KeywordPopup(id)
+	local tbl = getKeywords()
+	return tbl and tbl.popups[id] or data.keywordPopups[id]
+end
+
+-- フォーク: 効果文の行 (英語) を訳したときに下線を引く語。keywords は { [英語の語] = キーワードの Id }。
+-- 訳文のどの語がキーワードかは公式の日本語版の印から行ごとに持っている。印の無い行 (新しい効果文など) は、
+-- 行に出てくるキーワードの見出しの訳で探す
+function localization:KeywordsForLine(keywords, line)
+	local tbl = getKeywords()
+	-- キーワードの説明文は初めから日本語で、語も日本語で渡される
+	if not (keywords and tbl) or line:find("[\227-\233]") then
+		return keywords
+	end
+	local plain = StripEscapes(line):gsub("%s*%(Not supported in PoB yet%)%s*$", "")
+	local words = tbl.lines[(plain:gsub("[%+%-]?%d[%d%.,]*", "#"))]
+	if words then
+		return words
+	end
+	words = { }
+	for word, id in pairs(keywords) do
+		words[word] = id
+		if tbl.popups[id] and plain:find(word, 1, true) then
+			words[tbl.popups[id].name] = id
+		end
+	end
+	return words
 end
 
 -- フォーク: モッドのタグ (mod.modTags) を並べた文字列。日本語表示では、ゲームと同じく表示名のあるタグだけを

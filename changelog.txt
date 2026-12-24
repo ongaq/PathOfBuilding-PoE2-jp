@@ -1,64 +1,64 @@
 VERSION[0.28.0][2026/12/24]
 
---- New to Path of Building ---
-* Add support for Cradle of Blood (vaisest)
-* Update 1.0.1 passive tree nodes (trompetin17)
-* Fix Bejewelled 2H Sword Jewel and Rune sockets (liurr90)
-* Add support for various unique lines (vaisest)
-* Add support for Craving Slaughter notable (515k4)
-* Add Skittering Stone minion (515k4)
-* Add support for Waistgate's flask slot modifier (AdamZ-8113)
-* Show DPS for Infernal Step (vaisest)
-* Add support for Enduring Legacy and Ezomyte Standard (Blitz54)
-* Add support for Radiant Grief and Blackflame (vaisest)
-* Add support for Indomitable Will and fix threshold breakdowns (vaisest)
-* Add more support for Treefingers, Ngamahu's Chosen (vaisest)
-* Add support for Unbound Avatar (JoeMarsh)
-* Implement basic breakdown graphs for defences (vaisest)
+--- 新機能 ---
+* 血の揺りかごに対応（vaisest）
+* 1.0.1のパッシブツリーのノードに更新（trompetin17）
+* ジュエル装飾の両手剣の、ジュエルとルーンのソケットを修正（liurr90）
+* ユニークのさまざまな効果文に対応（vaisest）
+* ノータブル「殺戮への渇望」に対応（515k4）
+* 「這いまわる石」のミニオンを追加（515k4）
+* ウェイストゲートのフラスコスロットのmodに対応（AdamZ-8113）
+* インファーナルステップのDPSを表示（vaisest）
+* エンデュアリングレガシーとエゾマイトスタンダードに対応（Blitz54）
+* 輝く嘆きとブラックフレイムに対応（vaisest）
+* インドミタブルウィルに対応し、閾値の内訳を修正（vaisest）
+* ツリーフィンガーズとナマフに選ばれしものへの対応を追加（vaisest）
+* アンバウンドアバターに対応（JoeMarsh）
+* 防御の計算の内訳に、簡単なグラフを追加（vaisest）
 
---- Fixed Crashes ---
-* Fix Abyssal Wasting config crash (vaisest)
-* Fix crash when importing jewel with unknown socket index (MattiaMM)
-* Fix item-granted skill import crashes and preserve socketed supports (AdamZ-8113 and Samusia)
-* Fix crashes when managing linked loadouts (AdamZ-8113)
+--- クラッシュの修正 ---
+* アビスの消耗の設定でクラッシュする不具合を修正（vaisest）
+* ソケットの番号が不明なジュエルを取り込むとクラッシュする不具合を修正（MattiaMM）
+* アイテムが付与するスキルの取り込みでクラッシュする不具合を修正し、ソケットしたサポートを保持するように変更（AdamZ-8113、Samusia）
+* リンクしたロードアウトの管理でクラッシュする不具合を修正（AdamZ-8113）
 
---- User Interface ---
-* Add Tooltip support for Keywords in Passive Tree (cupkax)
-* Add minimum Runic Ward trade filter (Samusia)
-* Fix pasted item's granted skill showing as an explicit (AdamZ-8113)
-* Fix weapon jewel search (vaisest)
-* Fix resistance breakdown having incorrect numbers (vaisest)
+--- 画面 ---
+* パッシブツリーのキーワードに、説明のツールチップを追加（cupkax）
+* トレード検索に、最小ルーンワードの条件を追加（Samusia）
+* 貼り付けたアイテムの付与スキルが、明示的なmodとして表示される不具合を修正（AdamZ-8113）
+* 武器のジュエルの検索を修正（vaisest）
+* 耐性の内訳の数値が正しくない不具合を修正（vaisest）
 
---- Fixed Calculations ---
-* Fix Barrage, Detonating Arrow, Sand Disk skills (AdamZ-8113)
-* Restore Pure Brutality's physical damage multiplier (AdamZ-8113)
-* Update generic Exposure to 30% (JoeMarsh)
-* Fix Full DPS calculations with Hollow Palm Technique (AdamZ-8113)
-* Fix Full DPS calculations losing Charm Slots and Spirit from equipment (AdamZ-8113)
-* Fix default curse values applied by items (AdamZ-8113)
-* Fix Time-lost Jewels with reduced and increased effect (vaisest)
-* Fix incorrect Full DPS previews for builds that scale with the number of allocated passives (AdamZ-8113)
-* Fix skill level modifiers not applying to item-granted skills without a gem (HametAk)
-* Generalize hit frequency mappings for skills that hit at fixed intervals (AdamZ-8113 and rntsza)
-* Fix Swift Affliction I & II, and Acute Affliction duration penalty being applied twice (AdamZ-8113)
-* Fix skills incorrectly missing or having dual wield double hits (vaisest)
-* Fix Avg Burst ignoring main hand and double hits (vaisest)
-* Fix Living Lightning I and II action time and Full DPS calculations (AdamZ-8113)
-* Fix modifiers for targets that are not Poisoned (JoeMarsh)
-* Fix damage conversion result depending on table iteration order (Pyiner)
+--- 計算の修正 ---
+* バラージ、デトネーティングアロー、サンドディスクのスキルを修正（AdamZ-8113）
+* 純粋なブルータリティの物理ダメージの乗数を元に戻すように修正（AdamZ-8113）
+* 汎用の曝露の値を30%に更新（JoeMarsh）
+* ホローパームテクニック使用時の総合DPSの計算を修正（AdamZ-8113）
+* 総合DPSの計算で、装備によるチャームスロットとスピリットが失われる不具合を修正（AdamZ-8113）
+* アイテムが付与する呪いのデフォルト値を修正（AdamZ-8113）
+* 効果が減少・増加するタイムロストジュエルを修正（vaisest）
+* 割り当てたパッシブの数で強くなるビルドで、総合DPSの見込みが正しくない不具合を修正（AdamZ-8113）
+* ジェムの無い、アイテムが付与するスキルに、スキルレベルのmodが適用されない不具合を修正（HametAk）
+* 一定間隔でヒットするスキルの、ヒット頻度の扱いを共通化（AdamZ-8113、rntsza）
+* スウィフトアフリクションI・IIと急性アフリクションの、持続時間のペナルティが二重に適用される不具合を修正（AdamZ-8113）
+* 二刀流の二重ヒットが、スキルによって抜けていたり誤って付いていたりする不具合を修正（vaisest）
+* 平均バーストが、メインハンドと二重ヒットを無視する不具合を修正（vaisest）
+* リビングライトニングI・IIの、動作時間と総合DPSの計算を修正（AdamZ-8113）
+* 毒状態でない対象へのmodを修正（JoeMarsh）
+* ダメージ変換の結果が、内部の処理の順番によって変わる不具合を修正（Pyiner）
 
---- Fixed Behaviours ---
-* Fix Parry to make attacks non-evadeable, fix Pin tooltip (AdamZ-8113)
-* Preserve crossbow skill mana cost when paired ammo skill has no cost (JoeMarsh)
-* Inherently triggered skills without own cost have no cost (HametAk)
-* Fix Shield Darkness Enthroned not working properly (vaisest)
-* Fix Concoction skill damage calculations and add missing skill mechanics (AdamZ-8113)
+--- 動作の修正 ---
+* パリィを受けた敵がアタックを回避できなくなるように修正し、足止めのツールチップを修正（AdamZ-8113）
+* 対になる弾薬スキルにコストが無い場合も、クロスボウスキルのマナコストを保持するように修正（JoeMarsh）
+* 元からトリガーされる、自身のコストを持たないスキルのコストを無しに変更（HametAk）
+* 盾として扱われる「即位した闇」が正しく働かない不具合を修正（vaisest）
+* コンコクション系スキルのダメージ計算を修正し、足りなかった仕組みを追加（AdamZ-8113）
 
---- Fixed Bugs ---
-* Fix importing item-triggered skills with socketed supports (Samusia)
-* Fix recalculation bug on skill gem page when dropdown is closed and no skill gems were selected (anycookie112)
-* Fix trade search error for traps due to missing sockets (les0327)
-* Fix importing passive choices not being saved (JoeMarsh)
+--- 不具合の修正 ---
+* サポートをソケットした、アイテムがトリガーするスキルの取り込みを修正（Samusia）
+* スキルタブで、ジェムを選ばずに一覧を閉じたときの再計算の不具合を修正（anycookie112）
+* ソケットが無いことで、トラップのトレード検索がエラーになる不具合を修正（les0327）
+* 取り込んだパッシブの選択が保存されない不具合を修正（JoeMarsh）
 
 VERSION[0.27.0-jp.2][2026/12/24]
 
