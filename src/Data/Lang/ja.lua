@@ -9531,7 +9531,7 @@ return {
 	["Do you have a ^x7070FFMana ^7Flask active?"] = "^x7070FFマナ^7フラスコがアクティブですか？",
 	["This is automatically enabled if you have a Life flask active,"] = "ライフフラスコがアクティブな場合、これは自動的に有効になる、",
 	["This is automatically enabled if you have a Mana flask active,"] = "マナフラスコがアクティブな場合、これは自動的に有効になる、",
-	["# of Buried Blades in your Presence:"] = "存在下の埋もれし刃の数:",
+	["# of Buried Blades in your Presence:"] = "存在下の埋もれた刃の数:",
 	["Is the hit an Opening Blow?"] = "ヒットはオープニングブローですか？",
 	["Are you in Stealth?"] = "ステルス状態ですか？",
 	["Has Stealth broken Recently?"] = "直近ステルスが解除されましたか？",
@@ -9667,7 +9667,7 @@ return {
 	["Leviathan Scale"] = "リヴァイアサンスケール",
 	["Dark Whispers"] = "ダークウィスパー",
 	["Hazards Triggered Past 8s"] = "過去8秒間にトリガーしたハザード",
-	["Buried Blades In Presence"] = "存在下の埋もれし刃",
+	["Buried Blades In Presence"] = "存在下の埋もれた刃",
 	["Triggers"] = "トリガー",
 	["Triggers Other Skill"] = "他のスキルをトリガー",
 	["Shield Skill"] = "盾スキル",
@@ -10031,10 +10031,11 @@ return {
 	["\"They march to their death, urged ever onward.\""] = "\"彼らは絶えず急き立てられ、死へと行進する。\"",
 	["\"Shadow oozes from the cracks of gilded glory.\""] = "\"金箔の栄光の裂け目から、影が滲み出す。\"",
 	["\"Skies as black as the wrathful water below.\""] = "\"眼下の荒れ狂う水と同じほどに黒い空。\"",
-	-- 通貨名 (日本語版トレードサイトの表記)
-	["Sanguar Resin"] = "クリムゾンカッパー",
-	["Sanguar Thread"] = "深紅の皮",
-	["Sanguar Oil"] = "深紅の銀",
+	["Any Martial Weapon, Unarmed"] = "いずれかのマーシャル武器、素手状態",
+	-- 通貨名 (1.0.1 の公式の名前)
+	["Sanguar Resin"] = "サングアの樹脂",
+	["Sanguar Thread"] = "サングアの糸",
+	["Sanguar Oil"] = "サングアのオイル",
 	-- 効果文
 	["Damage per 10 Blood Loss on you"] = "(プレイヤーの失血10ごと)",
 	["Increases and Reductions to"] = "次のダメージの増減のモッドが変化する:",

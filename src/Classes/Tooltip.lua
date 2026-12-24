@@ -178,7 +178,16 @@ function TooltipClass:FindKeywords(text, line, rowStart, rowLength)
 	rowStart = rowStart or 1
 	local rowEnd = rowStart + (rowLength or #plain) - 1
 	local spans = { }
-	for word, id in pairs(keywords) do
+	-- フォーク: 下線の位置が決まっている文 (日本語の説明) は、語で探さない
+	local ranges = self.keywordRanges and self.keywordRanges[plain]
+	for _, range in ipairs(ranges or { }) do
+		local popup = data.keywordPopups[range[3]]
+		local from, to = m_max(range[1], rowStart), math.min(range[2], rowEnd)
+		if popup and popup.description ~= "" and from <= to then
+			t_insert(spans, { prefix = plain:sub(rowStart, from - 1), text = plain:sub(from, to), id = range[3] })
+		end
+	end
+	for word, id in pairs(ranges and { } or keywords) do
 		local popup = data.keywordPopups[id]
 		if popup and popup.description ~= "" then
 			local s, e = plain:find(word, 1, true)

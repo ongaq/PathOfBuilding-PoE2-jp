@@ -33,6 +33,7 @@ local function newKeywordTooltip(anchor)
 	tooltip:AddLine(16, colorCodes.MAGIC .. popup.name)
 	tooltip:AddSeparator(10)
 	tooltip.keywords = { }
+	tooltip.keywordRanges = localization and localization:KeywordRanges(anchor.id)
 	for id, display in popup.description:gmatch("%[([^|%]]+)|?([^%]]*)%]") do
 		if id ~= anchor.id then
 			tooltip.keywords[display ~= "" and display or id] = id

@@ -1084,6 +1084,33 @@ function localization:KeywordPopup(id)
 	return tbl and tbl.popups[id] or data.keywordPopups[id]
 end
 
+-- フォーク: 日本語の説明文の下線の位置 { [行] = { { from, to, Id }, ... } }。
+-- 日本語は語の切れ目に空白が無く、語で探すと「発火」の「火」にまで当たるので、公式の印の位置をそのまま使う。
+-- 英語の説明を出すときは nil (語で探す)
+function localization:KeywordRanges(id)
+	local tbl = getKeywords()
+	local popup = tbl and tbl.popups[id]
+	if not popup then
+		return
+	end
+	local ranges = { }
+	for line in (popup.description:gsub("<[^>]+>{([^}]+)}", "%1") .. "\n"):gmatch("([^\n]*)\n") do
+		local text, spans, pos = "", { }, 1
+		for from, mark, to in line:gmatch("()%[([^%[%]]+)%]()") do
+			local markId, shown = mark:match("^([^|]+)|?(.*)$")
+			shown = shown ~= "" and shown or markId
+			text = text .. line:sub(pos, from - 1)
+			if markId ~= id then
+				spans[#spans + 1] = { #text + 1, #text + #shown, markId }
+			end
+			text = text .. shown
+			pos = to
+		end
+		ranges[text .. line:sub(pos)] = spans
+	end
+	return ranges
+end
+
 -- フォーク: 効果文の行 (英語) を訳したときに下線を引く語。keywords は { [英語の語] = キーワードの Id }。
 -- 訳文のどの語がキーワードかは公式の日本語版の印から行ごとに持っている。印の無い行 (新しい効果文など) は、
 -- 行に出てくるキーワードの見出しの訳で探す

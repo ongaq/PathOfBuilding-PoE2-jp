@@ -251,6 +251,20 @@ def repair_markup(text: str, names: dict[str, str]) -> str:
     return "".join(parts) + text[pos:].replace("]", "")
 
 
+# 公式が後から変えた語 (古い語, 今の語)。取り込み済みの訳は上書きしないので、語だけをそろえる
+RENAMED = (("埋もれし刃", "埋もれた刃"),)
+
+
+def rename_terms() -> int:
+    text = statdesc.OUT.read_text(encoding="utf-8")
+    count = 0
+    for old, new in RENAMED:
+        count += text.count(old)
+        text = text.replace(old, new)
+    statdesc.OUT.write_text(text, encoding="utf-8")
+    return count
+
+
 def gen_keywords() -> tuple[int, int, list[str]]:
     en, ja = load("keywords.min.json")
     popups = {}
@@ -276,15 +290,19 @@ def gen_keywords() -> tuple[int, int, list[str]]:
                 wanted.setdefault(line_key(line), line)
     marks: dict[str, dict[str, str]] = {}
     for e, j in stat_lines():
-        en_lines, ja_lines = e.split("\n"), j.split("\n")
-        for i, line in enumerate(en_lines):
-            key = line_key(line)
-            if key in marks or key not in wanted or "[" not in e:
+        for line in e.split("\n"):
+            # ツリーのデータは箇条書きの行頭の "•" を外した形で持つ
+            key = line_key(line.strip().lstrip("•"))
+            if key not in wanted or "[" not in e:
                 continue
-            # 行の分け方が英語と違うときは、訳文全体の印を使う
-            target = ja_lines[i] if len(en_lines) == len(ja_lines) else j
-            words = {m.group(2) or m.group(1): m.group(1) for m in MARKUP.finditer(target)}
-            marks[key] = {w: k for w, k in words.items() if k in popups}
+            # 複数行の文は語順の都合で行が入れ替わって表示されるので、訳文全体の印を使う
+            words = {m.group(2) or m.group(1): m.group(1) for m in MARKUP.finditer(j)}
+            # 同じ行が別の効果文にも出てくるので、印は集める (訳文に無い語は下線が付かないだけ)
+            for w, k in words.items():
+                if k in popups:
+                    marks.setdefault(key, {}).setdefault(w, k)
+                else:
+                    marks.setdefault(key, {})
     lines = [
         "-- Path of Building",
         "--",
@@ -320,6 +338,7 @@ def main() -> None:
         print(f"{name}: {len(added)} 件")
         if args.verbose:
             print("\n".join("    " + a.replace("\n", "\\n") for a in added))
+    print(f"今の公式の語にそろえた箇所: {rename_terms()}")
     popups, marks, rest = gen_keywords()
     print(f"keywords: {popups} 件、効果文の印 {marks} 行 (公開データに無い行 {len(rest)})")
     if args.verbose:
