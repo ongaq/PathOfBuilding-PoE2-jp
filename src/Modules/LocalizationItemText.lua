@@ -347,7 +347,7 @@ local function exactCandidates(text)
 		exactIndex = { }
 		localization:LoadLanguage("ja")
 		for en, ja in pairs(localization.tables.ja or { }) do
-			if type(en) == "string" and type(ja) == "string" and ja:find("[\128-\255]") then
+			if type(en) == "string" and type(ja) == "string" and ja:find("[\128-\255]") and not en:find("^variant:") then
 				local list = exactIndex[ja]
 				if not list then
 					list = { }

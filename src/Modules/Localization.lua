@@ -614,6 +614,102 @@ local function lookupSkillName(text)
 	return game and game.skills and game.skills[text]
 end
 
+-- フォーク: 名前をモッドの ID から機械的に作っているユニークの、種類の選択肢 ("Prefix Damage Gained As Cold"、"Kulemak 3"。
+-- Data/Uniques/Special/Generated.lua)。名前からは中身が分かりにくく、公式の訳も無いので、その種類で付く効果文の訳を出す。
+-- 選択肢の名前そのものは、保存データや内部の比較で使うので英語のまま変えない
+local MOD_NAMED_VARIANT_UNIQUES = { ["Heart of the Well"] = true, ["Loreweave"] = true, ["Grip of Kulemak"] = true }
+local variantLines -- 英語の選択肢の名前 → 効果文 (英語) の並び
+local function getVariantLines()
+	if variantLines then
+		return variantLines
+	end
+	if not (data and data.uniques and data.uniques.generated) then
+		return nil -- データの読み込み前。次に呼ばれたときに作る
+	end
+	variantLines = { }
+	for _, raw in ipairs(data.uniques.generated) do
+		if MOD_NAMED_VARIANT_UNIQUES[raw:match("^[^\n]+")] then
+			local names = { }
+			for line in raw:gmatch("[^\n]+") do
+				local name = line:match("^Variant: (.+)$")
+				local id, stat = line:match("^{variant:(%d+)}(.+)$")
+				if name then
+					names[#names + 1] = name
+				elseif id then
+					name = names[tonumber(id)]
+					variantLines[name] = variantLines[name] or { }
+					table.insert(variantLines[name], (stat:gsub("^{[^}]*}", "")))
+				end
+			end
+		end
+	end
+	return variantLines
+end
+
+-- 効果文を 1 行につないで返す。1 行でも訳せなければ nil
+local function joinVariantLines(lines)
+	local text
+	for i, line in ipairs(lines) do
+		local lineJa = lookup(line)
+		if lineJa == line then
+			return nil
+		end
+		if not text then
+			text = lineJa
+		elseif line:find("^[%l%s]") or lines[i - 1]:find("[%s:,]$") then
+			-- 1 つの効果文が途中で折り返されている。日本語で条件が 2 行目に来るもの ("…を倒した時に") は前に出す
+			if lineJa:find("時に$") then
+				text = lineJa .. text
+			else
+				text = text .. (lines[i - 1]:find(",$") and "、" or "") .. lineJa
+			end
+		else
+			text = text .. " / " .. lineJa
+		end
+	end
+	return text
+end
+
+-- 選択肢の表示名。欄に収まるよう、ja.lua に短い表記 ("variant:<英語の名前>") があればそれを使い、無ければ効果文の文末だけを縮める
+local function lookupVariantLabel(tbl, text)
+	local index = getVariantLines()
+	local lines = index and index[text]
+	if not lines then
+		return nil
+	end
+	local label = tbl["variant:" .. text] or tbl["variant:" .. text:gsub(" Big Range$", "")]
+	if label then
+		local ranges = { }
+		for range in table.concat(lines, "\n"):gmatch("%([%d%.%-]+%)") do
+			ranges[#ranges + 1] = range
+		end
+		label = label:gsub("{(%d)}", function(n)
+			return ranges[tonumber(n)]
+		end)
+	else
+		label = joinVariantLines(lines)
+		if not label then
+			return nil
+		end
+		for _, verb in ipairs({ "増加", "減少", "上昇", "低下" }) do
+			label = label:gsub("が(%(?[%d%.%-]+%)?%%" .. verb .. ")する", "%1")
+		end
+		label = label:gsub("獲得する$", "獲得"):gsub("回復する$", "回復")
+	end
+	-- 同じ効果が接頭辞と接尾辞の両方にあるので、どちらかを残す。アビスの君主の名前も、選べる組を見分けるために残す
+	local group = text:match("^(%a+) ")
+	if group == "Prefix" or group == "Suffix" or group == "Amanamu" or group == "Kurgal" or group == "Ulaman" then
+		label = lookup(group) .. ": " .. label
+	end
+	return label
+end
+
+-- 選択肢の名前から、縮めていない効果文 (訳したもの) を引く。効果文を表示名にしている選択肢でなければ nil
+function localization:GetVariantEffect(name)
+	local index = self.currentLang ~= "en" and getVariantLines()
+	return index and index[name] and joinVariantLines(index[name])
+end
+
 -- 完全一致 → アイテム名 → パッシブ名 → ジェムの文字列 → スキル名 → タグの列挙 → マジックアイテムの名前の順に引く
 local function lookupCore(tbl, text)
 	return tbl[text] or lookupItemName(tbl, text) or lookupPassiveName(text) or lookupGameString(text) or lookupSkillName(text) or lookupTagList(tbl, text)
@@ -667,7 +763,7 @@ function lookup(text)
 		body = nsBody
 		suffix = " ^8(PoB未対応)" .. (suffix or "")
 	end
-	hit = lookupCore(tbl, body) or lookupGrantsSkill(body) or lookupPassiveNameRule(body)
+	hit = lookupCore(tbl, body) or lookupGrantsSkill(body) or lookupPassiveNameRule(body) or lookupVariantLabel(tbl, body)
 	if hit then
 		hit = (prefix or "") .. hit .. (suffix or "")
 		memo[text] = hit

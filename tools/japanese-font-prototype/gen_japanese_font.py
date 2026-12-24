@@ -50,6 +50,7 @@ def load_joyo_kanji(path: Path) -> set[str]:
             continue
         chars |= {ch for ch in line.strip() if ord(ch) > 0x7F}
     chars.add("叱")  # 「𠮟」の代わりに一般に使われる字体
+    chars.add("翡")  # 以前の訳 (翡翠) で使っていた字。訳が「ヒスイ」に変わっても、入力した文で表示できるように残す
     return chars
 
 

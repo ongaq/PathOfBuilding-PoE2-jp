@@ -650,6 +650,47 @@ holding Shift will put it in the second.]])
 		control.enabled = function(c)
 			return not self.displayItem or not self.displayItem:UsesVersionedOrGroupedVariants() or c.newVariantEnabled
 		end
+		-- フォーク: 訳した選択肢は効果文を出すものがあり、英語の名前より長い。欄を右の余白まで広げ、開いた一覧は
+		-- 画面の右端までに収める。効果文を縮めて出しているものと、それでも切れるものは、ツールチップで全文を出す
+		local checkDroppedWidth = control.CheckDroppedWidth
+		control.CheckDroppedWidth = function(c, enable)
+			c.width = 300
+			checkDroppedWidth(c, enable)
+			c.scrollBarWidth = c.list and #c.list > 20 and 18 or 0
+			c.fullDroppedWidth = c.droppedWidth
+			if localization and localization:GetLanguage() ~= "en" then
+				c.width = m_min(c.droppedWidth + 12, 460)
+				c.fullDroppedWidth = m_max(c.droppedWidth + c.scrollBarWidth, c.width)
+			end
+		end
+		local draw = control.Draw
+		control.Draw = function(c, viewPort, noTooltip)
+			if c.fullDroppedWidth then
+				-- 20 は画面の右端の縦スクロールバーの分
+				c.droppedWidth = m_max(m_min(c.fullDroppedWidth, viewPort.x + viewPort.width - 20 - c:GetPos()), c.width)
+				c.controls.scrollBar.x = c.droppedWidth - c.width - 1
+			end
+			draw(c, viewPort, noTooltip)
+		end
+		control.tooltipFunc = function(tooltip, mode, index, value)
+			tooltip:Clear()
+			local label = type(value) == "table" and value.label or value
+			if mode == "OUT" or not label or not T or T(label) == label then
+				return
+			end
+			local visibleWidth = mode == "HOVER" and control.droppedWidth - control.scrollBarWidth - 4 or control.width - 20
+			local effect = localization:GetVariantEffect(label)
+			if effect and not T(label):find(effect, 1, true) or DrawStringWidth(control.height - 4, "VAR", label) > visibleWidth then
+				tooltip.maxWidth = 600
+				tooltip:AddLine(16, "^7" .. (effect or label))
+			end
+		end
+		-- 縮める前の効果文でも検索に当たるようにする
+		local searchAltAccessor = control.searchAltAccessor
+		control.searchAltAccessor = function(listVal)
+			local label = type(listVal) == "table" and listVal.label or listVal
+			return searchAltAccessor(listVal) .. " " .. (localization and localization:GetVariantEffect(label) or "")
+		end
 	end
 
 	-- Section: Sockets and Links
@@ -3972,7 +4013,8 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
 				for groupId in pairsSortByKey(item.variantGroups) do
 					local variantId = item.variantGroupSelections[groupId]
 					if variantId and item:IsVariantGroupOptionEligible(groupId, variantId) then
-						t_insert(selectedVariants, item.variantList[variantId])
+						-- フォーク: つないだあとの文字列は訳を引けないので、1 つずつ訳す
+						t_insert(selectedVariants, T and T(item.variantList[variantId]) or item.variantList[variantId])
 					end
 				end
 				if #selectedVariants > 0 then
