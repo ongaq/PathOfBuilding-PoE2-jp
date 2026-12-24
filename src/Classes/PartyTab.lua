@@ -68,8 +68,10 @@ function PartyTabClass:PartyTab(build)
 	self.controls.notesDesc = new("LabelControl"):LabelControl({"TOPLEFT",self,"TOPLEFT"}, {8, 8, 150, theme.stringHeight}, notesDesc)
 	self.controls.notesDesc.width = function()
 		local width = self.width / 2 - 16
-		if width ~= self.controls.notesDesc.lastWidth then
+		-- フォーク: 折り返すときに訳されるので、表示言語を変えたときも折り返し直す
+		if width ~= self.controls.notesDesc.lastWidth or main.language ~= self.controls.notesDesc.lastLanguage then
 			self.controls.notesDesc.lastWidth = width
+			self.controls.notesDesc.lastLanguage = main.language
 			self.controls.notesDesc.label = table.concat(main:WrapString(notesDesc, theme.stringHeight, width - 50), "\n")
 		end
 		return width

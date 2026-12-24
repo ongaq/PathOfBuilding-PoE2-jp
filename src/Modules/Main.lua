@@ -1982,6 +1982,10 @@ do
 
 	function main:WrapString(str, height, width)
 		wipeTable(wrapTable)
+		-- フォーク: 折り返した後の断片には訳が当たらないので、折り返す前に全文で訳す
+		if T and not str:find("[\128-\255]") then
+			str = T(str)
+		end
 		if str:find("[\128-\255]") then
 			return wrapStringCJK(str, height, width)
 		end

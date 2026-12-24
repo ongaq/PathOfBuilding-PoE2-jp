@@ -2364,6 +2364,11 @@ return {
 	{ en = "Aggravate Bleeding On Hit Chance", ja = "ヒット時に出血を悪化させる確率" },
 	{ en = "aggravate Bleeding On Hit Chance", ja = "ヒット時に出血を悪化させる確率" },
 
+	-- カスタムモッドの一覧の「?」(ConfigModBrowser.lua)
+	{ en = "This menu currently contains supported mod lines from tree nodes and item modifiers only.", ja = "この一覧に載っているのは、ツリーのノードとアイテムのモッドのうち、対応しているものだけです。" },
+	{ en = "This menu is not a representation of what PoB can parse, and this is only a limited list of mods. Additionally, some mods might be local to items and might not function in custom modifiers.", ja = "PoBが読み取れるモッドの全てではなく、一部だけの一覧です。また、アイテムのローカルのモッドは、カスタムモッドでは機能しないことがあります。" },
+	{ en = "A mod being supported does not necessarily mean that it will be included in calculations, and only means that the mod parser accepts it.", ja = "「対応している」とは、PoBがその文を読み取れるという意味で、必ず計算に反映されるという意味ではありません。" },
+
 	-- 仮訳: 公式の日本語版でも 1.0.1 の時点で英語のままの効果文 (固有名も仮)。
 	-- ここの訳は公式の訳より優先されるので、次の版の取り込みで公式の訳が付いていたら消すこと
 	{ en = "All Extra Content in Map has a chance to be infuenced by the Sanguar", ja = "マップの全ての追加コンテンツは確率でサングアの影響を受ける" },
