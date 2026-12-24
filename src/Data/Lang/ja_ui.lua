@@ -2363,6 +2363,9 @@ return {
 	{ en = "Withered Adds Fire Hit Damage Taken", ja = "衰弱がヒットで受ける火ダメージも増加" },
 	{ en = "Aggravate Bleeding On Hit Chance", ja = "ヒット時に出血を悪化させる確率" },
 	{ en = "aggravate Bleeding On Hit Chance", ja = "ヒット時に出血を悪化させる確率" },
+
+	-- 仮訳: 公式の日本語版でも 1.0.1 の時点で英語のままの効果文 (固有名も仮)。
+	-- ここの訳は公式の訳より優先されるので、次の版の取り込みで公式の訳が付いていたら消すこと
 	{ en = "All Extra Content in Map has a chance to be infuenced by the Sanguar", ja = "マップの全ての追加コンテンツは確率でサングアの影響を受ける" },
 	{ en = "Blood from slain Enemies in Map merge to summon the Sanguar", ja = "マップで倒された敵の血が集まり、サングアを召喚する" },
 	{ en = "Contains # additional Shrines to Romira", ja = "ロミラの祭壇が追加で{1}個出現する" },
@@ -2387,8 +2390,10 @@ return {
 	{ en = "Empowered Spells are Corrupting", ja = "強化されたスペルは穢れを付与する" },
 	{ en = "Empowered Spells inflict Corrupted Blood on", ja = "強化されたスペルはヒット時に" },
 	{ en = "Empowered Spells inflict Corrupted Blood on\nHit equal to #% of Damage Dealt", ja = "強化されたスペルはヒット時に\n与えたダメージの{1}%と同量の穢れた血を付与する" },
-	{ en = "Skills which Throw Traps have # Cooldown use", ja = "トラップを投げるスキルのクールダウン使用回数 {1}" },
-	{ en = "Skills which Throw Traps have # Cooldown uses", ja = "トラップを投げるスキルのクールダウン使用回数 {1}" },
+	{ en = "Skills which Throw Traps have # Cooldown use", ja = "トラップを投げるスキルのクールダウン使用回数 {1}回" },
+	{ en = "Skills which Throw Traps have # Cooldown uses", ja = "トラップを投げるスキルのクールダウン使用回数 {1}回" },
+
+	-- 取り込み済みの訳が古いか、別の文の訳になっているもの
 	{ en = "Enemies within # metres of your Shades are Haunted", ja = "シェードの{1}m以内の敵は心霊憑き状態になる" },
 	{ en = "#% chance to deal Double Damage", ja = "{1}%の確率でダブルダメージを与える" },
 

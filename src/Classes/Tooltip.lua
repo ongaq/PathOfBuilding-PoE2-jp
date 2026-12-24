@@ -187,14 +187,31 @@ function TooltipClass:FindKeywords(text, line, rowStart, rowLength)
 			t_insert(spans, { prefix = plain:sub(rowStart, from - 1), text = plain:sub(from, to), id = range[3] })
 		end
 	end
-	for word, id in pairs(ranges and { } or keywords) do
+	local words, taken = { }, { }
+	for word in pairs(ranges and { } or keywords) do
+		t_insert(words, word)
+	end
+	-- フォーク: 日本語では「命中力」と「命中」のように語が重なるので、長い語から当て、その一部には引かない
+	local longestFirst = keywords ~= self.keywords
+	if longestFirst then
+		table.sort(words, function(a, b) return #a > #b or #a == #b and a < b end)
+	end
+	for _, word in ipairs(words) do
+		local id = keywords[word]
 		local popup = data.keywordPopups[id]
 		if popup and popup.description ~= "" then
 			local s, e = plain:find(word, 1, true)
 			while s do
 				-- whole words only, so "Hit" doesn't match inside "White"
 				-- (フォーク: 日本語の語は「筋力5」のように英数字と続くので、語の端が英数字の側だけを見る)
-				if not (word:match("^%w") and plain:sub(s - 1, s - 1):match("%w")) and not (word:match("%w$") and plain:sub(e + 1, e + 1):match("%w")) then
+				local overlaps = false
+				for _, range in ipairs(taken) do
+					overlaps = overlaps or s <= range[2] and range[1] <= e
+				end
+				if not overlaps and not (word:match("^%w") and plain:sub(s - 1, s - 1):match("%w")) and not (word:match("%w$") and plain:sub(e + 1, e + 1):match("%w")) then
+					if longestFirst then
+						t_insert(taken, { s, e })
+					end
 					local from, to = m_max(s, rowStart), math.min(e, rowEnd)
 					if from <= to then
 						t_insert(spans, { prefix = plain:sub(rowStart, from - 1), text = plain:sub(from, to), id = id })
