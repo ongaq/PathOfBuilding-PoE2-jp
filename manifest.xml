@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <PoBVersion>
-	<Version number="0.27.0-jp.1" />
+	<Version number="0.27.0-jp.2" />
 	<Source part="default" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/" />
 	<Source part="runtime" platform="win32" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/runtime/" />
 	<Source part="updater" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/runtime/" />
 	<Source part="program" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/src/" />
 	<Source part="tree" url="https://raw.githubusercontent.com/ongaq/PathOfBuilding-PoE2-jp/{branch}/src/" />
-	<File name="changelog.txt" part="default" sha1="748c282d011e98a2d6630c15e09124cf5abc685a" />
+	<File name="changelog.txt" part="default" sha1="ef2164d9cf898404dd21dd5e4e8882a68fc0d220" />
 	<File name="help.txt" part="default" sha1="5d25d243bee80902be94305994b32e3c5d507c67" />
 	<File name="LICENSE.md" part="default" sha1="e81bd01e60cdf8646f3308ec71fa0e8e638d544e" />
 	<File name="Assets/ascendancypassiveheaderleft.png" part="program" sha1="c1c73a71cc742de4f2964da78e9ed8841ab7039d" />
@@ -143,7 +143,7 @@
 	<File name="Classes/ItemSetListControl.lua" part="program" sha1="babafa3312d77609a652a8e1f4b589354abd98b6" />
 	<File name="Classes/ItemSetService.lua" part="program" sha1="321e5891e249fc5e8456ce6882bf83b03f96c383" />
 	<File name="Classes/ItemSlotControl.lua" part="program" sha1="7bd42db1d5d7fcc84dc7b99ff2b81bd9ab0d2843" />
-	<File name="Classes/ItemsTab.lua" part="program" sha1="c7d441fd51a99ae65054bb77d0ff671426222912" />
+	<File name="Classes/ItemsTab.lua" part="program" sha1="bd838d99f52a1220eea1714f5e00cda1c26336b6" />
 	<File name="Classes/LabelControl.lua" part="program" sha1="bfc6b5b9e7b0f39102301a0512e010f6150203f2" />
 	<File name="Classes/ListControl.lua" part="program" sha1="9230c16785083f56b37623eaf7dccf9b56ab352a" />
 	<File name="Classes/MinionListControl.lua" part="program" sha1="c13eea6287991813bbf013693ee3ac70ff05cbb7" />
@@ -233,10 +233,10 @@
 	<File name="Data/Gems.lua" part="program" sha1="f036c25bfa6d74d291ce6aa1b9f244c5cf4b0117" />
 	<File name="Data/Global.lua" part="program" sha1="e4ffa89d2d7a8c98b8e91292a19d8fbcc3f7b059" />
 	<File name="Data/InventorySlots.lua" part="program" sha1="160307deb579799434116fd139de01c3371065c6" />
-	<File name="Data/Lang/ja.lua" part="program" sha1="5ae791d6fdcc271862377f480711dd1d9d405122" />
+	<File name="Data/Lang/ja.lua" part="program" sha1="7bf742865af973114fa6e8e3d60f5f3d70e294f4" />
 	<File name="Data/Lang/ja_game.lua" part="program" sha1="08db8a9d5c5897341834940905d0d423db0078aa" />
 	<File name="Data/Lang/ja_stats_game.lua" part="program" sha1="574948dbfab36925a754c2fea47c8bd897f3826f" />
-	<File name="Data/Lang/ja_ui.lua" part="program" sha1="f6057ec26871c544df6e48cf38d6264b9b5c89a5" />
+	<File name="Data/Lang/ja_ui.lua" part="program" sha1="dd16a3ad8db415e7031464fbd011e7d031ef7778" />
 	<File name="Data/LiquidEmotions.lua" part="program" sha1="def4712295ccea8f909a2304068b1935c2168cb5" />
 	<File name="Data/Minions.lua" part="program" sha1="699f7189fb50190a10fa76f50fe775a2044ebf43" />
 	<File name="Data/Misc.lua" part="program" sha1="9010cead0ed6cd3d7bd4cee9728fcb2df10f27d2" />
@@ -1380,8 +1380,8 @@
 	<File name="Modules/GzipCompat.lua" part="program" sha1="e7f5d0a05a4ba9154790ee84312b8ee29d2f2528" />
 	<File name="Modules/ItemSlotHelper.lua" part="program" sha1="72d614f0cdaf15826d86d1096e8121f182142074" />
 	<File name="Modules/ItemTools.lua" part="program" sha1="f8e98ef496304d18574648f14ad84f0220e7a4b0" />
-	<File name="Modules/Localization.lua" part="program" sha1="efa7f943fbc60e7b6ad214364a10f9a87caa3382" />
-	<File name="Modules/LocalizationItemText.lua" part="program" sha1="c7818226fabdc2f1f4b6c0c155c9f761b9bfb46f" />
+	<File name="Modules/Localization.lua" part="program" sha1="4e1dcb98cae44c10544cbf7103a759968b8d855e" />
+	<File name="Modules/LocalizationItemText.lua" part="program" sha1="f6de58f8fb905ddef991f7f8d39f14121a4d4db0" />
 	<File name="Modules/Main.lua" part="program" sha1="fc396d0cf84560354bc75fd6a436501f86237d81" />
 	<File name="Modules/ModParser.lua" part="program" sha1="ac00f942cd36413b2ac7fda6dc23276e32e47d20" />
 	<File name="Modules/ModTools.lua" part="program" sha1="3a11156039ee5940d68cb3a86faf3b57a78b826b" />
@@ -1541,29 +1541,29 @@
 	<File name="SimpleGraphic/Fonts/backup/Liberation Sans.56.tga" part="runtime" sha1="4fe2ce621b23324a134957473c788a52fdd017e3" />
 	<File name="SimpleGraphic/Fonts/backup/Liberation Sans.64.tga" part="runtime" sha1="301ad24fae1b872d28632b9bfcb9f3e0889a0925" />
 	<File name="SimpleGraphic/Fonts/backup/Liberation Sans.tgf" part="runtime" sha1="4048906c89ff0fd7f8799d038978b96e5e7b40b9" />
-	<File name="SimpleGraphic/Fonts/Bitstream Vera Sans Mono.tgf" part="runtime" sha1="7980a632f72a2bfa5c9cbf8df8d7576c27ea0780" />
-	<File name="SimpleGraphic/Fonts/Fontin Italic.tgf" part="runtime" sha1="7980a632f72a2bfa5c9cbf8df8d7576c27ea0780" />
-	<File name="SimpleGraphic/Fonts/Fontin SmallCaps Italic.tgf" part="runtime" sha1="7980a632f72a2bfa5c9cbf8df8d7576c27ea0780" />
-	<File name="SimpleGraphic/Fonts/Fontin SmallCaps.tgf" part="runtime" sha1="7980a632f72a2bfa5c9cbf8df8d7576c27ea0780" />
-	<File name="SimpleGraphic/Fonts/Fontin.tgf" part="runtime" sha1="7980a632f72a2bfa5c9cbf8df8d7576c27ea0780" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans Bold.tgf" part="runtime" sha1="7980a632f72a2bfa5c9cbf8df8d7576c27ea0780" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.10.tga" part="runtime" sha1="5613b6341e4767afe83a693f8125407f3c838670" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.12.tga" part="runtime" sha1="b47fbb4649f551c54f8a2d305d4ec76ec2a4af44" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.14.tga" part="runtime" sha1="ac733d97c90b7f20e7efaec91e9031d678d6e5c2" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.16.tga" part="runtime" sha1="6d91f62b4f912ef55c2657183cc3dfbf5833df5c" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.18.tga" part="runtime" sha1="d73fe31c6f80e24480377d5a3308ae17205f1a06" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.20.tga" part="runtime" sha1="2783f88806f3facad9078714cf2d22efc2f4f780" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.22.tga" part="runtime" sha1="73476310bf127a7cf06e802e61a6cce3401c0ade" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.24.tga" part="runtime" sha1="cbdf53dbc46239023f76a5a98931d67e4d13cccc" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.26.tga" part="runtime" sha1="4b320e33d411bc00bb0ada7848aec442e6586082" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.28.tga" part="runtime" sha1="ca31917073c7e3b09da958a4c1612ead64a65e48" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.32.tga" part="runtime" sha1="9b4f755bcdd5d590b5d58b81c33e631fce10a75b" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.36.tga" part="runtime" sha1="7aef33ef808ab7c3723e82cff1b58eefd393b03c" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.40.tga" part="runtime" sha1="e49362931ed8b1de0e939cf6e01b9d94bc46d209" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.48.tga" part="runtime" sha1="995c763c9d5f01840a9ce501ccb402122a91d113" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.56.tga" part="runtime" sha1="6b0f40128e19e8e03eb898323c6f5fdff4b7d1dd" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.64.tga" part="runtime" sha1="f00d733ba49c45f47306b64b2745283eb6885a9c" />
-	<File name="SimpleGraphic/Fonts/Liberation Sans.tgf" part="runtime" sha1="9b5ed140a61d831d969a1a1010ea05e54bb4cc7b" />
+	<File name="SimpleGraphic/Fonts/Bitstream Vera Sans Mono.tgf" part="runtime" sha1="2966ab2a18b79bae4afae2fcc5f97cce5d056680" />
+	<File name="SimpleGraphic/Fonts/Fontin Italic.tgf" part="runtime" sha1="2966ab2a18b79bae4afae2fcc5f97cce5d056680" />
+	<File name="SimpleGraphic/Fonts/Fontin SmallCaps Italic.tgf" part="runtime" sha1="2966ab2a18b79bae4afae2fcc5f97cce5d056680" />
+	<File name="SimpleGraphic/Fonts/Fontin SmallCaps.tgf" part="runtime" sha1="2966ab2a18b79bae4afae2fcc5f97cce5d056680" />
+	<File name="SimpleGraphic/Fonts/Fontin.tgf" part="runtime" sha1="2966ab2a18b79bae4afae2fcc5f97cce5d056680" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans Bold.tgf" part="runtime" sha1="2966ab2a18b79bae4afae2fcc5f97cce5d056680" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.10.tga" part="runtime" sha1="09cd3fe0ba3b38a5f2b4ca6e5fde24633466aaf3" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.12.tga" part="runtime" sha1="f400f5598da70a00875fc4e751c2ff9cbefacb1b" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.14.tga" part="runtime" sha1="800d5a7fe70eb2850204ef5f4ffed13d6411bbc7" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.16.tga" part="runtime" sha1="353267ed2479cbfdfb4bf916fe593ab3fde50a46" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.18.tga" part="runtime" sha1="3d85542341b3d5a7ea94b486b9a41397d1a19dc6" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.20.tga" part="runtime" sha1="16a177f53ef1e966d004d9947ad1ccc1b0512adb" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.22.tga" part="runtime" sha1="8c7b2eb42069317e3157e5657603effbc2d0b1d1" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.24.tga" part="runtime" sha1="422b49ae101c27c5a0024400ab7845541f877c9b" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.26.tga" part="runtime" sha1="905bf6f1d81cadce2f144c8365663e953e7cf50c" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.28.tga" part="runtime" sha1="8f09aad86bee4a2b2cfbf3693420bb17df211d63" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.32.tga" part="runtime" sha1="b56270ea623f6bde5602d0d22cedc23461fa188f" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.36.tga" part="runtime" sha1="21a50e4a780f69d01fb576b26d0f82e712c00194" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.40.tga" part="runtime" sha1="7506f680d238f520cc76ab0cf4363e69871b8029" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.48.tga" part="runtime" sha1="5ee506ca91feab528643afa060e007e0e8e17c64" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.56.tga" part="runtime" sha1="91cf2577e326e935d0be63ea543eaf78418154b3" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.64.tga" part="runtime" sha1="c410e25366ecec32548ea0d5745ccfd6c2587aee" />
+	<File name="SimpleGraphic/Fonts/Liberation Sans.tgf" part="runtime" sha1="d58da0fccfee22c9118bdabdd8960bcbb07d90e5" />
 	<File name="socket.dll" part="runtime" runtime="win32" sha1="927a3e6561385711aa563f70bdccdedf757d50ba" />
 	<File name="vcruntime140.dll" part="runtime" runtime="win32" sha1="ddd96f94427ec7a1a43b1ce2eca79a8383ca2457" />
 	<File name="vcruntime140_1.dll" part="runtime" runtime="win32" sha1="6359a51dd137998b579dc66876ff4e7abaf0cd7a" />
